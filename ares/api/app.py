@@ -190,6 +190,29 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             import hashlib
             from ares.scoring import build_phase0_scores
             scores = build_phase0_scores(database_path, trip_id)
+            # Structured preference signals adjust desirability; free text is excluded.
+            from dataclasses import replace
+            feedback_db = connect_database(database_path)
+            try:
+                rows = feedback_db.execute("""SELECT destination_id,
+                    SUM(CASE WHEN feedback_type IN ('interested','saved') THEN 1 ELSE 0 END) AS positive,
+                    SUM(CASE WHEN feedback_type IN ('not_interested','dismissed') THEN 1 ELSE 0 END) AS negative
+                    FROM trip_feedback WHERE trip_search_id=? GROUP BY destination_id""",(trip_id,)).fetchall()
+            finally:
+                feedback_db.close()
+            signals = {r["destination_id"]:(int(r["positive"] or 0),int(r["negative"] or 0)) for r in rows}
+            adjusted = []
+            for score in scores:
+                positive,negative = signals.get(score.destination_id,(0,0))
+                delta = max(-8.0,min(8.0,2.0*positive-3.0*negative))
+                if score.desirability_score is not None and delta:
+                    components = dict(score.component_scores)
+                    components["personal_feedback_adjustment"] = round(delta,1)
+                    notes = list(score.evidence_notes)
+                    notes.append(f"Personal structured feedback adjustment: {delta:+.1f} points ({positive} positive, {negative} negative). Free-text excluded.")
+                    score = replace(score,desirability_score=round(max(0,min(100,score.desirability_score+delta)),1),component_scores=components,evidence_notes=notes)
+                adjusted.append(score)
+            scores = adjusted
             selected = set((context or {}).get("destination_ids") or [])
             if selected: scores = [score for score in scores if score.destination_id in selected]
             now = datetime.now(timezone.utc).isoformat(); version = "0.2.0"
