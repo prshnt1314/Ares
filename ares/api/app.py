@@ -426,12 +426,14 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for row in snapshots:
                 c.execute("""INSERT INTO trip_cost_estimate
                   (id,batch_id,trip_search_id,destination_id,flight_itinerary_id,accommodation_offer_id,
-                   currency,flight_cost,accommodation_cost,estimated_total,cost_status,assumptions_json,created_at)
-                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   currency,flight_cost,accommodation_cost,estimated_total,cost_status,assumptions_json,
+                   flight_observed_at,accommodation_observed_at,created_at)
+                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                   (row["id"],row["batch_id"],row["trip_search_id"],row["destination_id"],
                    row["flight_itinerary_id"],row["accommodation_offer_id"],row["currency"],
                    row["flight_cost"],row["accommodation_cost"],row["estimated_total"],
-                   row["cost_status"],row["assumptions_json"],row["created_at"]))
+                   row["cost_status"],row["assumptions_json"],row["flight_observed_at"],
+                   row["accommodation_observed_at"],row["created_at"]))
             result["batch_id"] = batch_id if snapshots else None
             result["created_at"] = created_at
             result["snapshot_count"] = len(snapshots)
@@ -450,12 +452,14 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                         "note":"No cost-estimate snapshot has been generated yet."}
             rows = many(c, """SELECT ce.id,ce.destination_id,d.canonical_name AS destination,
               ce.flight_itinerary_id,ce.accommodation_offer_id,ce.currency,ce.flight_cost,
-              ce.accommodation_cost,ce.estimated_total,ce.cost_status,ce.assumptions_json,ce.created_at
+              ce.accommodation_cost,ce.estimated_total,ce.cost_status,ce.assumptions_json,ce.flight_observed_at,ce.accommodation_observed_at,ce.created_at
               FROM trip_cost_estimate ce JOIN destination d ON d.id=ce.destination_id
               WHERE ce.batch_id=? ORDER BY d.canonical_name,ce.estimated_total""", (latest["batch_id"],))
             for row in rows:
                 row["warnings"] = _json(row.pop("assumptions_json"), [])
                 row["estimate_completeness"] = "partial"
+                from ares.cost_freshness import assess_cost_freshness
+                row["cost_freshness"] = assess_cost_freshness(row.get("flight_observed_at"), row.get("accommodation_observed_at"))
             return {"trip_id":trip_id,"batch_id":latest["batch_id"],
                     "created_at":latest["created_at"],"items":rows,
                     "note":"Saved partial known-cost estimates only; not an all-in trip budget."}
@@ -600,7 +604,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             cost_by_itinerary = {}
             if latest_cost_batch:
                 cost_rows = many(c, """SELECT destination_id,flight_itinerary_id,accommodation_offer_id,
-                    currency,flight_cost,accommodation_cost,estimated_total,cost_status,created_at
+                    currency,flight_cost,accommodation_cost,estimated_total,cost_status,flight_observed_at,accommodation_observed_at,created_at
                     FROM trip_cost_estimate WHERE batch_id=? AND flight_itinerary_id IS NOT NULL""",
                     (latest_cost_batch["batch_id"],))
                 cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
@@ -634,6 +638,9 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 except Exception:
                     age_hours = None; freshness = "unverified"
                 cost_item = cost_by_itinerary.get(row.get("itinerary_id"))
+                from ares.cost_freshness import assess_cost_freshness
+                cost_freshness = assess_cost_freshness(cost_item.get("flight_observed_at") if cost_item else None,
+                    cost_item.get("accommodation_observed_at") if cost_item else None)
                 budget = settings.get("domestic_budget_inr") if row.get("country_code") == "IN" else settings.get("international_budget_inr")
                 budget_assessment = qualify_budget(cost_item, budget, row["currency"])
                 explanation = list(assessment["reasons"])
@@ -645,10 +652,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     explanation.append("The saved matched flight-and-stay estimate exceeds the configured trip budget.")
                 else:
                     explanation.append("Trip budget qualification is unknown: " + budget_assessment["reason"] + ".")
+                explanation.append("Cost evidence freshness is " + cost_freshness["status"] + "; " + cost_freshness["reason"] + ".")
                 deals.append({**row,"assessment":assessment,"explanation":explanation,"fetched_at":row["searched_at"],
                     "observation_age_hours":round(age_hours,1) if age_hours is not None else None,
                     "trip_cost_status":cost_item["cost_status"] if cost_item else "not_available",
-                    "cost_estimate":cost_item,"budget_qualification":budget_assessment,"freshness":freshness})
+                    "cost_estimate":cost_item,"budget_qualification":budget_assessment,"cost_freshness":cost_freshness,"freshness":freshness})
             deals.sort(key=lambda x: (0 if x["assessment"]["classification"]=="historical_deal" else 1, x["quoted_total"]))
             return {"trip_id":trip_id,"items":deals[:limit],"note":"Airfare classification and trip-budget qualification are separate signals. Budget qualification uses only the latest saved matched flight-and-stay estimate in INR; missing, partial or non-INR evidence remains unknown. Estimates exclude ancillary expenses and are not all-in budgets or booking guarantees."}
 
