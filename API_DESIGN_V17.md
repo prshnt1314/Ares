@@ -18,7 +18,7 @@ This document records the API surface and security/progress changes delivered on
 
 ## Fare history
 
-`GET /api/trips/{trip_id}/fare-history` returns observations and trend groups. Trend groups now separate destination/route, travel month, duration, party composition, quote scope, stops and currency. The SQL explicitly selects adults and children, fixing the previous missing-column defect.
+`GET /api/trips/{trip_id}/fare-history` returns observations and trend groups. Trend groups now separate destination/route, travel month, duration, party composition, cabin, quote scope, stops and currency. Deal-history comparisons also keep cabin class comparable. The SQL explicitly selects adults and children, fixing the previous missing-column defect.
 
 Trend statistics use the lowest quote per distinct observation date. Responses distinguish:
 - `sample_count` / `snapshot_count`: raw quote snapshots;
