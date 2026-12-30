@@ -43,6 +43,17 @@ class SyncRequest(BaseModel):
     destination_ids: list[str] = Field(default_factory=list, max_length=100)
     confirm_over_quota: bool = False
 
+class WatchlistCreate(BaseModel):
+    destination_id: str = Field(min_length=1, max_length=128)
+
+
+class TripFeedbackCreate(BaseModel):
+    destination_id: str = Field(min_length=1, max_length=128)
+    feedback_type: str = Field(pattern="^(interested|not_interested|visited|saved|dismissed)$")
+    reason_code: str | None = Field(default=None, max_length=80)
+    free_text: str | None = Field(default=None, max_length=2000)
+
+
 class SettingsUpdate(BaseModel):
     home_airport: str | None = Field(default=None, min_length=3, max_length=3)
     passport_nationality: str | None = Field(default=None, max_length=3)
@@ -244,6 +255,122 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
 
     def many(c, sql, args=()):
         return [dict(r) for r in c.execute(sql, args).fetchall()]
+
+    def _latest_watchlist_fare(c, trip_id: str, destination_id: str):
+        row = one(c, """SELECT fi.quoted_total,fi.currency,fs.searched_at,fs.destination_airport
+          FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+          WHERE fs.trip_search_id=? AND fs.destination_id=? AND fi.quoted_total IS NOT NULL
+          ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1""", (trip_id,destination_id))
+        if not row: return None
+        payload = {"quoted_total":row["quoted_total"],"currency":row["currency"],
+                   "searched_at":row["searched_at"],"destination_airport":row["destination_airport"]}
+        fingerprint = hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+        return {**payload,"fingerprint":fingerprint}
+
+    def _evaluate_watchlist_item(c, item):
+        current = _latest_watchlist_fare(c,item["trip_search_id"],item["destination_id"])
+        if not current: return None
+        previous = item.get("last_observation_fingerprint")
+        if previous and previous != current["fingerprint"]:
+            prior_alert = one(c,"SELECT id FROM watchlist_alert WHERE watchlist_item_id=? AND current_fingerprint=?",
+                              (item["id"],current["fingerprint"]))
+            if not prior_alert:
+                title = "Saved destination fare changed"
+                message = f'{item["canonical_name"]}: latest observed fare is {current["currency"]} {current["quoted_total"]:,.0f}.'
+                c.execute("""INSERT INTO watchlist_alert(id,watchlist_item_id,trip_search_id,destination_id,alert_type,title,message,
+                  previous_fingerprint,current_fingerprint,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                  ("alert_"+secrets.token_hex(10),item["id"],item["trip_search_id"],item["destination_id"],
+                   "fare_changed",title,message,previous,current["fingerprint"],datetime.now(timezone.utc).isoformat()))
+        c.execute("UPDATE watchlist_item SET last_observation_fingerprint=?,last_observed_at=? WHERE id=?",
+                  (current["fingerprint"],current["searched_at"],item["id"]))
+        return current
+
+    @app.get("/api/watchlist")
+    def list_watchlist(trip_id: str | None = None, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            sql = """SELECT w.id,w.trip_search_id,w.destination_id,w.created_at,w.last_observed_at,
+              d.canonical_name,d.country_name FROM watchlist_item w JOIN destination d ON d.id=w.destination_id
+              WHERE w.active=1"""
+            args = ()
+            if trip_id:
+                if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+                sql += " AND w.trip_search_id=?"; args=(trip_id,)
+            sql += " ORDER BY w.created_at DESC"
+            return {"items":many(c,sql,args)}
+
+    @app.post("/api/trips/{trip_id}/watchlist",status_code=201)
+    def add_watchlist_item(trip_id: str, body: WatchlistCreate, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            dest=one(c,"SELECT id FROM destination WHERE id=? AND EXISTS(SELECT 1 FROM search_destination WHERE trip_search_id=? AND destination_id=?)",
+                     (body.destination_id,trip_id,body.destination_id))
+            if not dest: raise HTTPException(422,"Destination must belong to this trip")
+            existing=one(c,"SELECT id FROM watchlist_item WHERE trip_search_id=? AND destination_id=? AND active=1",(trip_id,body.destination_id))
+            if existing: return {"id":existing["id"],"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":True}
+            item_id="watch_"+secrets.token_hex(10)
+            current=_latest_watchlist_fare(c,trip_id,body.destination_id)
+            c.execute("""INSERT INTO watchlist_item(id,trip_search_id,destination_id,created_at,last_observation_fingerprint,last_observed_at)
+              VALUES(?,?,?,?,?,?)""",(item_id,trip_id,body.destination_id,datetime.now(timezone.utc).isoformat(),
+              current["fingerprint"] if current else None,current["searched_at"] if current else None))
+            return {"id":item_id,"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":False}
+
+    @app.delete("/api/watchlist/{item_id}")
+    def remove_watchlist_item(item_id: str, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            cur=c.execute("UPDATE watchlist_item SET active=0 WHERE id=? AND active=1",(item_id,))
+            if cur.rowcount==0: raise HTTPException(404,"Watchlist item not found")
+            return {"removed":True,"id":item_id}
+
+    @app.post("/api/watchlist/{item_id}/refresh",status_code=202)
+    def refresh_watchlist_item(item_id: str, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            item=one(c,"SELECT trip_search_id,destination_id FROM watchlist_item WHERE id=? AND active=1",(item_id,))
+            if not item: raise HTTPException(404,"Watchlist item not found")
+        try:
+            job_id=app.state.sync_manager.enqueue(item["trip_search_id"],["flights","stays","scoring"],[item["destination_id"]])
+        except RuntimeError as exc:
+            raise HTTPException(409,"A sync is already queued or running for this trip") from exc
+        except ValueError as exc:
+            raise HTTPException(422,str(exc))
+        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh is on demand; alerts are evaluated when the completed sync is next read."}
+
+    @app.get("/api/watchlist/alerts")
+    def list_watchlist_alerts(trip_id: str | None = None, limit: int = Query(50,ge=1,le=200), _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            sql="SELECT id,watchlist_item_id,trip_search_id,destination_id,alert_type,title,message,created_at FROM watchlist_alert"
+            args=()
+            if trip_id: sql+=" WHERE trip_search_id=?"; args=(trip_id,)
+            sql+=" ORDER BY created_at DESC LIMIT ?"; args=(*args,limit)
+            return {"items":many(c,sql,args)}
+
+    @app.post("/api/watchlist/evaluate")
+    def evaluate_watchlist(trip_id: str, _auth: bool = Depends(require_sync_auth)):
+        # Called only after a user-requested sync completes; repeated evaluation is idempotent.
+        with connect() as c:
+            items=many(c,"""SELECT w.*,d.canonical_name FROM watchlist_item w JOIN destination d ON d.id=w.destination_id
+              WHERE w.active=1 AND w.trip_search_id=?""",(trip_id,))
+            for item in items: _evaluate_watchlist_item(c,item)
+            alerts=many(c,"SELECT id,title,message,created_at FROM watchlist_alert WHERE trip_search_id=? ORDER BY created_at DESC LIMIT 50",(trip_id,))
+            return {"evaluated":len(items),"alerts":alerts}
+
+    @app.post("/api/trips/{trip_id}/feedback",status_code=201)
+    def create_trip_feedback(trip_id: str, body: TripFeedbackCreate, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            if not one(c,"SELECT id FROM search_destination WHERE trip_search_id=? AND destination_id=?",(trip_id,body.destination_id)):
+                raise HTTPException(422,"Destination must belong to this trip")
+            feedback_id="feedback_"+secrets.token_hex(10)
+            c.execute("""INSERT INTO trip_feedback(id,trip_search_id,destination_id,feedback_type,reason_code,free_text,created_at)
+              VALUES(?,?,?,?,?,?,?)""",(feedback_id,trip_id,body.destination_id,body.feedback_type,body.reason_code,body.free_text,datetime.now(timezone.utc).isoformat()))
+            return {"id":feedback_id,"trip_id":trip_id,"destination_id":body.destination_id,
+                    "feedback_type":body.feedback_type,"reason_code":body.reason_code,
+                    "ranking_effect":"structured feedback is stored for ranking; free_text is contextual only"}
+
+    @app.get("/api/trips/{trip_id}/feedback")
+    def list_trip_feedback(trip_id: str, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            return {"items":many(c,"SELECT id,destination_id,feedback_type,reason_code,free_text,created_at FROM trip_feedback WHERE trip_search_id=? ORDER BY created_at DESC",(trip_id,))}
 
     @app.get("/health")
     def health():
