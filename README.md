@@ -89,3 +89,8 @@ python -m unittest discover -s tests -v
 ## Roadmap
 
 Visa evidence is manually/source supplied; no automated government visa-policy feed or live policy verification is included. The 90-day freshness label is an operational review threshold, not proof that a policy remains valid. Next: F4–F7 acceptance refinement, secure admin/viewer sessions, provider/Turso verification, then frontend. The frontend follows backend acceptance.
+
+
+### Trip-cost evidence freshness
+
+Cost estimates preserve the source observation time for both flight and accommodation. Freshness uses the older component timestamp (default 72 hours, configurable with `ARES_COST_FRESH_HOURS`); missing or timezone-naive source timestamps remain unverified. Creating a new estimate snapshot does not make old provider observations fresh. Existing snapshots need to be regenerated after applying migration 006 to capture source timestamps.
