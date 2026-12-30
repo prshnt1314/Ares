@@ -38,7 +38,7 @@ Repeated same-day retrievals no longer inflate percentile samples. The historica
 - `GET /api/trips/{trip_id}/sync-jobs`: lists latest sync jobs, including progress messages.
 - `GET /api/sync-status`: global/current sync status, last successful sync and latest failure.
 
-The progress message is persisted in `sync_job.progress_message` (migration 007). Provider handlers report destination/flight/hotel progress. Empty provider results and destination/airport mapping gaps are surfaced as warnings; they are not converted into prices.
+The progress message is persisted in `sync_job.progress_message`; `ensure_job_schema` adds the column to existing databases when the sync manager initializes a job. The canonical `schema.sql` includes the field. Provider handlers report destination/flight/hotel progress. Empty provider results and destination/airport mapping gaps are surfaced as warnings; they are not converted into prices.
 
 ## Read-only share view
 
