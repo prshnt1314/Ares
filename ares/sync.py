@@ -65,6 +65,10 @@ class SyncManager:
         self.retry_backoff_seconds = max(0, retry_backoff_seconds)
         self.pool = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="ares-sync")
         self._lock = threading.Lock()
+
+    def shutdown(self, wait: bool = True) -> None:
+        """Stop accepting sync work and wait for submitted jobs to finish."""
+        self.pool.shutdown(wait=wait, cancel_futures=False)
         if is_remote_database(self.db_path) or Path(self.db_path).exists():
             ensure_job_schema(self.db_path)
             self._recover_interrupted_jobs()
