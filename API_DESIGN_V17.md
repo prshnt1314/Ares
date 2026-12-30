@@ -46,7 +46,7 @@ The progress message is persisted in `sync_job.progress_message`; `ensure_job_sc
 
 ## Frontend
 
-The Next.js app under `frontend/` provides trip create/load, Discover, selected-destination refresh, Fare History, Settings and household profile editing, administrator session login, sync progress/history, and referral-code read-only viewing. It is configured for OpenNext on Cloudflare.
+The Next.js app under `frontend/` provides trip create/load, Discover, selected-destination refresh, basic partial flight-plus-stay cost estimate creation/display, Fare History, Settings and household profile editing, administrator session login, sync progress/history, and referral-code read-only viewing. It is configured for OpenNext on Cloudflare.
 
 ## Operational caveats
 
