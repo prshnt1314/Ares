@@ -94,3 +94,14 @@ def test_tracked_call_still_logs_remaining_provider_failures():
             row = c.execute("SELECT provider,operation,status,error_message FROM api_call_log").fetchone()
             assert tuple(row[:3]) == ("Open-Meteo", "forecast", "failed")
             assert "provider unavailable" in row["error_message"]
+
+
+
+def test_attractions_stage_initializes_schema_and_skips_provider_calls_when_disabled():
+    with tempfile.TemporaryDirectory() as tmp:
+        db = db_with_trip(tmp)
+        handler = ProviderSyncHandlers(overpass_enabled=False)
+        result = handler.attractions(db, "t1", lambda _: None)
+        assert result["attractions_linked"] == 0
+        assert result["weather_forecast_rows"] == 0
+        assert result["provider_errors"] == []

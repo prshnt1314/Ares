@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib, json, os
 from datetime import datetime, timezone
 from pathlib import Path
-from ares.database import connect_database
+from ares.database import connect_database, execute_script
 from ares.repositories.sqlite_repository import SQLiteRepository
 from ares.identity import DestinationResolver, normalize_name
 from ares.normalizers.core import make_observation, normalize_explore, normalize_weather, normalize_fx
