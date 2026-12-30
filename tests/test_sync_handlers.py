@@ -80,6 +80,18 @@ class ProviderCallLoggingTests(unittest.TestCase):
                 self.assertEqual(c.execute("SELECT COUNT(*) FROM accommodation_property").fetchone()[0],1)
             finally: c.close()
 
+    def test_flights_handler_uses_configured_default_travel_class(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=db_with_trip(tmp); serp=FakeSerp(); h=ProviderSyncHandlers(serpapi=serp)
+            with sqlite3.connect(db) as c:
+                c.execute("INSERT INTO app_settings(id,default_travel_class,updated_at) VALUES(1,'business','now')")
+            h.destination_discovery(db,'t1',lambda _:None)
+            h.flights(db,'t1',lambda _:None)
+            flight_call=next(x for x in serp.calls if x["engine"]=="google_flights")
+            self.assertEqual(flight_call["travel_class"],3)
+            with sqlite3.connect(db) as c:
+                self.assertEqual(c.execute("SELECT travel_class FROM flight_search LIMIT 1").fetchone()[0],"business")
+
     def test_flights_handler_respects_selected_destination_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=db_with_trip(tmp); serp=FakeSerp(); h=ProviderSyncHandlers(serpapi=serp)
