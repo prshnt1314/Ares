@@ -1170,12 +1170,17 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             rows = many(c, """SELECT d.id AS destination_id,d.canonical_name,d.country_name,
                 cf.origin_airport,cf.destination_airport,cf.depart_date,cf.return_date,
                 cf.trip_duration_days,cf.price,cf.currency,cf.stops,cf.provider_agent,
-                cf.found_at,cf.retrieved_at,cf.actual,cf.provider
+                cf.found_at,cf.retrieved_at,cf.actual,cf.provider,
+                CASE WHEN cf.id IS NULL THEN 0 ELSE 1 END AS metadata_complete
                 FROM destination d
                 LEFT JOIN cached_fare_observation cf ON cf.id=(
                     SELECT c2.id FROM cached_fare_observation c2
                     WHERE c2.destination_id=d.id AND c2.origin_airport=?
-                    ORDER BY c2.found_at DESC,c2.price ASC LIMIT 1
+                      AND c2.price > 0
+                      AND c2.depart_date IS NOT NULL AND trim(c2.depart_date) <> ''
+                      AND c2.found_at IS NOT NULL AND trim(c2.found_at) <> ''
+                      AND c2.retrieved_at IS NOT NULL AND trim(c2.retrieved_at) <> ''
+                    ORDER BY c2.found_at DESC,c2.retrieved_at DESC,c2.price ASC LIMIT 1
                 )
                 ORDER BY d.canonical_name ASC""",
                 (route_origin,))
