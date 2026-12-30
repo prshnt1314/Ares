@@ -151,6 +151,8 @@ class ProviderSyncHandlers:
             "master_destinations_processed":summary["destinations_selected"],
             "routes_fetched":summary["routes_fetched"],
             "observations_inserted":summary["observations_inserted"],
+            "rows_skipped_invalid":summary.get("rows_skipped_invalid",0),
+            "skip_reasons":summary.get("skip_reasons",{}),
             "destinations_without_airport":summary["destinations_without_airport"],
             "provider_warnings":warnings,
             "retrieved_at":summary["retrieved_at"],
