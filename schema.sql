@@ -485,3 +485,18 @@ CREATE TABLE IF NOT EXISTS itinerary_item (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_itinerary_item_day ON itinerary_item(itinerary_day_id,sort_order);
+
+
+-- v1.9 Phase 5: actual trip spend ledger. Estimates remain immutable snapshots.
+CREATE TABLE IF NOT EXISTS itinerary_expense (
+  id TEXT PRIMARY KEY,
+  itinerary_id TEXT NOT NULL REFERENCES trip_itinerary(id) ON DELETE CASCADE,
+  expense_date TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT NOT NULL,
+  amount REAL NOT NULL CHECK(amount >= 0),
+  currency TEXT NOT NULL DEFAULT 'INR',
+  source TEXT NOT NULL DEFAULT 'user_entered',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_itinerary_expense_itinerary ON itinerary_expense(itinerary_id,expense_date);
