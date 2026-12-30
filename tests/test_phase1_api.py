@@ -427,9 +427,14 @@ class Phase1ApiTests(unittest.TestCase):
             c.execute("INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency) VALUES('watch-fi1','watch-fs1','one',50000,'INR')")
         saved=self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"watch-d2"}).json()
         self.assertEqual(self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip}).json()["alerts"],[])
+        # A new fetch timestamp with the same quote is not a fare change.
+        with sqlite3.connect(self.db) as c:
+            c.execute("UPDATE flight_search SET searched_at='2026-12-29T10:00:00Z' WHERE id='watch-fs1'")
+        unchanged=self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip})
+        self.assertEqual(unchanged.json()["alerts"],[])
         with sqlite3.connect(self.db) as c:
             c.execute("UPDATE flight_itinerary SET quoted_total=42000 WHERE id='watch-fi1'")
-            c.execute("UPDATE flight_search SET searched_at='2026-12-29T10:00:00Z' WHERE id='watch-fs1'")
+            c.execute("UPDATE flight_search SET searched_at='2026-12-30T10:00:00Z' WHERE id='watch-fs1'")
         first=self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip})
         self.assertEqual(len(first.json()["alerts"]),1)
         second=self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip})
