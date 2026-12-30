@@ -50,6 +50,16 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - This is an initial F4 baseline, not a complete all-in trip budget or deal qualification feature.
 - Hosted GitHub Actions on the feature branch passed compileall and all 46 unit tests on Python 3.11 and 3.12 (latest verified feature head before this checkpoint-only update).
 
+### v1.4.0 feature branch — F5 initial implementation (in progress)
+
+- Branch: `feature/f5-baggage-journey-friction`, based on the open F4 PR head so F5 remains sequential and does not modify master.
+- Added normalized itinerary fields for baggage status, raw provider baggage text evidence, and journey-friction JSON.
+- Baggage status is explicitly `unknown` unless provider segment extensions contain recognized baggage evidence; evidence text is retained for audit.
+- Captures provider-supplied layover objects and airport changes when adjacent segment airport IDs differ.
+- Overnight-connection classification deliberately remains `unknown`; reliable timezone-aware schedule evidence is not yet implemented.
+- Added additive migration `004_flight_baggage_and_friction.sql` and mocked normalizer tests.
+- This is not yet a complete user-facing F5 feature: API exposure, broader representative payload validation, live provider normalization and CI are still pending.
+
 ## 3. Validation evidence and caveats
 
 Last recorded local validation for v1.2.0:
