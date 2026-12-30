@@ -45,8 +45,10 @@ Last recorded local validation for v1.2.0:
 - ZIP integrity check (unzip -t) — passed.
 - Provider tests were mocked; no live SerpApi calls or paid API credits were used.
 - No live Turso or R2 verification was performed.
-- A pytest run timed out after displaying test progress; do not treat it as a passing run.
-- SQLite ResourceWarnings about unclosed connections appeared during unittest execution and should be cleaned up.
+- The v1.2.0 package was extracted and validated again on 30 December 2026: `python -m compileall -q ares scripts tests` passed and `python -m unittest discover -s tests -q` passed (44 tests, 4.392 seconds).
+- SQLite `ResourceWarning` messages about unclosed connections still appear during the test run. The suite passes, but connection lifecycle cleanup remains a technical-debt item.
+- A pytest run previously timed out after displaying test progress; it is not counted as a passing run.
+- The local v1.2.0 source files were checked against the Git blob SHAs on GitHub `master`; all 61 tracked source/documentation files matched the packaged release exactly. This verifies the pushed source tree corresponds to the tested v1.2.0 package.
 
 **No production deployment has been performed.** Live provider credentials and a live Turso database have not been verified.
 
@@ -107,19 +109,19 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 
 ## 9. Repository and release workflow
 
-- Confirmed target repository: https://github.com/prshnt1314/Ares (connected GitHub account resolves the owner as **prshnt1314**).
-- Feature branch created: chore/ares-v1.2.0-checkpoint, based on main.
-- master is protected by a repository rule requiring changes through a pull request.
-- The repository's GitHub connector supports UTF-8 text file writes, but the v1.2.0 ZIP is a binary archive and has not yet been committed as a source tree. The packaged ZIP remains available separately as the release artifact.
-- The PR should target master. Do not push directly to master.
+- Confirmed repository: https://github.com/prshnt1314/ares (owner **prshnt1314**).
+- The complete v1.2.0 source tree is now present on `master`, including the `ares/` package, provider adapters, migrations, scripts, tests, schema, and release documentation.
+- GitHub tree comparison shows `master` is five commits ahead of `main`; 61 tracked source/documentation files were checked and their Git blob SHAs match the local v1.2.0 package.
+- PR #1 (README and checkpoint) is merged. The owner subsequently pushed the complete source tree to `master`.
+- `master` is protected by a repository rule requiring changes through a pull request. Continue using feature branches and PRs; do not push directly to `master`.
 
 ## 10. Immediate next actions
 
-1. Add the complete v1.2.0 source tree (not merely a base64 text dump) to the feature branch and include this checkpoint.
-2. Open a pull request targeting master.
-3. Close remaining Phase 1 gaps, prioritizing live-provider/Turso verification, F4–F7, freshness, security, and sync operational safety.
-4. Re-run the full test suite and add tests for each new acceptance criterion.
-5. Start the Next.js frontend after backend acceptance.
+1. Source upload is complete and verified against the tested v1.2.0 package.
+2. Keep the checkpoint synchronized with each implementation milestone and record exact validation evidence.
+3. Close remaining Phase 1 gaps, prioritizing controlled live-provider/Turso verification, F4–F7, freshness, security, and sync operational safety.
+4. Fix SQLite connection ResourceWarnings and add regression tests for each new acceptance criterion.
+5. Start the Next.js frontend after backend acceptance; then proceed to Phase 2 true-cost/deal intelligence.
 6. Do not deploy until live integrations, security, migrations, and end-to-end behavior are verified.
 
 ---
