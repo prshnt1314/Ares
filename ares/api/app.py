@@ -92,7 +92,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
-    app = FastAPI(title="ARES Destination Intelligence API", version="1.6.0",
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.9.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
     # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
@@ -244,7 +244,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def health():
         try:
             with connect() as c: c.execute("SELECT 1")
-            return {"status":"ok", "service":"ares-api", "version":"1.6.0", "sync_auth_configured":bool(sync_username and sync_password)}
+            return {"status":"ok", "service":"ares-api", "version":"1.9.0", "sync_auth_configured":bool(sync_username and sync_password)}
         except HTTPException: raise
         except Exception as exc: raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
 
@@ -353,7 +353,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id":trip_id,"items":rows,"scoring_note":"Desirability and evidence confidence are independent measures."}
 
     @app.post("/api/trips/{trip_id}/share", status_code=201)
-    def create_share(trip_id: str, body: ShareCreate):
+    def create_share(trip_id: str, body: ShareCreate, _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
             # Create table lazily to keep migration additive for existing v0.7 databases.
@@ -385,7 +385,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
 
 
     @app.get("/api/settings")
-    def get_settings():
+    def get_settings(_auth: bool = Depends(require_sync_auth)):
         now = datetime.now(timezone.utc).isoformat()
         with connect() as c:
             row = one(c, "SELECT * FROM app_settings WHERE id=1")
@@ -397,7 +397,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return row
 
     @app.put("/api/settings")
-    def update_settings(body: SettingsUpdate):
+    def update_settings(body: SettingsUpdate, _auth: bool = Depends(require_sync_auth)):
         values = body.model_dump(exclude_unset=True)
         if values.get("home_airport") is not None: values["home_airport"] = values["home_airport"].upper()
         if values.get("passport_nationality") is not None: values["passport_nationality"] = values["passport_nationality"].upper()
@@ -421,7 +421,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return row
 
     @app.get("/api/traveller-profile")
-    def get_traveller_profile():
+    def get_traveller_profile(_auth: bool = Depends(require_sync_auth)):
         now = datetime.now(timezone.utc).isoformat()
         with connect() as c:
             row = one(c, "SELECT * FROM household_traveller_profile WHERE id=1")
@@ -432,7 +432,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return row
 
     @app.put("/api/traveller-profile")
-    def update_traveller_profile(body: TravellerProfileUpdate):
+    def update_traveller_profile(body: TravellerProfileUpdate, _auth: bool = Depends(require_sync_auth)):
         if len(body.child_ages) != body.children:
             raise HTTPException(422, "child_ages must contain one age per child")
         if any(age < 0 or age > 17 for age in body.child_ages):
@@ -495,7 +495,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     "comparison_note": "Trend groups separate travel month, trip duration, party size, quote scope, stops and currency. Compare like-for-like; outbound-only and round-trip totals are not interchangeable."}
 
     @app.post("/api/trips/{trip_id}/cost-estimates", status_code=201)
-    def create_trip_cost_estimates(trip_id: str):
+    def create_trip_cost_estimates(trip_id: str, _auth: bool = Depends(require_sync_auth)):
         from ares.costing import build_trip_cost_estimates, snapshot_rows
         with connect() as c:
             try:
