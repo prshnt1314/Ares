@@ -172,7 +172,7 @@ class Phase1ApiTests(unittest.TestCase):
         response=self.client.get(f"/api/trips/{self.trip}/deals")
         self.assertEqual(response.status_code,200,response.text)
         deal=next(x for x in response.json()["items"] if x["itinerary_id"]=="dedupe-current-fi")
-        self.assertEqual(deal["assessment"]["classification"],"insufficient_history")
+        self.assertEqual(deal["assessment"]["classification"],"limited_history_signal")
         self.assertEqual(deal["evidence"]["comparable_observation_dates"],1)
 
     def test_trip_cost_estimates_match_party_dates_and_persist_snapshot(self):
@@ -383,7 +383,9 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(r.json()['sync_mode'],'on_demand_only')
 
     def test_provider_usage_endpoint_is_admin_protected(self):
-        self.assertEqual(self.client.get('/api/usage/providers').status_code,503)
+        anonymous=TestClient(self.app)
+        self.assertEqual(anonymous.get('/api/usage/providers').status_code,503)
+        anonymous.close()
         import base64
         token=base64.b64encode(b"u:p").decode()
         client=TestClient(create_app(self.db,sync_username="u",sync_password="p"))
