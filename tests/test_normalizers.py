@@ -50,6 +50,11 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(result["itineraries"][0]["baggage_status"],"unknown")
         self.assertEqual(json.loads(result["itineraries"][0]["baggage_evidence_json"]),[])
 
+    def test_baggage_exclusion_is_not_misread_as_included(self):
+        result = normalize_flights({"best_flights":[{"flights":[
+            {"extensions":["Checked baggage not included; fee applies"]}]}]},"fs4","obs4")
+        self.assertEqual(result["itineraries"][0]["baggage_status"],"provider_reported_extra_or_excluded")
+
     def test_weather_daily_arrays(self):
         payload={"daily":{"time":["2023-04-12"],"temperature_2m_mean":[28.5],
             "temperature_2m_min":[24.8],"temperature_2m_max":[31.6],"precipitation_sum":[0]}}
