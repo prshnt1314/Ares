@@ -384,7 +384,7 @@ class Phase1ApiTests(unittest.TestCase):
 
     def test_provider_usage_endpoint_is_admin_protected(self):
         anonymous=TestClient(self.app)
-        self.assertEqual(anonymous.get('/api/usage/providers').status_code,503)
+        self.assertEqual(anonymous.get('/api/usage/providers').status_code,401)
         anonymous.close()
         import base64
         token=base64.b64encode(b"u:p").decode()
