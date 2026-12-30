@@ -166,11 +166,13 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def create_admin_session(body: AdminLogin, request: Request, response: Response):
         if not sync_username or not admin_password_hash:
             raise HTTPException(503, "Admin session login is not configured")
-        now = time.time()
-        ip = request.client.host if request.client else "unknown"
-        attempts = [stamp for stamp in app.state.admin_login_attempts.get(ip, []) if now - stamp < 900]
-        if len(attempts) >= 5:
-            raise HTTPException(429, "Too many failed login attempts; try again in 15 minutes", headers={"Retry-After": "900"})
+        now = int(time.time())
+        ip_hash = _client_ip_hash(request)
+        with connect() as c:
+            c.execute("DELETE FROM admin_login_attempt WHERE attempted_at < ?", (now - 900,))
+            attempts = one(c, "SELECT COUNT(*) AS n FROM admin_login_attempt WHERE ip_hash=? AND attempted_at>=?", (ip_hash, now - 900))
+            if int((attempts or {}).get("n") or 0) >= 5:
+                raise HTTPException(429, "Too many failed login attempts; try again in 15 minutes", headers={"Retry-After": "900"})
         valid = hmac.compare_digest(body.username, sync_username)
         try:
             from argon2 import PasswordHasher
@@ -182,13 +184,17 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         except ImportError:
             raise HTTPException(503, "Argon2id support is unavailable; install production requirements")
         if not valid:
-            attempts.append(now)
-            app.state.admin_login_attempts[ip] = attempts
+            with connect() as c:
+                c.execute("INSERT INTO admin_login_attempt(id,ip_hash,attempted_at) VALUES(?,?,?)",
+                          ("login_" + secrets.token_hex(12), ip_hash, now))
             raise HTTPException(401, "Invalid administrator credentials")
-        app.state.admin_login_attempts.pop(ip, None)
         session_id = secrets.token_urlsafe(32)
         ttl = max(300, min(int(os.getenv("ARES_ADMIN_SESSION_TTL_SECONDS", "1800")), 43200))
-        app.state.admin_sessions[session_id] = {"expires_at": now + ttl}
+        with connect() as c:
+            c.execute("DELETE FROM admin_login_attempt WHERE ip_hash=?", (ip_hash,))
+            c.execute("DELETE FROM admin_session WHERE expires_at<=?", (now,))
+            c.execute("INSERT INTO admin_session(session_hash,expires_at,created_at) VALUES(?,?,?)",
+                      (_session_hash(session_id), now + ttl, now))
         response.set_cookie("ares_admin_session", session_id, max_age=ttl, httponly=True,
                             secure=cookie_secure, samesite=cookie_samesite, path="/")
         return {"authenticated": True, "expires_in": ttl}
@@ -197,7 +203,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def delete_admin_session(request: Request, response: Response):
         session_id = request.cookies.get("ares_admin_session")
         if session_id:
-            app.state.admin_sessions.pop(session_id, None)
+            with connect() as c:
+                c.execute("DELETE FROM admin_session WHERE session_hash=?", (_session_hash(session_id),))
         response.delete_cookie("ares_admin_session", path="/", httponly=True,
                                secure=cookie_secure, samesite=cookie_samesite)
         return {"authenticated": False}
@@ -205,11 +212,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     @app.get("/api/admin/session")
     def get_admin_session(request: Request):
         session_id = request.cookies.get("ares_admin_session")
-        session = app.state.admin_sessions.get(session_id) if session_id else None
-        if not session or session.get("expires_at", 0) <= time.time():
-            if session_id: app.state.admin_sessions.pop(session_id, None)
+        if not session_id:
             return {"authenticated": False}
-        return {"authenticated": True, "expires_in": max(0, int(session["expires_at"] - time.time()))}
+        now = int(time.time())
+        with connect() as c:
+            session = one(c, "SELECT expires_at FROM admin_session WHERE session_hash=?", (_session_hash(session_id),))
+            if not session or int(session["expires_at"]) <= now:
+                c.execute("DELETE FROM admin_session WHERE session_hash=?", (_session_hash(session_id),))
+                return {"authenticated": False}
+            return {"authenticated": True, "expires_in": max(0, int(session["expires_at"]) - now)}
 
     # Scoring refresh is built in. External provider stages are injected adapters;
     # missing adapters are visibly skipped, never represented as successful syncs.
@@ -267,15 +278,23 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         handlers["scoring"] = score_handler
     app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
 
+    def _session_hash(session_id: str) -> str:
+        return hashlib.sha256(session_id.encode("utf-8")).hexdigest()
+
+    def _client_ip_hash(request: Request) -> str:
+        ip = request.client.host if request.client else "unknown"
+        return hashlib.sha256(ip.encode("utf-8")).hexdigest()
+
     def require_sync_auth(request: Request, authorization: str | None = Header(default=None)):
         session_id = request.cookies.get("ares_admin_session")
         if session_id:
-            session = app.state.admin_sessions.get(session_id)
-            if session and session.get("expires_at", 0) > time.time():
-                return True
-            app.state.admin_sessions.pop(session_id, None)
-        # Backward-compatible Basic authentication is retained only for deployments
-        # still using the legacy variables; new deployments should configure Argon2id.
+            now = int(time.time())
+            with connect() as c:
+                session = one(c, "SELECT expires_at FROM admin_session WHERE session_hash=?", (_session_hash(session_id),))
+                if session and int(session["expires_at"]) > now:
+                    return True
+                c.execute("DELETE FROM admin_session WHERE session_hash=?", (_session_hash(session_id),))
+        # Legacy Basic auth is opt-in only. New deployments should use Argon2id sessions.
         if sync_username and sync_password and authorization and authorization.startswith("Basic "):
             try:
                 decoded = base64.b64decode(authorization.split(" ",1)[1], validate=True).decode("utf-8")
