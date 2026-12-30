@@ -62,6 +62,16 @@ def _tracked_call(db, trip_id, provider, operation, fn):
         finally: c.close()
         raise
 
+def _fare_search_destinations(destinations, destination_ids=None):
+    """Keep automatic fare searches within the product's 5 international / 3 India cap."""
+    if destination_ids:
+        requested=set(destination_ids)
+        destinations=[d for d in destinations if d["id"] in requested]
+    domestic=[d for d in destinations if (d.get("country_name") or "").strip().casefold()=="india"]
+    international=[d for d in destinations if (d.get("country_name") or "").strip().casefold()!="india"]
+    return domestic[:3] + international[:5]
+
+
 def _destination_rows(db, trip_id, destination_ids=None):
     c=connect_database(db)
     try:
@@ -144,10 +154,7 @@ class ProviderSyncHandlers:
 
     def flights(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
-        curated_pending=sum(1 for d in destinations if d.get("discovery_source")=="ares_curated_catalog_v1")
-        # Curated suggestions are not sent to paid providers until selected.
-        if not (context or {}).get("destination_ids"):
-            destinations=[d for d in destinations if d.get("discovery_source")!="ares_curated_catalog_v1"]
+        destinations=_fare_search_destinations(destinations,(context or {}).get("destination_ids"))
         settings_conn=connect_database(db)
         try:
             settings_row=settings_conn.execute("SELECT default_travel_class FROM app_settings WHERE id=1").fetchone()
@@ -179,16 +186,14 @@ class ProviderSyncHandlers:
             searched+=1; itineraries+=len(normalized["itineraries"])
             progress(f"Flights searched: {searched}/{len(destinations)}")
         warnings = ([{"message":f"{len(skipped)} destinations skipped because no airport code was mapped"}] if skipped else [])
-        if curated_pending and not (context or {}).get("destination_ids"):
-            warnings.append({"code":"curated_destinations_require_selection","message":f"{curated_pending} curated suggestions were not sent to Google Flights. Select destinations to request exact-date fares."})
+        if not destinations:
+            warnings.append({"code":"no_destinations_within_search_cap","message":"No destinations were eligible for automatic flight searches."})
         if searched and itineraries == 0: warnings.append({"message":"Flight searches completed but the provider returned no itineraries"})
         return {"flight_searches":searched,"itineraries":itineraries,"destinations_without_airport_code":len(skipped),"provider_warnings":warnings}
 
     def stays(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
-        curated_pending=sum(1 for d in destinations if d.get("discovery_source")=="ares_curated_catalog_v1")
-        if not (context or {}).get("destination_ids"):
-            destinations=[d for d in destinations if d.get("discovery_source")!="ares_curated_catalog_v1"]
+        destinations=_fare_search_destinations(destinations,(context or {}).get("destination_ids"))
         searched=0; properties=0; offers=0
         for d in destinations:
             params={"engine":"google_hotels","q":f"Hotels in {d['canonical_name']}, {d.get('country_name') or ''}".strip(" ,"),
@@ -208,8 +213,8 @@ class ProviderSyncHandlers:
             searched+=1; properties+=len(normalized["properties"]); offers+=len(normalized["offers"])
             progress(f"Hotel searches: {searched}/{len(destinations)}")
         warnings = ([{"message":"Hotel provider returned no properties"}] if searched and properties == 0 else [])
-        if curated_pending and not (context or {}).get("destination_ids"):
-            warnings.append({"code":"curated_destinations_require_selection","message":f"{curated_pending} curated suggestions were not sent to Google Hotels. Select destinations to request exact-date accommodation offers."})
+        if not destinations:
+            warnings.append({"code":"no_destinations_within_search_cap","message":"No destinations were eligible for automatic hotel searches."})
         return {"hotel_searches":searched,"properties":properties,"offers":offers,"provider_warnings":warnings,
                 "price_caveat":"Provider tax inclusion and occupancy are retained as unknown unless explicitly returned."}
 
