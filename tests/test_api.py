@@ -18,7 +18,7 @@ class ApiTests(unittest.TestCase):
     def test_health_and_create_trip(self):
         health=self.client.get('/health')
         self.assertEqual(health.status_code,200)
-        self.assertEqual(health.json()['version'],'1.2.0')
+        self.assertEqual(health.json()['version'],'1.3.0')
         r=self.client.post('/api/trips',json={'origin_airport':'BLR','outbound_date':'2027-04-12','return_date':'2027-04-18','adults':2,'children':2,'child_ages':[8,2]})
         self.assertEqual(r.status_code,201,r.text); trip=r.json()['trip_id']
         detail=self.client.get(f'/api/trips/{trip}')
