@@ -81,7 +81,7 @@ Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 complete
 ### F17 — sync control and status
 
 - Existing durable scoped jobs, retries, task states, sync history and global status retained.
-- Added persisted `sync_job.progress_message` and migration `007_sync_progress_message.sql`.
+- Added persisted `sync_job.progress_message`; `ensure_job_schema` adds the field to existing databases and canonical `schema.sql` includes it.
 - Progress callbacks now persist human-readable stage messages; sync-job and history APIs expose the message.
 - Provider empty-result/mapping warnings are included in final sync outcomes.
 - Frontend polls job state, shows percentage, current stage, progress message, task statuses and recent sync history.
