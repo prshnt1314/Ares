@@ -177,6 +177,46 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(result.json()["items"],[])
         self.assertEqual(result.json()["unpriced_destinations"][0]["destination"],"Unknown Route")
 
+    def test_journey_evidence_api_exposes_baggage_and_friction_with_unknowns(self):
+        import json
+        c=sqlite3.connect(self.db)
+        try:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('friction-d1','Singapore','Singapore','now','now')")
+            c.execute("""INSERT INTO flight_search
+              (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+               adults,children,currency,provider,searched_at)
+              VALUES('friction-fs1',?,'friction-d1','BLR','SIN','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-30T10:00:00Z')""",
+              (self.trip,))
+            c.execute("""INSERT INTO flight_itinerary
+              (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops,
+               baggage_status,baggage_evidence_json,friction_json)
+              VALUES('friction-fi1','friction-fs1','option1',50000,'INR','round_trip',1,
+               'provider_reported_extra_or_excluded',?,?)""",
+              (json.dumps(["Cabin baggage not included","Checked baggage extra fee"]),
+               json.dumps({"stops":1,"layovers":[{"duration":"2 hours","name":"Doha"}],
+                 "airport_changes":[{"from":"DOH","to":"DIA"}],"overnight_connection":"unknown",
+                 "evidence_source":"provider_segment_payload","evidence_status":"partial"})))
+            c.execute("""INSERT INTO flight_leg
+              (id,itinerary_id,leg_type,leg_order,departure_airport,arrival_airport,segments_json)
+              VALUES('friction-leg1','friction-fi1','outbound',1,'BLR','DOH',?)""",
+              (json.dumps([{"departure_airport":{"id":"BLR"},"arrival_airport":{"id":"DOH"},
+                 "extensions":["Cabin baggage not included"]}]),))
+            c.commit()
+        finally:
+            c.close()
+        result=self.client.get(f"/api/trips/{self.trip}/journey-evidence")
+        self.assertEqual(result.status_code,200,result.text)
+        body=result.json()
+        self.assertEqual(body["summary"]["itineraries_assessed"],1)
+        item=body["items"][0]
+        self.assertEqual(item["baggage"]["status"],"provider_reported_extra_or_excluded")
+        self.assertEqual(len(item["baggage"]["evidence"]),2)
+        self.assertEqual(item["friction"]["evidence_status"],"partial")
+        self.assertEqual(item["friction"]["overnight_connection"],"unknown")
+        self.assertEqual(item["legs"][0]["segments"][0]["departure_airport"]["id"],"BLR")
+        self.assertEqual(self.client.get(f"/api/trips/{self.trip}/journey-evidence?destination_id=missing").json()["items"],[])
+        self.assertEqual(self.client.get("/api/trips/missing/journey-evidence").status_code,404)
+
     def test_usable_time_api_requires_complete_timezone_aware_legs(self):
         c=sqlite3.connect(self.db)
         try:
