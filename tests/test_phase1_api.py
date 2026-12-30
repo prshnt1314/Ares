@@ -401,7 +401,6 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(evaluate_fare(100,[])['classification'],'insufficient_history')
         self.assertEqual(evaluate_fare(90,[100,110,120,130])['classification'],'limited_history_signal')
 
-if __name__=='__main__': unittest.main()
 
     def test_watchlist_crud_and_destination_validation(self):
         with sqlite3.connect(self.db) as c:
@@ -451,3 +450,5 @@ if __name__=='__main__': unittest.main()
         self.assertEqual(rows[0]["free_text"],"Good parks and relaxed pace")
         self.assertEqual(self.client.post(f"/api/trips/{self.trip}/feedback",json={
             "destination_id":"missing","feedback_type":"interested"}).status_code,422)
+
+if __name__=='__main__': unittest.main()
