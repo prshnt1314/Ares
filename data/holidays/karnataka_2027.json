@@ -1,0 +1,82 @@
+{
+  "region": "Karnataka",
+  "year": 2027,
+  "source": "Government of Karnataka, DPAR Notification No. DPAR 12 HHL 2026 dated 21 November 2026 (Notification-I: General Holidays).",
+  "source_date": "2026-11-21",
+  "source_url": "https://ifxng3igsmvptlcs.public.blob.vercel-storage.com/doc/event/df6bc328-d8dc-44cd-8d50-edab78892356-k0biI5yqsvjyxftusBrEyBgZFLT5gU.pdf",
+  "weekend_note": "The finder assumes Saturday and Sunday are non-working days. The notification also declares all second and fourth Saturdays as government-office holidays; users with a different work week should treat results as indicative.",
+  "holidays": [
+    {
+      "date": "2027-01-15",
+      "name": "Makara Sankranti / Uttarayana Punya Kala"
+    },
+    {
+      "date": "2027-01-26",
+      "name": "Republic Day"
+    },
+    {
+      "date": "2027-03-06",
+      "name": "Maha Shivaratri"
+    },
+    {
+      "date": "2027-03-10",
+      "name": "Khutub-E-Ramzan"
+    },
+    {
+      "date": "2027-03-26",
+      "name": "Good Friday"
+    },
+    {
+      "date": "2027-04-07",
+      "name": "Ugadi Festival"
+    },
+    {
+      "date": "2027-04-14",
+      "name": "Dr. B.R. Ambedkar Jayanthi"
+    },
+    {
+      "date": "2027-05-01",
+      "name": "May Day (Labour Day)"
+    },
+    {
+      "date": "2027-05-17",
+      "name": "Bakrid"
+    },
+    {
+      "date": "2027-06-16",
+      "name": "Last Day of Moharam"
+    },
+    {
+      "date": "2027-09-04",
+      "name": "Varasiddhi Vinayaka Vrata"
+    },
+    {
+      "date": "2027-09-29",
+      "name": "Mahalaya Amavasye"
+    },
+    {
+      "date": "2027-10-02",
+      "name": "Gandhi Jayanthi"
+    },
+    {
+      "date": "2027-10-15",
+      "name": "Valmiki Jayanthi"
+    },
+    {
+      "date": "2027-10-28",
+      "name": "Naraka Chaturdashi"
+    },
+    {
+      "date": "2027-10-30",
+      "name": "Deepavali"
+    },
+    {
+      "date": "2027-11-01",
+      "name": "Kannada Rajyosthava"
+    },
+    {
+      "date": "2027-11-16",
+      "name": "Kanakadasa Jayanthi"
+    }
+  ]
+}

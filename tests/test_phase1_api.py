@@ -456,4 +456,39 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(self.client.post(f"/api/trips/{self.trip}/feedback",json={
             "destination_id":"missing","feedback_type":"interested"}).status_code,422)
 
+
+    def test_karnataka_long_weekend_finder_uses_notified_holidays_and_leave_days(self):
+        response=self.client.get("/api/calendar/long-weekends?year=2027&max_leave_days=2")
+        self.assertEqual(response.status_code,200,response.text)
+        data=response.json()
+        self.assertEqual(data["holiday_count"],18)
+        self.assertTrue(any(x["start_date"]=="2027-01-15" and x["end_date"]=="2027-01-17" and x["leave_days"]==0 for x in data["items"]))
+        self.assertTrue(all(x["leave_days"]<=2 for x in data["items"]))
+        self.assertEqual(self.client.get("/api/calendar/long-weekends?year=2028").status_code,404)
+
+    def test_itinerary_created_from_saved_destination_and_running_budget(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('itin-d1','Goa','India','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('itin-sd1',?,'itin-d1','test')",(self.trip,))
+            c.execute("INSERT INTO trip_cost_estimate(id,batch_id,trip_search_id,destination_id,currency,flight_cost,accommodation_cost,estimated_total,cost_status,created_at) VALUES('itin-ce1','batch1',?,'itin-d1','INR',25000,12000,37000,'partial','2026-12-29')",(self.trip,))
+        self.assertEqual(self.client.post(f"/api/trips/{self.trip}/itineraries",json={"destination_id":"itin-d1"}).status_code,422)
+        self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"itin-d1"})
+        created=self.client.post(f"/api/trips/{self.trip}/itineraries",json={"destination_id":"itin-d1"})
+        self.assertEqual(created.status_code,201,created.text)
+        itinerary_id=created.json()["id"]
+        detail=self.client.get(f"/api/itineraries/{itinerary_id}").json()
+        self.assertEqual(len(detail["days"]),7)
+        self.assertEqual(detail["known_flight_accommodation_total"],37000)
+        day_id=detail["days"][0]["id"]
+        item=self.client.post(f"/api/itinerary-days/{day_id}/items",json={"title":"Beach visit","category":"activity","estimated_cost":1500})
+        self.assertEqual(item.status_code,201,item.text)
+        detail=self.client.get(f"/api/itineraries/{itinerary_id}").json()
+        self.assertEqual(detail["user_added_estimates_total"],1500)
+        self.assertEqual(detail["planned_known_total"],38500)
+        self.assertEqual(self.client.put(f"/api/itinerary-days/{day_id}",json={"title":"Arrival and beach"}).status_code,200)
+        self.assertEqual(self.client.put(f"/api/itinerary-items/{item.json()['id']}",json={"estimated_cost":2000}).status_code,200)
+        self.assertEqual(self.client.get(f"/api/itineraries/{itinerary_id}").json()["user_added_estimates_total"],2000)
+        self.assertEqual(self.client.delete(f"/api/itinerary-items/{item.json()['id']}").status_code,200)
+
+
 if __name__=='__main__': unittest.main()
