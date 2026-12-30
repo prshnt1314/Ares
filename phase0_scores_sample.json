@@ -1,0 +1,4948 @@
+[
+  {
+    "destination_id": "dst_0d43d4b7517d22a50a00",
+    "destination_name": "Goa",
+    "desirability_score": 73.0,
+    "evidence_confidence": 71.6,
+    "component_scores": {
+      "flight_affordability": 100.0,
+      "stay_affordability": 70.2,
+      "weather_comfort": 51.4,
+      "travel_convenience": 68.0,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.2941,
+      "stay_affordability": 0.2353,
+      "weather_comfort": 0.2941,
+      "travel_convenience": 0.1765,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 85.0,
+      "freshness": 80.9,
+      "validation": 51.5,
+      "source_quality": 65.0
+    },
+    "evidence_notes": [
+      "flight_affordability: Lowest observed provider quote ₹48,096; relative to this small Phase 0 sample. Round-trip label is provider-reported, unverified.",
+      "travel_convenience: Based on observed lowest-price option: 1 stop(s); duration 330 minutes.",
+      "stay_affordability: Lowest displayed hotel total ₹10,088; occupancy=confirmed, taxes=unknown.",
+      "weather_comfort: Historical 12–18 April 2023 weather baseline; not a 2027 forecast.",
+      "Not scored (no usable evidence): family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_870ff9da083f4d50e851",
+    "destination_name": "Jaipur",
+    "desirability_score": 61.8,
+    "evidence_confidence": 71.6,
+    "component_scores": {
+      "flight_affordability": 83.7,
+      "stay_affordability": 34.9,
+      "weather_comfort": 39.0,
+      "travel_convenience": 99.0,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.2941,
+      "stay_affordability": 0.2353,
+      "weather_comfort": 0.2941,
+      "travel_convenience": 0.1765,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 85.0,
+      "freshness": 80.9,
+      "validation": 51.5,
+      "source_quality": 65.0
+    },
+    "evidence_notes": [
+      "flight_affordability: Lowest observed provider quote ₹61,672; relative to this small Phase 0 sample. Round-trip label is provider-reported, unverified.",
+      "travel_convenience: Based on observed lowest-price option: 0 stop(s); duration 150 minutes.",
+      "stay_affordability: Lowest displayed hotel total ₹18,144; occupancy=confirmed, taxes=unknown.",
+      "weather_comfort: Historical 12–18 April 2023 weather baseline; not a 2027 forecast.",
+      "Not scored (no usable evidence): family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_d60659ba3f189fd88cc8",
+    "destination_name": "Bangkok",
+    "desirability_score": 52.7,
+    "evidence_confidence": 71.6,
+    "component_scores": {
+      "flight_affordability": 10.7,
+      "stay_affordability": 100.0,
+      "weather_comfort": 30.7,
+      "travel_convenience": 96.2,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.2941,
+      "stay_affordability": 0.2353,
+      "weather_comfort": 0.2941,
+      "travel_convenience": 0.1765,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 85.0,
+      "freshness": 80.9,
+      "validation": 51.5,
+      "source_quality": 65.0
+    },
+    "evidence_notes": [
+      "flight_affordability: Lowest observed provider quote ₹122,612; relative to this small Phase 0 sample. Round-trip label is provider-reported, unverified.",
+      "travel_convenience: Based on observed lowest-price option: 0 stop(s); duration 235 minutes.",
+      "stay_affordability: Lowest displayed hotel total ₹3,274; occupancy=provider_unspecified, taxes=unknown.",
+      "weather_comfort: Historical 12–18 April 2023 weather baseline; not a 2027 forecast.",
+      "Not scored (no usable evidence): family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_44b975d6a51599a22576",
+    "destination_name": "Kuala Lumpur",
+    "desirability_score": 30.0,
+    "evidence_confidence": 71.6,
+    "component_scores": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 44.8,
+      "travel_convenience": 95.3,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.2941,
+      "stay_affordability": 0.2353,
+      "weather_comfort": 0.2941,
+      "travel_convenience": 0.1765,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 85.0,
+      "freshness": 80.9,
+      "validation": 51.5,
+      "source_quality": 65.0
+    },
+    "evidence_notes": [
+      "flight_affordability: Lowest observed provider quote ₹131,494; relative to this small Phase 0 sample. Round-trip label is provider-reported, unverified.",
+      "travel_convenience: Based on observed lowest-price option: 0 stop(s); duration 260 minutes.",
+      "stay_affordability: Lowest displayed hotel total ₹26,106; occupancy=provider_unspecified, taxes=unknown.",
+      "weather_comfort: Historical 12–18 April 2023 weather baseline; not a 2027 forecast.",
+      "Not scored (no usable evidence): family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f7ea929a03dda27d004a",
+    "destination_name": "Abakan",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e7fc19aac66e8996fee6",
+    "destination_name": "Abu Dhabi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e32730aa72b2d0431a89",
+    "destination_name": "Agartala",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0b574ed164434632773c",
+    "destination_name": "Agatti Island",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_87540cad3c30bf827d1e",
+    "destination_name": "Agra",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_68562d3bd105bb8220ef",
+    "destination_name": "Ahmedabad",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_df2a1250e35081ebfe76",
+    "destination_name": "Aizawl",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0a261881b9c44ff54c38",
+    "destination_name": "Aktobe",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_5f9331badba71427accc",
+    "destination_name": "Almaty",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_29693d548cc3be463954",
+    "destination_name": "Amritsar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_76523a44bdd04a643e29",
+    "destination_name": "Aomori",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_be8e1518cfb2f79e06d5",
+    "destination_name": "Asahikawa",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_521d419e6875a437cb2b",
+    "destination_name": "Ashgabat",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_418eb50281846af9dc71",
+    "destination_name": "Atyrau",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_da6f6cdbe252240b73e8",
+    "destination_name": "Ayodhya",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_cd3172834770ba0de87c",
+    "destination_name": "Bagdogra",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_bcee82c788a93487fe80",
+    "destination_name": "Bahrain",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_97e559f90936e1d8e09e",
+    "destination_name": "Balikpapan",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0dafecb15f2600744369",
+    "destination_name": "Barnaul",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e1e0a58550fa12df3583",
+    "destination_name": "Beijing",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0d9dc6b30e8c6b1d8aba",
+    "destination_name": "Bengkulu",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_fe37bdb0a686870f3e08",
+    "destination_name": "Bhopal",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_66e11e5f2d43170018cb",
+    "destination_name": "Bhubaneswar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3b98779cc74c4edf22de",
+    "destination_name": "Bhuj",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_94317987497f68e12d54",
+    "destination_name": "Bidar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_8bfd3a3ec6e01eb1cc4e",
+    "destination_name": "Bikaner",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_448d9d4fd2ffcb3d0f8a",
+    "destination_name": "Cebu City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f827cd1a699727d00fb2",
+    "destination_name": "Chandigarh",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7005a5e8e17f1914c414",
+    "destination_name": "Chengdu",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4f59684300dfea97286f",
+    "destination_name": "Chennai",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_565eb882cc8a9a56e67d",
+    "destination_name": "Chhatrapati Sambhajinagar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_40deab02ad8597744d70",
+    "destination_name": "Chiang Mai",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_06e0bbc27c6cc1152b51",
+    "destination_name": "Chita",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_09512e00f48a0f1a6b39",
+    "destination_name": "Chongqing",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_20620b4db87a5297874b",
+    "destination_name": "Chuuk",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_278edfbfc938a86ba468",
+    "destination_name": "Coimbatore",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_349577c1328aa2e4a291",
+    "destination_name": "Colombo",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_35daefabfe4bb65adc7c",
+    "destination_name": "Da Nang",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_5a6f56a215bc84b04db8",
+    "destination_name": "Dalian",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0763c016c2ec1a720bce",
+    "destination_name": "Dammam",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_1482329c98d58e2df3f5",
+    "destination_name": "Datong",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_64d5a4a0468c58ba7095",
+    "destination_name": "Dehradun",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7d4411c2c61b982b3042",
+    "destination_name": "Deoghar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c9ddbb012bf0c9d6145d",
+    "destination_name": "Dharamshala",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_1646207a2a587418d3d2",
+    "destination_name": "Dibrugarh",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_d9ecdcc4269c70b9c3ff",
+    "destination_name": "Diu",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3eb189acdddc73289827",
+    "destination_name": "Doha",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_994b727a17f09fec41c6",
+    "destination_name": "Dubai",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_afeb1971d965ab2793e2",
+    "destination_name": "Dunhuang",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_ec49e9ae1420edd3e329",
+    "destination_name": "Durgapur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_27e9dacc475d08613ce6",
+    "destination_name": "Federal Territory of Kuala Lumpur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4e26696b06ed1dd2eaf2",
+    "destination_name": "Fuvahmulah",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_9a61e2490443ffe07fb9",
+    "destination_name": "Gan",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_084747ad90fe47caef85",
+    "destination_name": "Gaya",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e35e9aff39c651622fbd",
+    "destination_name": "Gorakhpur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_39cfe2011808bac213e3",
+    "destination_name": "Guam",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7134b570482bff20a006",
+    "destination_name": "Guwahati",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7935895020fef7b0c3d6",
+    "destination_name": "Hakodate",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_882977c2d84762a1094b",
+    "destination_name": "Hangzhou",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e75471e77b4fce922fff",
+    "destination_name": "Hanoi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_8ad8965947fbe5f30701",
+    "destination_name": "Harbin",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_df65fd5ab2e660daf400",
+    "destination_name": "Hiroshima",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f11727b698cae909f3c2",
+    "destination_name": "Ho Chi Minh City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c977972ef854232b0d05",
+    "destination_name": "Hohhot",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_545ee3668b288f45d439",
+    "destination_name": "Hong Kong",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_d4b7b325c47f04a34b5e",
+    "destination_name": "Hubballi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_37ae2bbba2279d1defcd",
+    "destination_name": "Hyderabad",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_89e88d34a9aaa166a953",
+    "destination_name": "Imphal",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_5eb1b8f72058633f2164",
+    "destination_name": "Indore",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_74cd4aba050bae3ab76d",
+    "destination_name": "Irkutsk",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3bd3bba48214908f00ca",
+    "destination_name": "Isfahan",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_890e24140418dcf8dc3f",
+    "destination_name": "Itanagar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0d2c30d6ffcc8df20b5b",
+    "destination_name": "Jabalpur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4db6ea5b830c117c594c",
+    "destination_name": "Jagdalpur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_62523a6b1f942036b605",
+    "destination_name": "Jaisalmer",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_bb2bf111082ba8c2fb10",
+    "destination_name": "Jammu",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_8cbeef071efc8f054622",
+    "destination_name": "Jamnagar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_834fcdc61ae106c49bd6",
+    "destination_name": "Jayapura",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_753673839fea2bd17697",
+    "destination_name": "Jharsuguda",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_8ab24c47179355520f90",
+    "destination_name": "Jiayuguan City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_ec4a6d33fc8ace459b26",
+    "destination_name": "Jodhpur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_743f63b1c699c33eeea4",
+    "destination_name": "Jorhat",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_b4f27d2b8d22f0e07eee",
+    "destination_name": "Kannur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_b225f5070bcb9888eb90",
+    "destination_name": "Kaohsiung City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_b8cb198bffa751abeb19",
+    "destination_name": "Kathmandu",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_20f037ce1d5f42225918",
+    "destination_name": "Khajuraho",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_bd6696ab72d17c5358f2",
+    "destination_name": "Kishangarh",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_88ba264bceba371d74dd",
+    "destination_name": "Ko Samui",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c3c24bcc3217679414cf",
+    "destination_name": "Kochi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_733a490ba24205c915ba",
+    "destination_name": "Kolhapur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7f2d2b3e3e0d1686f7f9",
+    "destination_name": "Kolkata",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7216ab048891056abb84",
+    "destination_name": "Koror",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f9ae7dfd39e25f48346f",
+    "destination_name": "Kota Kinabalu",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_aebcb0639b4449ad9d01",
+    "destination_name": "Kozhikode",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_a282435403d5edd661ca",
+    "destination_name": "Krong Siem Reap",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_dd1cf2db5aca1e782b1f",
+    "destination_name": "Kurnool",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_36c8ac0f6f2a161e6b08",
+    "destination_name": "Kushiro",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f4353de49e74fc3ca050",
+    "destination_name": "Kyzyl",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3151279bdbf26ce940df",
+    "destination_name": "Leh",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0f01bc81bd7a8ce43066",
+    "destination_name": "Lhasa",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c2b5f141f4fc9e340066",
+    "destination_name": "Lijiang",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e468e790476d6d719ec1",
+    "destination_name": "Lucknow",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0e39446bc20393805e59",
+    "destination_name": "Macao",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7f1cb6251dd49d4e606d",
+    "destination_name": "Madurai",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3d0becc5aaad99504268",
+    "destination_name": "Mangaluru",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0a8d2a2fee0bc20201ce",
+    "destination_name": "Manila",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_20e0e2c05d0e9c81288d",
+    "destination_name": "Mohe City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_1d6a8512b03cc283fd25",
+    "destination_name": "Mumbai",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4564036ad612ad7c95b6",
+    "destination_name": "Nagpur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_99f397b46ef67d0f8cc8",
+    "destination_name": "Nanded",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e05e5510c611bb316788",
+    "destination_name": "Nashik",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_5e157e3c7f8c4afdbf8a",
+    "destination_name": "New Delhi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_666709cb3413bd16a9e2",
+    "destination_name": "Nukus",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_2c8b7cb63708cc1c6db3",
+    "destination_name": "Obihiro",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_11d410693014f173f538",
+    "destination_name": "Osaka",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_9fdff0f76ff49af45ced",
+    "destination_name": "Oskemen",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_6c66a6e82bae3f92d8db",
+    "destination_name": "Padang",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0ad55f3df51dd2bb2381",
+    "destination_name": "Pantnagar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_9041d460534125eb3780",
+    "destination_name": "Patna",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_23c83e03b1cf86e63f77",
+    "destination_name": "Pattaya City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_e019f4dfcda0404a0769",
+    "destination_name": "Pavlodar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_fdfd037802d8c28c7833",
+    "destination_name": "Phnom Penh",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f3982d0a904efcaa9890",
+    "destination_name": "Phuket",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4e45065b39f5763235e8",
+    "destination_name": "Prayagraj",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_199839ad5d7f4761620c",
+    "destination_name": "Puducherry",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_ce5a782b8752402a239f",
+    "destination_name": "Puerto Princesa City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_a5ff859aec8468ebee76",
+    "destination_name": "Pune",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4e7bac1fb40a92d4c460",
+    "destination_name": "Purnia",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_6c3037e080a77dd7f20d",
+    "destination_name": "Raipur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_eb83f724c7ba752eb3a5",
+    "destination_name": "Rajamahendravaram",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_03bbc9ccceff12aeab7e",
+    "destination_name": "Rajkot",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7bfa425747463ca626df",
+    "destination_name": "Ranchi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_317e85ba63dd2b120c95",
+    "destination_name": "Rewa",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_a1242852916780d8f082",
+    "destination_name": "Rota",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_134274e586f37662ac0b",
+    "destination_name": "Saipan",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_11db37aca68a8ce302b9",
+    "destination_name": "Samara",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_9d8506032605b2ccbd13",
+    "destination_name": "Samarkand",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3fb737d1e84c5392c53e",
+    "destination_name": "Sapporo",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_8eefbfcefbdb6f77e719",
+    "destination_name": "Seoul",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c214f80c828181e8996f",
+    "destination_name": "Shanghai",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_88a6f5b598985404341b",
+    "destination_name": "Shillong",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_b4541b7640d116ed5a90",
+    "destination_name": "Shiraz",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_34f772ed5a178c7b8bc7",
+    "destination_name": "Silchar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_5573cd1bd1c8fdf16e75",
+    "destination_name": "Singapore",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_d53308fb75dbf2b3397e",
+    "destination_name": "Sorong",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_4c84b204f2747177324a",
+    "destination_name": "Sri Vijaya Puram",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c90e55b721ec27194233",
+    "destination_name": "Srinagar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_b2c049733104727a2433",
+    "destination_name": "Taipei City",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3080f1df21a0f51a2068",
+    "destination_name": "Tashkent",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c498c563609da86c65ae",
+    "destination_name": "Tehran",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_80c0ccd6299b5109a63b",
+    "destination_name": "Thiruvananthapuram",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7a9ce0b9c558d7b98718",
+    "destination_name": "Tiruchirappalli",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_3abaf5e16c3d671df1e0",
+    "destination_name": "Tirupati",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_c1215fe0ec4cc4606dc6",
+    "destination_name": "Tokyo",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_fadc1904506ee0c4aab4",
+    "destination_name": "Turpan",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_a57c97526227246b8487",
+    "destination_name": "Udaipur",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_2387675296d0efe9b666",
+    "destination_name": "Ulaanbaatar",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_5d3d1cceb8d4b2bc121e",
+    "destination_name": "Ulan-Ude",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_f8b584b3f2f77575a638",
+    "destination_name": "Vadodara",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_6eb21e94cc8d37eec1df",
+    "destination_name": "Varanasi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_7c0f6cc292b5e2e76d48",
+    "destination_name": "Vijayawada",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_cb9a99acfa8fbca662e5",
+    "destination_name": "Visakhapatnam",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_0ec23204ac97b83f4f31",
+    "destination_name": "Xi'An",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_ca25b521ce58a428d8a1",
+    "destination_name": "Yap",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_6ab38de6a7d55316b739",
+    "destination_name": "Zhangye",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  },
+  {
+    "destination_id": "dst_81bd056069844507cde7",
+    "destination_name": "Ürümqi",
+    "desirability_score": null,
+    "evidence_confidence": 0.0,
+    "component_scores": {
+      "flight_affordability": null,
+      "stay_affordability": null,
+      "weather_comfort": null,
+      "travel_convenience": null,
+      "family_fit": null
+    },
+    "applied_weights": {
+      "flight_affordability": 0.0,
+      "stay_affordability": 0.0,
+      "weather_comfort": 0.0,
+      "travel_convenience": 0.0,
+      "family_fit": 0.0
+    },
+    "confidence_breakdown": {
+      "coverage": 0.0,
+      "freshness": 0.0,
+      "validation": 0.0,
+      "source_quality": 0.0
+    },
+    "evidence_notes": [
+      "Not scored (no usable evidence): flight_affordability, stay_affordability, weather_comfort, travel_convenience, family_fit"
+    ]
+  }
+]

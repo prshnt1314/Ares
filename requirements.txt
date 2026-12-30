@@ -1,0 +1,5 @@
+# Core replay uses only the Python standard library.
+# Optional Cloudflare R2 adapter:
+boto3>=1.34,<2
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1

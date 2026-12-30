@@ -1,0 +1,349 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS trip_search (
+  id TEXT PRIMARY KEY,
+  origin_airport TEXT NOT NULL,
+  outbound_date TEXT NOT NULL,
+  return_date TEXT NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'INR',
+  created_at TEXT NOT NULL,
+  preferences_json TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'draft'
+);
+
+CREATE TABLE IF NOT EXISTS travel_party (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  adults INTEGER NOT NULL CHECK(adults >= 1),
+  children INTEGER NOT NULL DEFAULT 0 CHECK(children >= 0),
+  child_ages_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS destination (
+  id TEXT PRIMARY KEY,
+  canonical_name TEXT NOT NULL,
+  country_name TEXT,
+  country_code TEXT,
+  latitude REAL,
+  longitude REAL,
+  airport_codes_json TEXT NOT NULL DEFAULT '[]',
+  image_url TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS search_destination (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id),
+  discovery_source TEXT NOT NULL,
+  provider_destination_id TEXT,
+  discovered_start_date TEXT,
+  discovered_end_date TEXT,
+  discovery_rank INTEGER,
+  source_observation_id TEXT,
+  UNIQUE(trip_search_id, destination_id, discovery_source)
+);
+
+CREATE TABLE IF NOT EXISTS source_observation (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  request_key TEXT,
+  http_status INTEGER,
+  provider_status TEXT,
+  retrieved_at TEXT NOT NULL,
+  raw_payload_uri TEXT,
+  raw_payload_sha256 TEXT,
+  parser_version TEXT NOT NULL,
+  error_message TEXT,
+  metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS flight_search (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id),
+  party_id TEXT REFERENCES travel_party(id),
+  origin_airport TEXT NOT NULL,
+  destination_airport TEXT NOT NULL,
+  outbound_date TEXT NOT NULL,
+  return_date TEXT NOT NULL,
+  adults INTEGER NOT NULL,
+  children INTEGER NOT NULL DEFAULT 0,
+  child_ages_json TEXT NOT NULL DEFAULT '[]',
+  travel_class TEXT,
+  currency TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  searched_at TEXT NOT NULL,
+  source_observation_id TEXT REFERENCES source_observation(id)
+);
+
+CREATE TABLE IF NOT EXISTS flight_itinerary (
+  id TEXT PRIMARY KEY,
+  flight_search_id TEXT NOT NULL REFERENCES flight_search(id) ON DELETE CASCADE,
+  provider_option_key TEXT NOT NULL,
+  quoted_total REAL,
+  currency TEXT NOT NULL,
+  quote_scope TEXT NOT NULL DEFAULT 'provider_unspecified',
+  stops INTEGER,
+  total_duration_minutes INTEGER,
+  airlines_json TEXT NOT NULL DEFAULT '[]',
+  price_confidence TEXT NOT NULL DEFAULT 'unverified',
+  source_observation_id TEXT REFERENCES source_observation(id),
+  UNIQUE(flight_search_id, provider_option_key)
+);
+
+CREATE TABLE IF NOT EXISTS flight_leg (
+  id TEXT PRIMARY KEY,
+  itinerary_id TEXT NOT NULL REFERENCES flight_itinerary(id) ON DELETE CASCADE,
+  leg_type TEXT NOT NULL CHECK(leg_type IN ('outbound','return','unknown')),
+  leg_order INTEGER NOT NULL DEFAULT 1,
+  departure_airport TEXT,
+  arrival_airport TEXT,
+  departure_at TEXT,
+  arrival_at TEXT,
+  duration_minutes INTEGER,
+  segments_json TEXT NOT NULL DEFAULT '[]',
+  source_observation_id TEXT REFERENCES source_observation(id)
+);
+
+CREATE TABLE IF NOT EXISTS accommodation_property (
+  id TEXT PRIMARY KEY,
+  canonical_name TEXT NOT NULL,
+  property_type TEXT,
+  latitude REAL,
+  longitude REAL,
+  address TEXT,
+  rating REAL,
+  image_url TEXT,
+  provider_property_id TEXT,
+  provider TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(provider, provider_property_id)
+);
+
+CREATE TABLE IF NOT EXISTS accommodation_offer (
+  id TEXT PRIMARY KEY,
+  property_id TEXT NOT NULL REFERENCES accommodation_property(id) ON DELETE CASCADE,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  party_id TEXT REFERENCES travel_party(id),
+  check_in TEXT NOT NULL,
+  check_out TEXT NOT NULL,
+  adults INTEGER NOT NULL,
+  children INTEGER NOT NULL DEFAULT 0,
+  child_ages_json TEXT NOT NULL DEFAULT '[]',
+  total_price REAL,
+  nightly_price REAL,
+  currency TEXT NOT NULL,
+  tax_status TEXT NOT NULL DEFAULT 'unknown',
+  occupancy_status TEXT NOT NULL DEFAULT 'unknown',
+  price_state TEXT NOT NULL,
+  cancellation_status TEXT,
+  provider_offer_name TEXT,
+  source_observation_id TEXT REFERENCES source_observation(id),
+  retrieved_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS weather_observation (
+  id TEXT PRIMARY KEY,
+  destination_id TEXT NOT NULL REFERENCES destination(id),
+  observation_date TEXT NOT NULL,
+  data_type TEXT NOT NULL CHECK(data_type IN ('historical','forecast','climate_normal')),
+  mean_temp_c REAL,
+  min_temp_c REAL,
+  max_temp_c REAL,
+  precipitation_mm REAL,
+  provider TEXT NOT NULL,
+  retrieved_at TEXT NOT NULL,
+  source_observation_id TEXT REFERENCES source_observation(id),
+  UNIQUE(destination_id, observation_date, data_type, provider)
+);
+
+CREATE TABLE IF NOT EXISTS fx_rate (
+  id TEXT PRIMARY KEY,
+  base_currency TEXT NOT NULL,
+  quote_currency TEXT NOT NULL,
+  rate REAL NOT NULL,
+  rate_date TEXT NOT NULL,
+  retrieved_at TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  source_observation_id TEXT REFERENCES source_observation(id),
+  UNIQUE(base_currency, quote_currency, rate_date, provider)
+);
+
+CREATE INDEX IF NOT EXISTS idx_search_destination_trip ON search_destination(trip_search_id);
+CREATE INDEX IF NOT EXISTS idx_flight_search_trip ON flight_search(trip_search_id);
+CREATE INDEX IF NOT EXISTS idx_flight_itinerary_search ON flight_itinerary(flight_search_id);
+CREATE INDEX IF NOT EXISTS idx_accommodation_offer_trip ON accommodation_offer(trip_search_id);
+CREATE INDEX IF NOT EXISTS idx_weather_destination_date ON weather_observation(destination_id, observation_date);
+CREATE INDEX IF NOT EXISTS idx_fx_rate_pair_date ON fx_rate(base_currency, quote_currency, rate_date);
+
+
+-- Destination identity: provider identifiers and aliases are separate from display names.
+CREATE TABLE IF NOT EXISTS destination_external_id (
+  id TEXT PRIMARY KEY, destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL, external_id TEXT NOT NULL, created_at TEXT NOT NULL,
+  UNIQUE(provider, external_id)
+);
+CREATE TABLE IF NOT EXISTS destination_alias (
+  id TEXT PRIMARY KEY, destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  alias TEXT NOT NULL, normalized_alias TEXT NOT NULL, country_name TEXT, source TEXT NOT NULL,
+  created_at TEXT NOT NULL, UNIQUE(destination_id, normalized_alias, source)
+);
+CREATE INDEX IF NOT EXISTS idx_destination_alias_lookup ON destination_alias(normalized_alias, country_name);
+CREATE TABLE IF NOT EXISTS destination_identity_review (
+  id TEXT PRIMARY KEY, incoming_name TEXT NOT NULL, incoming_country TEXT, incoming_provider TEXT,
+  incoming_external_id TEXT, incoming_airport_code TEXT, candidate_destination_ids_json TEXT NOT NULL,
+  reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL
+);
+
+-- Explainable destination scoring snapshots; desirability and confidence are independent.
+CREATE TABLE IF NOT EXISTS destination_score (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  score_version TEXT NOT NULL,
+  desirability_score REAL,
+  evidence_confidence REAL NOT NULL,
+  component_scores_json TEXT NOT NULL,
+  applied_weights_json TEXT NOT NULL,
+  confidence_breakdown_json TEXT NOT NULL,
+  evidence_notes_json TEXT NOT NULL,
+  computed_at TEXT NOT NULL,
+  UNIQUE(trip_search_id, destination_id, score_version)
+);
+CREATE INDEX IF NOT EXISTS idx_destination_score_trip ON destination_score(trip_search_id, score_version, desirability_score);
+
+-- Destination enrichment: attraction records and explicit destination associations.
+CREATE TABLE IF NOT EXISTS attraction (
+  id TEXT PRIMARY KEY, provider TEXT NOT NULL, provider_id TEXT NOT NULL,
+  name TEXT NOT NULL, category TEXT NOT NULL, latitude REAL, longitude REAL,
+  family_signals_json TEXT NOT NULL DEFAULT '{}', tags_json TEXT NOT NULL DEFAULT '{}', experience_json TEXT NOT NULL DEFAULT '{}',
+  source_url TEXT, retrieved_at TEXT NOT NULL,
+  source_observation_id TEXT REFERENCES source_observation(id),
+  UNIQUE(provider,provider_id)
+);
+CREATE TABLE IF NOT EXISTS destination_attraction (
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  attraction_id TEXT NOT NULL REFERENCES attraction(id) ON DELETE CASCADE,
+  association_method TEXT NOT NULL, confidence REAL NOT NULL CHECK(confidence BETWEEN 0 AND 1),
+  created_at TEXT NOT NULL, PRIMARY KEY(destination_id,attraction_id)
+);
+CREATE INDEX IF NOT EXISTS idx_destination_attraction_dest ON destination_attraction(destination_id);
+
+
+-- v0.6 provider fetch cache and auditable enrichment runs.
+CREATE TABLE IF NOT EXISTS enrichment_fetch_cache (
+  cache_key TEXT PRIMARY KEY, provider TEXT NOT NULL, request_json TEXT NOT NULL,
+  payload_json TEXT, payload_sha256 TEXT, retrieved_at TEXT NOT NULL, expires_at TEXT NOT NULL,
+  http_status INTEGER NOT NULL, error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_enrichment_cache_expiry ON enrichment_fetch_cache(expires_at);
+CREATE TABLE IF NOT EXISTS destination_enrichment_run (
+  id TEXT PRIMARY KEY, destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL, started_at TEXT NOT NULL, finished_at TEXT, status TEXT NOT NULL,
+  cache_hit INTEGER NOT NULL DEFAULT 0, element_count INTEGER NOT NULL DEFAULT 0,
+  attraction_count INTEGER NOT NULL DEFAULT 0, payload_sha256 TEXT, error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_enrichment_run_destination ON destination_enrichment_run(destination_id,started_at);
+
+
+-- v0.7 experience classification and destination experience profiles.
+CREATE TABLE IF NOT EXISTS destination_experience_profile (
+  id TEXT PRIMARY KEY, destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  profile_version TEXT NOT NULL, profile_json TEXT NOT NULL, computed_at TEXT NOT NULL,
+  UNIQUE(destination_id,profile_version)
+);
+CREATE INDEX IF NOT EXISTS idx_destination_experience_profile_dest ON destination_experience_profile(destination_id,profile_version);
+
+
+-- v0.8 explicit accommodation-to-destination association. Existing offers remain
+-- unassigned until a provider query or operator establishes a safe association.
+CREATE TABLE IF NOT EXISTS accommodation_destination (
+  property_id TEXT NOT NULL REFERENCES accommodation_property(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  association_method TEXT NOT NULL,
+  confidence REAL NOT NULL CHECK(confidence BETWEEN 0 AND 1),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(property_id,destination_id)
+);
+CREATE INDEX IF NOT EXISTS idx_accommodation_destination_dest ON accommodation_destination(destination_id);
+
+
+-- v0.9 durable on-demand sync orchestration.
+CREATE TABLE IF NOT EXISTS sync_job (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  status TEXT NOT NULL,
+  requested_at TEXT NOT NULL,
+  scope_json TEXT NOT NULL DEFAULT '[]',
+  destination_ids_json TEXT NOT NULL DEFAULT '[]',
+  started_at TEXT,
+  finished_at TEXT,
+  current_stage TEXT,
+  progress_percent INTEGER NOT NULL DEFAULT 0,
+  attempt INTEGER NOT NULL DEFAULT 1,
+  error_message TEXT,
+  summary_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_sync_job_trip_requested ON sync_job(trip_search_id, requested_at DESC);
+CREATE TABLE IF NOT EXISTS sync_job_task (
+  id TEXT PRIMARY KEY,
+  job_id TEXT NOT NULL REFERENCES sync_job(id) ON DELETE CASCADE,
+  stage TEXT NOT NULL,
+  status TEXT NOT NULL,
+  started_at TEXT,
+  finished_at TEXT,
+  attempt INTEGER NOT NULL DEFAULT 0,
+  error_message TEXT,
+  result_json TEXT NOT NULL DEFAULT '{}',
+  UNIQUE(job_id, stage)
+);
+CREATE INDEX IF NOT EXISTS idx_sync_task_job ON sync_job_task(job_id);
+
+-- v1.2 Phase 1 settings and household travel profile.
+CREATE TABLE IF NOT EXISTS app_settings (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  home_airport TEXT NOT NULL DEFAULT 'BLR',
+  domestic_budget_inr REAL,
+  international_budget_inr REAL,
+  domestic_duration_min_days INTEGER,
+  domestic_duration_max_days INTEGER,
+  international_duration_min_days INTEGER,
+  international_duration_max_days INTEGER,
+  travel_months_json TEXT NOT NULL DEFAULT '[]',
+  date_flexibility_days INTEGER NOT NULL DEFAULT 0,
+  nonstop_preference TEXT NOT NULL DEFAULT 'any',
+  hotel_tier TEXT NOT NULL DEFAULT 'any',
+  default_travel_class TEXT NOT NULL DEFAULT 'economy',
+  passport_nationality TEXT,
+  general_preferences_json TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS household_traveller_profile (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  adults INTEGER NOT NULL DEFAULT 2,
+  children INTEGER NOT NULL DEFAULT 0,
+  child_ages_json TEXT NOT NULL DEFAULT '[]',
+  rooms INTEGER NOT NULL DEFAULT 1,
+  preferred_occupancy TEXT NOT NULL DEFAULT 'unspecified',
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS api_call_log (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  operation TEXT NOT NULL,
+  trip_search_id TEXT,
+  sync_job_id TEXT,
+  requested_at TEXT NOT NULL,
+  status TEXT NOT NULL,
+  http_status INTEGER,
+  estimated_units INTEGER NOT NULL DEFAULT 1,
+  error_message TEXT,
+  metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_api_call_log_provider_time ON api_call_log(provider,requested_at);
+CREATE INDEX IF NOT EXISTS idx_api_call_log_trip_time ON api_call_log(trip_search_id,requested_at);

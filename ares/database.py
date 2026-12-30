@@ -1,0 +1,54 @@
+"""Database connection factory: local SQLite or remote Turso/libSQL.
+
+Set ARES_DATABASE_URL=libsql://... and TURSO_AUTH_TOKEN to use Turso.
+Local development continues to use ARES_DB_PATH (SQLite).
+"""
+from __future__ import annotations
+import os
+import sqlite3
+from pathlib import Path
+
+
+def is_remote_database(database: str | Path) -> bool:
+    value = str(database)
+    return value.startswith(("libsql://", "https://", "http://"))
+
+
+def connect_database(database: str | Path, timeout: int = 30):
+    value = str(database)
+    if is_remote_database(value):
+        try:
+            import libsql
+        except ImportError as exc:
+            raise RuntimeError("Turso backend requires libsql-py. Install the optional 'turso' requirements.") from exc
+        token = os.getenv("TURSO_AUTH_TOKEN", "").strip()
+        if not token:
+            raise RuntimeError("TURSO_AUTH_TOKEN is required when ARES_DATABASE_URL is a remote URL")
+        conn = libsql.connect(database=value, auth_token=token)
+        # libsql-py implements the Python DB-API and accepts sqlite3.Row.
+        conn.row_factory = sqlite3.Row
+        return conn
+    conn = sqlite3.connect(value, timeout=timeout)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+
+def execute_script(conn, script: str) -> None:
+    """Execute a schema script on SQLite or remote libSQL.
+
+    The project schema contains ordinary DDL statements (no trigger bodies), so
+    splitting on semicolons is safe and works with remote clients lacking executescript.
+    """
+    buffer = ""
+    for line in script.splitlines(keepends=True):
+        buffer += line
+        if sqlite3.complete_statement(buffer):
+            statement = buffer.strip()
+            buffer = ""
+            if statement:
+                if statement.upper().startswith("PRAGMA FOREIGN_KEYS"):
+                    continue  # local connections enable this at connect time; remote server enforces FK policy
+                conn.execute(statement)
+    if buffer.strip():
+        raise ValueError("Incomplete SQL statement in schema script")

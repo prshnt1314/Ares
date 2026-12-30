@@ -1,0 +1,100 @@
+import sqlite3, tempfile, unittest
+from pathlib import Path
+from fastapi.testclient import TestClient
+from ares.api.app import create_app
+from ares.pricing import evaluate_fare, percentile
+ROOT=Path(__file__).resolve().parents[1]
+
+class Phase1ApiTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(); self.db=Path(self.tmp.name)/'phase1.sqlite'
+        c=sqlite3.connect(self.db); c.executescript((ROOT/'schema.sql').read_text()); c.close()
+        self.client=TestClient(create_app(self.db))
+        self.trip=self.client.post('/api/trips',json={'origin_airport':'BLR','outbound_date':'2027-04-12','return_date':'2027-04-18','adults':2,'children':2,'child_ages':[8,2]}).json()['trip_id']
+    def tearDown(self): self.tmp.cleanup()
+
+    def test_settings_roundtrip_and_validation(self):
+        r=self.client.put('/api/settings',json={'home_airport':'blr','passport_nationality':'IND','domestic_budget_inr':100000,
+            'international_budget_inr':300000,'travel_months':[3,4,12],'date_flexibility_days':5,
+            'nonstop_preference':'prefer','hotel_tier':'midscale'})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()['travel_months'],[3,4,12])
+        self.assertEqual(r.json()['home_airport'],'BLR')
+        self.assertEqual(self.client.get('/api/settings').json()['passport_nationality'],'IND')
+        bad=self.client.put('/api/settings',json={'travel_months':[4,4]})
+        self.assertEqual(bad.status_code,422)
+
+    def test_traveller_profile_roundtrip(self):
+        r=self.client.put('/api/traveller-profile',json={'adults':2,'children':2,'child_ages':[8,2],'rooms':1,'preferred_occupancy':'family_room'})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()['child_ages'],[8,2])
+        self.assertEqual(self.client.get('/api/traveller-profile').json()['rooms'],1)
+        self.assertEqual(self.client.put('/api/traveller-profile',json={'adults':2,'children':1,'child_ages':[8,2],'rooms':1}).status_code,422)
+
+    def test_fare_history_and_deal_endpoint_empty(self):
+        self.assertEqual(self.client.get(f'/api/trips/{self.trip}/fare-history').status_code,200)
+        r=self.client.get(f'/api/trips/{self.trip}/deals')
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()['items'],[])
+        self.assertEqual(self.client.get('/api/trips/missing/fare-history').status_code,404)
+
+    def test_deals_returns_explainable_insufficient_history(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('d1','Goa','India','IN','now','now')")
+            c.execute("INSERT INTO flight_search(id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,adults,children,currency,provider,searched_at) VALUES('fs1',?,'d1','BLR','GOI','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-29T10:00:00Z')",(self.trip,))
+            c.execute("INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops) VALUES('fi1','fs1','option1',50000,'INR','round_trip',0)")
+        r=self.client.get(f"/api/trips/{self.trip}/deals")
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()['items'][0]['assessment']['classification'],'insufficient_history')
+        self.assertEqual(r.json()['items'][0]['trip_cost_status'],'not_calculated')
+
+    def test_invalid_sync_scope_rejected(self):
+        import base64
+        token=base64.b64encode(b"u:p").decode()
+        app=create_app(self.db,sync_username="u",sync_password="p")
+        client=TestClient(app)
+        r=client.post(f"/api/trips/{self.trip}/sync",headers={"Authorization":"Basic "+token},json={"scopes":["unknown"]})
+        self.assertEqual(r.status_code,422,r.text)
+
+    def test_quota_guard_requires_explicit_confirmation(self):
+        import base64, os
+        from unittest.mock import patch
+        token=base64.b64encode(b"u:p").decode()
+        with patch.dict(os.environ,{"SERPAPI_KEY":"test-key","SERPAPI_MONTHLY_LIMIT":"0"}):
+            app=create_app(self.db,sync_username="u",sync_password="p",sync_handlers={"destination_discovery":lambda *args:{"ok":True}})
+            client=TestClient(app)
+            estimate=client.get(f"/api/trips/{self.trip}/sync-estimate?scopes=destination_discovery",headers={"Authorization":"Basic "+token})
+            self.assertEqual(estimate.status_code,200)
+            self.assertTrue(estimate.json()["would_exceed_limit"])
+            blocked=client.post(f"/api/trips/{self.trip}/sync",headers={"Authorization":"Basic "+token},json={"scopes":["destination_discovery"]})
+            self.assertEqual(blocked.status_code,409)
+            allowed=client.post(f"/api/trips/{self.trip}/sync",headers={"Authorization":"Basic "+token},json={"scopes":["destination_discovery"],"confirm_over_quota":True})
+            self.assertEqual(allowed.status_code,202,allowed.text)
+
+    def test_global_sync_status_requires_admin_and_returns_empty_state(self):
+        import base64
+        token=base64.b64encode(b"u:p").decode()
+        client=TestClient(create_app(self.db,sync_username="u",sync_password="p"))
+        r=client.get('/api/sync-status',headers={"Authorization":"Basic "+token})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertIsNone(r.json()['active_job'])
+        self.assertEqual(r.json()['sync_mode'],'on_demand_only')
+
+    def test_provider_usage_endpoint_is_admin_protected(self):
+        self.assertEqual(self.client.get('/api/usage/providers').status_code,503)
+        import base64
+        token=base64.b64encode(b"u:p").decode()
+        client=TestClient(create_app(self.db,sync_username="u",sync_password="p"))
+        r=client.get('/api/usage/providers',headers={"Authorization":"Basic "+token})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertIn('quota_limit',r.json())
+
+    def test_percentile_and_deal_confidence(self):
+        self.assertEqual(percentile([100,200,300,400,500],.5),300)
+        result=evaluate_fare(90,[100,110,120,130,140])
+        self.assertEqual(result['classification'],'historical_deal')
+        self.assertEqual(result['confidence'],'medium')
+        self.assertEqual(evaluate_fare(100,[])['classification'],'insufficient_history')
+        self.assertEqual(evaluate_fare(90,[100,110,120,130])['classification'],'limited_history_signal')
+
+if __name__=='__main__': unittest.main()
