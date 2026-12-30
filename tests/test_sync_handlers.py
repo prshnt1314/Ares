@@ -156,20 +156,22 @@ def test_empty_explore_error_uses_curated_catalog_without_failing_discovery():
         finally: c.close()
 
 
-def test_curated_suggestions_do_not_trigger_paid_flight_or_hotel_calls_until_selected():
+def test_curated_suggestions_are_searched_automatically_with_eight_destination_cap():
     with tempfile.TemporaryDirectory() as tmp:
         db=db_with_trip(tmp); serp=EmptyExploreSerp(error=True)
         h=ProviderSyncHandlers(serpapi=serp)
         h.destination_discovery(db,"t1",lambda _:None)
         h.flights(db,"t1",lambda _:None)
         h.stays(db,"t1",lambda _:None)
-        assert not any(x["engine"] in {"google_flights","google_hotels"} for x in serp.calls)
-        c=connect_database(db)
-        try:
-            did=c.execute("SELECT destination_id FROM search_destination WHERE trip_search_id='t1' ORDER BY discovery_rank LIMIT 1").fetchone()[0]
-        finally: c.close()
-        h.flights(db,"t1",lambda _:None,context={"destination_ids":[did]})
-        assert any(x["engine"]=="google_flights" for x in serp.calls)
+        flights=[x for x in serp.calls if x["engine"]=="google_flights"]
+        hotels=[x for x in serp.calls if x["engine"]=="google_hotels"]
+        assert len(flights)==8
+        assert len(hotels)==8
+        with sqlite3.connect(db) as c:
+            searched=[r[0] for r in c.execute("SELECT destination_airport FROM flight_search WHERE trip_search_id='t1'")]
+        assert len(searched)==8
+        assert len(set(searched))==8
+        assert len(set(searched) & {"GOI","DEL","BOM","JAI","COK","HYD","MAA","CCU","IXZ"})==3
 
 
 def test_empty_explore_payload_uses_same_curated_fallback():
