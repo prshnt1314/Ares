@@ -36,8 +36,6 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
     finally:
         conn.close()
 
-    domestic = [d for d in destinations if (d.get("country_name") or "").strip().casefold() == "india"]
-    international = [d for d in destinations if (d.get("country_name") or "").strip().casefold() != "india"]
     selected = select_destinations(destinations)
     retrieved_at = utc_now()
     route_count = 0
