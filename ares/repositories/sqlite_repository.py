@@ -72,9 +72,10 @@ class SQLiteRepository:
         for r in normalized["itineraries"]:
             c.execute("""INSERT INTO flight_itinerary
             (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops,total_duration_minutes,
-             airlines_json,price_confidence,source_observation_id)
+             airlines_json,price_confidence,baggage_status,baggage_evidence_json,friction_json,source_observation_id)
             VALUES (:id,:flight_search_id,:provider_option_key,:quoted_total,:currency,:quote_scope,:stops,
-             :total_duration_minutes,:airlines_json,:price_confidence,:source_observation_id)
+             :total_duration_minutes,:airlines_json,:price_confidence,:baggage_status,:baggage_evidence_json,
+             :friction_json,:source_observation_id)
             ON CONFLICT(flight_search_id,provider_option_key) DO UPDATE SET quoted_total=excluded.quoted_total,
              currency=excluded.currency,quote_scope=excluded.quote_scope,stops=excluded.stops,
              total_duration_minutes=excluded.total_duration_minutes,airlines_json=excluded.airlines_json,
