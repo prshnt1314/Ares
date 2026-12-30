@@ -383,10 +383,27 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if share["expires_at"] and share["expires_at"] <= datetime.now(timezone.utc).isoformat(): raise HTTPException(410,"Share code expired")
             trip=one(c,"SELECT id,origin_airport,outbound_date,return_date,currency,status FROM trip_search WHERE id=?",(share["trip_search_id"],))
             if not trip: raise HTTPException(404,"Shared trip not found")
-            return {"share_code":code.upper(),"trip":trip,"destinations":many(c,"""SELECT d.id,d.canonical_name,d.country_name,ds.desirability_score,ds.evidence_confidence
+            destinations = many(c,"""SELECT d.id,d.canonical_name,d.country_name,ds.desirability_score,ds.evidence_confidence,
+              (SELECT fi.quoted_total FROM search_destination sd2
+               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
+               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
+                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS latest_fare,
+              (SELECT fs.currency FROM search_destination sd2
+               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
+               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
+                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS fare_currency,
+              (SELECT fs.searched_at FROM search_destination sd2
+               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
+               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
+                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS fare_fetched_at
               FROM search_destination sd JOIN destination d ON d.id=sd.destination_id LEFT JOIN destination_score ds
               ON ds.trip_search_id=sd.trip_search_id AND ds.destination_id=sd.destination_id WHERE sd.trip_search_id=?
-              ORDER BY ds.desirability_score DESC NULLS LAST,sd.discovery_rank ASC LIMIT 100""",(trip["id"],))}
+              ORDER BY ds.desirability_score DESC NULLS LAST,sd.discovery_rank ASC LIMIT 100""",(trip["id"],))
+            return {"share_code":code.upper(),"trip":trip,"destinations":destinations,
+                    "note":"Read-only shared snapshot. Fares are indicative observations with their original fetch timestamps."}
 
 
     @app.get("/api/settings")
