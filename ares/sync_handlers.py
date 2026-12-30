@@ -175,15 +175,6 @@ class ProviderSyncHandlers:
           "fx_note":"Frankfurter rates are reference rates, not bank/card rates."}
 
 def build_default_sync_handlers():
-    """Return only stages whose required providers are configured/usable."""
-    handlers={}; client=ProviderSyncHandlers(overpass_enabled=os.getenv("ARES_OVERPASS_ENABLED","false").lower() in {"1","true","yes"})
-    if os.getenv("SERPAPI_KEY","").strip():
-        handlers.update({"destination_discovery":client.destination_discovery,"flights":client.flights,"stays":client.stays})
-    # No API key is needed for Open-Meteo/Frankfurter. Overpass remains opt-in.
-    handlers["attractions"]=client.attractions
-    return handlers
-
-def build_default_sync_handlers():
     """Return stages backed by maintained catalogue or non-flight data providers."""
     handlers={}; client=ProviderSyncHandlers(overpass_enabled=os.getenv("ARES_OVERPASS_ENABLED","false").lower() in {"1","true","yes"})
     handlers.update({"destination_discovery":client.destination_discovery,"flights":client.flights,"stays":client.stays})
