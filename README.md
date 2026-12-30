@@ -1,14 +1,14 @@
-# ARES Data Foundation v1.6.0 — Phase 1 backend foundations
+# ARES Personal Travel Fare Radar v1.9.0 — Phase 1 implementation
 
 ARES is a personal, indicative travel opportunity discovery application for trips originating from Bengaluru (BLR). It is not a booking engine. Prices and availability are observations, not guarantees. External synchronization is on demand only; there are no scheduled scans.
 
-This release continues the Python/FastAPI + SQLite/Turso-compatible backend foundation and adds the first Phase 1 APIs needed by the frontend.
+This release advances the Python/FastAPI + SQLite/Turso-compatible backend and introduces the first Next.js frontend for the Phase 1 Fare Radar MVP.
 
 ## What's included
 
 - Existing normalized destination, flight, accommodation, weather, FX, attraction and provenance models.
 - SerpApi Google Travel Explore, Google Flights and Google Hotels provider handlers, with Open-Meteo, Frankfurter and optional Overpass enrichment.
-- Durable on-demand sync jobs with stage-level progress, retry and partial-failure reporting.
+- Durable on-demand sync jobs with persisted human-readable stage progress, retry and partial-failure reporting.
 - Editable application settings and household traveller profile APIs.
 - Fare-history API with comparable trend groups, freshness labels and explainable flight-fare deal classification.
 - Initial F4 trip-cost estimates combining explicitly round-trip flight observations with date-, party- and destination-matched accommodation offers; append-only estimate snapshots.
@@ -17,7 +17,7 @@ This release continues the Python/FastAPI + SQLite/Turso-compatible backend foun
 - Initial F5 flight-friction normalization for provider-reported baggage evidence, layovers and airport changes; unknown baggage remains explicitly unknown.
 - Scoped sync requests, selected-destination refresh and SerpApi monthly-usage preflight/confirmation guardrail.
 - Provider request usage ledger, including instrumented successful and failed calls.
-- Existing share-code read endpoints and protected sync endpoints.
+- Argon2id-backed administrator login with short-lived HTTP-only sessions, protected sync/settings/profile operations, and read-only referral-code resolution.
 
 ## Quick start — local SQLite
 
@@ -60,7 +60,7 @@ Supported sync scopes: `destination_discovery`, `flights`, `stays`, `attractions
 See `.env.example`. Important values:
 
 - `SERPAPI_KEY` enables destination, flight and hotel provider stages.
-- `ARES_SYNC_USERNAME` and `ARES_SYNC_PASSWORD` enable the existing HTTP Basic sync gate.
+- `ARES_ADMIN_USERNAME` and Argon2id `ARES_ADMIN_PASSWORD_HASH` enable the administrator session. Generate a hash with `python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('your-long-password'))"`. Set `ARES_COOKIE_SECURE=true` in production and `ARES_CORS_ORIGINS` to the exact frontend origin.
 - `SERPAPI_MONTHLY_LIMIT` configures the local usage guardrail (default 250; verify your actual account quota and terms).
 - `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN` select remote Turso/libSQL; otherwise use `ARES_DB_PATH` for local SQLite.
 - `ARES_OVERPASS_ENABLED=true` opts into Overpass enrichment; set a descriptive user agent.
@@ -82,13 +82,13 @@ python -m unittest discover -s tests -v
 - Historical deal classification requires at least five comparable stored observation dates. Limited samples are labelled `limited_history_signal`; insufficient samples are `insufficient_history`.
 - Fare comparisons filter on route, travel month, currency, approximate duration, party size, quote scope and stops. They are indicative and should not be treated as guaranteed availability.
 - Provider usage is based on instrumented calls and may undercount any path not yet instrumented. The monthly limit is a guardrail, not a guarantee of provider terms.
-- HTTP Basic remains an interim sync credential gate. The PRD's Argon2id-backed administrator session, secure cookie flow and referral-code viewer sessions are still pending.
+- Legacy HTTP Basic remains available only when `ARES_SYNC_USERNAME` and `ARES_SYNC_PASSWORD` are configured; new deployments should use the Argon2id session. Admin sessions are held in process memory, so run one API worker/instance until a shared session store is introduced.
 - The in-process sync executor remains intended for a single API worker/instance. Move to a shared worker/queue before horizontal scaling.
 - Live Turso and production provider credentials have not been verified in this build. No live provider calls or API credits are used by the automated tests.
 
 ## Roadmap
 
-Visa evidence is manually/source supplied; no automated government visa-policy feed or live policy verification is included. The 90-day freshness label is an operational review threshold, not proof that a policy remains valid. Next: F4–F7 acceptance refinement, secure admin/viewer sessions, provider/Turso verification, then frontend. The frontend follows backend acceptance.
+Visa evidence is manually/source supplied; no automated government visa-policy feed or live policy verification is included. The 90-day freshness label is an operational review threshold, not proof that a policy remains valid. Next: F4–F7 acceptance refinement, secure admin/viewer sessions, provider/Turso verification, then frontend. The Phase 1 frontend lives in `frontend/`; configure its `NEXT_PUBLIC_ARES_API_URL` and deploy with the OpenNext Cloudflare adapter. Production deployment and live integration verification remain separate release gates.
 
 
 ### Trip-cost evidence freshness
