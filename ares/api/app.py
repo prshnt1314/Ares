@@ -6,7 +6,7 @@ No sync endpoint is exposed here: provider sync requires a separately configured
 worker and must be protected by the application's sync credential gate.
 """
 from __future__ import annotations
-import json, os, secrets, sqlite3, string, hmac, base64
+import json, os, secrets, sqlite3, string, hmac, base64, hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from contextlib import contextmanager
