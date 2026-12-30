@@ -1,7 +1,7 @@
 # ARES — Project Checkpoint
 
 **Checkpoint date:** 30 December 2026  
-**Latest merged baseline:** ARES Data Foundation v1.2.0; v1.3.0 F4 implementation in review  
+**Latest merged baseline:** ARES Data Foundation v1.2.0 plus merged F4/F5; v1.5.0 F6 initial implementation in review  
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)
 
 ## 1. Current state
@@ -18,7 +18,7 @@ ARES is a personal, single-household travel discovery and fare intelligence appl
 
 The approved PRD v0.3 remains the source of truth. The Phase 0 planning example is 12–18 April 2027, six nights.
 
-## 2. Delivered baseline and current v1.3.0 work
+## 2. Delivered baseline and current v1.5.0 work
 
 ### Merged v1.2.0 baseline
 
@@ -50,7 +50,7 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - This is an initial F4 baseline, not a complete all-in trip budget or deal qualification feature.
 - Hosted GitHub Actions on the feature branch passed compileall and all 46 unit tests on Python 3.11 and 3.12 (latest verified feature head before this checkpoint-only update).
 
-### v1.4.0 feature branch — F5 initial implementation (in progress)
+### v1.4.0 F5 initial implementation — merged into master via PR #6
 
 - Branch: `feature/f5-baggage-journey-friction`, based on the open F4 PR head so F5 remains sequential and does not modify master.
 - Added normalized itinerary fields for baggage status, raw provider baggage text evidence, and journey-friction JSON.
@@ -58,9 +58,9 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - Captures provider-supplied layover objects and airport changes when adjacent segment airport IDs differ.
 - Overnight-connection classification deliberately remains `unknown`; reliable timezone-aware schedule evidence is not yet implemented.
 - Added additive migration `004_flight_baggage_and_friction.sql` and mocked normalizer tests.
-- This is not yet a complete user-facing F5 feature: API exposure, broader representative payload validation, live provider normalization and CI are still pending.
+- F5 remains an initial evidence-capture layer: API exposure and broader live provider payload validation remain outstanding. PR #5 was merged to its stacked F4 branch; PR #6 subsequently integrated the F5 commits into master.
 
-## 3. Validation evidence and caveats
+\n### v1.5.0 feature branch — F6 usable vacation time (initial implementation)\n\n- Added `ares/journey.py` to calculate provider-reported outbound and return journey duration totals.\n- Added `GET /api/trips/{trip_id}/usable-time`, with optional destination filtering and summary counts.\n- Destination stay window is calculated only from outbound arrival and return departure timestamps carrying explicit UTC offsets. Naive local timestamps are not converted.\n- Missing return-leg evidence is reported as partial; no return schedule or timezone is inferred.\n- Includes available F5 stops, layovers, airport changes and baggage status as supporting friction evidence.\n- Added unit and API tests for complete offset-aware windows, naive timestamps, missing return legs and no-leg unknown status.\n- Current sync ingestion generally persists outbound legs only, so real provider results may remain partial until return-leg ingestion is added and validated.\n\n## 3. Validation evidence and caveats
 
 Last recorded local validation for v1.2.0:
 
@@ -154,4 +154,4 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 
 ---
 
-**Status summary:** v1.2.0 backend baseline merged and CI-verified; v1.3.0 F4 initial implementation passes hosted CI (46 tests on Python 3.11 and 3.12) and is in PR review; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
+**Status summary:** v1.2.0 baseline and initial F4/F5 work merged to master; v1.5.0 F6 implementation is in PR review; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
