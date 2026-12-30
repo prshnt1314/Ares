@@ -1,7 +1,7 @@
 # ARES — Project Checkpoint
 
 **Checkpoint date:** 30 December 2026  
-**Latest packaged baseline:** ARES Data Foundation v1.2.0  
+**Latest merged baseline:** ARES Data Foundation v1.2.0; v1.3.0 F4 implementation in review  
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)
 
 ## 1. Current state
@@ -18,7 +18,9 @@ ARES is a personal, single-household travel discovery and fare intelligence appl
 
 The approved PRD v0.3 remains the source of truth. The Phase 0 planning example is 12–18 April 2027, six nights.
 
-## 2. Delivered through v1.2.0
+## 2. Delivered baseline and current v1.3.0 work
+
+### Merged v1.2.0 baseline
 
 The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 
@@ -35,6 +37,17 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - Global sync status endpoint: GET /api/sync-status.
 - Append-only flight and hotel price snapshots across provider observations.
 - Additive migrations for settings, household profile, usage logging, and scoped sync metadata.
+
+### v1.3.0 feature branch — F4 initial implementation
+
+- Added `ares/costing.py` to combine exact-date, exact-party, exact-child-age, same-currency flight and accommodation observations.
+- Only explicit round-trip flight quote scopes are accepted; ambiguous/provider-unspecified flight quotes are excluded.
+- Accommodation requires a destination association confidence of at least 0.7, matching stay dates and party, and no provider-reported occupancy mismatch.
+- Added partial estimate statuses: `flight_and_stay`, `flight_only`, and `stay_only`; warnings expose tax, occupancy, provider price and destination-association uncertainty.
+- Added append-only `trip_cost_estimate` snapshots and migration `003_trip_cost_estimates.sql`.
+- Added `POST/GET /api/trips/{trip_id}/cost-estimates` and regression tests for matching, persistence and exclusion of unspecified flight quote scope.
+- Bumped API metadata to 1.3.0; added `API_DESIGN_V13.md` and `CHANGELOG_V13.md`.
+- This is an initial F4 baseline, not a complete all-in trip budget or deal qualification feature.
 
 ## 3. Validation evidence and caveats
 
@@ -61,7 +74,7 @@ Last recorded local validation for v1.2.0:
 ### P0 functional gaps
 
 1. **F2 — Destination and fare discovery:** controlled live SerpApi verification; validate response coverage, date windows, route mapping, destination selection, and failure handling.
-2. **F4 — Basic trip-cost calculation:** calculate and persist comparable trip-level costs, not just flight-fare signals; include accommodation assumptions and label estimates.
+2. **F4 — Basic trip-cost calculation:** initial partial flight-plus-stay estimator is implemented on the v1.3.0 feature branch. Remaining: broaden supported quote normalization, validate provider date/party matching against real responses, add currency conversion policy if required, incorporate ancillary cost assumptions, and integrate budget qualification only when the evidence supports it.
 3. **F5 — Baggage and journey friction:** normalize baggage inclusion, stops, airport changes, layovers, and other supported friction signals.
 4. **F6 — Usable vacation time:** derive journey burden and usable destination time from available schedules; show unknowns rather than inventing them.
 5. **F7 — Visa:** passport-nationality-aware visa requirements with source and freshness metadata.
@@ -130,4 +143,4 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 
 ---
 
-**Status summary:** Backend foundation v1.2.0 delivered and locally validated; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
+**Status summary:** v1.2.0 backend baseline merged and CI-verified; v1.3.0 F4 initial implementation is in feature-branch review pending hosted CI; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
