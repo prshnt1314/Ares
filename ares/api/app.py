@@ -550,6 +550,54 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             "passport_nationality":nationality,"visa_status":body.visa_status,"recorded_at":now,
             "note":"Evidence snapshot saved. It does not verify the source or guarantee admission."}
 
+    @app.get("/api/trips/{trip_id}/journey-evidence")
+    def trip_journey_evidence(trip_id: str, destination_id: str | None = None):
+        """Expose provider-attributed baggage and connection-friction evidence."""
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
+                raise HTTPException(404, "Trip not found")
+            sql = """SELECT fi.id AS itinerary_id,fs.destination_id,d.canonical_name AS destination,
+              fs.destination_airport,fs.outbound_date,fs.return_date,fi.quoted_total,fi.currency,
+              fi.stops,fi.baggage_status,fi.baggage_evidence_json,fi.friction_json,fi.source_observation_id
+              FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+              JOIN destination d ON d.id=fs.destination_id WHERE fs.trip_search_id=?"""
+            args = [trip_id]
+            if destination_id:
+                sql += " AND fs.destination_id=?"
+                args.append(destination_id)
+            sql += " ORDER BY d.canonical_name,fi.quoted_total ASC"
+            rows = many(c, sql, args)
+            items = []
+            for row in rows:
+                legs = many(c, """SELECT leg_type,leg_order,departure_airport,arrival_airport,
+                    departure_at,arrival_at,duration_minutes,segments_json,source_observation_id
+                    FROM flight_leg WHERE itinerary_id=? ORDER BY leg_type,leg_order""",
+                    (row["itinerary_id"],))
+                baggage = _json(row.pop("baggage_evidence_json", None), [])
+                friction = _json(row.pop("friction_json", None), {})
+                segment_evidence = []
+                for leg in legs:
+                    segments = _json(leg.pop("segments_json", None), [])
+                    segment_evidence.append({**leg, "segments": segments})
+                baggage_status = row.get("baggage_status") or "unknown"
+                friction_status = friction.get("evidence_status") or "unknown"
+                items.append({**row,
+                    "baggage": {"status": baggage_status, "evidence": baggage,
+                        "evidence_status": "provider_reported" if baggage else "unknown"},
+                    "friction": {**friction, "evidence_status": friction_status,
+                        "overnight_connection": friction.get("overnight_connection", "unknown")},
+                    "legs": segment_evidence,
+                    "evidence_completeness": "partial" if baggage or friction_status in ("partial", "limited") else "unknown"})
+            return {"trip_id": trip_id, "items": items,
+                "summary": {
+                    "itineraries_assessed": len(items),
+                    "baggage_reported": sum(1 for x in items if x["baggage"]["evidence"]),
+                    "baggage_unknown": sum(1 for x in items if x["baggage"]["status"] == "unknown"),
+                    "friction_partial_or_limited": sum(1 for x in items if x["friction"]["evidence_status"] in ("partial", "limited")),
+                    "overnight_unknown": sum(1 for x in items if x["friction"]["overnight_connection"] == "unknown")
+                },
+                "note": "Baggage and connection details are provider-supplied evidence, not independently verified. Missing baggage data remains unknown; overnight-connection status is not inferred. Review airline and operating-carrier rules before purchase."}
+
     @app.get("/api/trips/{trip_id}/usable-time")
     def trip_usable_time(trip_id: str, destination_id: str | None = None):
         from ares.journey import assess_usable_time
