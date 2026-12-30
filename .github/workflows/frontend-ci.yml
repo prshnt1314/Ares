@@ -31,6 +31,6 @@ jobs:
         with:
           node-version: "22"
       - run: npm install
-      - run: npm run build
+      - run: npx opennextjs-cloudflare build
         env:
           NEXT_PUBLIC_ARES_API_URL: https://api.example.invalid
