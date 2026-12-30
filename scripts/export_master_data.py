@@ -72,7 +72,7 @@ def main() -> int:
     if args.days < 1 or args.days > 3660:
         parser.error("--days must be between 1 and 3660")
     try:
-        start = date.fromisoformat(args.start_date)
+        start = date.today() if args.start_date.strip().lower() == "today" else date.fromisoformat(args.start_date)
     except ValueError:
         parser.error("--start-date must be YYYY-MM-DD")
 
