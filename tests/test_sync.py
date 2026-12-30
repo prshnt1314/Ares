@@ -1,4 +1,4 @@
-import base64, sqlite3, tempfile, time, unittest
+import base64, sqlite3, tempfile, time, unittest, threading
 from pathlib import Path
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -23,6 +23,25 @@ class SyncManagerTests(unittest.TestCase):
         self.assertEqual(x['status'],'completed_with_warnings')
         self.assertEqual(x['tasks'][-1]['status'],'completed')
         self.assertTrue(all(t['status']=='skipped' for t in x['tasks'][:-1]))
+    def test_progress_callback_is_persisted_and_readable(self):
+        entered=threading.Event(); release=threading.Event()
+        def handler(db,trip,progress):
+            progress("Provider request 1 of 2")
+            entered.set()
+            release.wait(2)
+            return {"searched":2}
+        m=SyncManager(self.db,handlers={"flights":handler})
+        jid=m.enqueue("t1",["flights"])
+        self.assertTrue(entered.wait(2))
+        running=m.get(jid)
+        self.assertEqual(running["progress_message"],"Provider request 1 of 2")
+        self.assertEqual(running["current_stage"],"flights")
+        release.set()
+        final=self.wait(m,jid)
+        self.assertEqual(final["status"],"completed")
+        self.assertEqual(final["progress_message"],"Sync finished")
+        m.shutdown()
+
     def test_retry_then_success(self):
         calls={'n':0}
         def flaky(db,trip,progress):
