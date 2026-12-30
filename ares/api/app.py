@@ -605,7 +605,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     (latest_cost_batch["batch_id"],))
                 cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
             current_duration = duration_days(trip["outbound_date"], trip["return_date"])
-            rows = many(c, """SELECT fs.id AS flight_search_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
+            rows = many(c, """SELECT fs.id AS flight_search_id,fi.id AS itinerary_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
               fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.searched_at
               FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
               WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
