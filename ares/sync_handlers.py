@@ -146,6 +146,13 @@ class ProviderSyncHandlers:
                  "message":"No airport code is mapped in the destination master."}
                 for name in summary["destinations_without_airport"]
             )
+        if summary.get("rows_skipped_invalid", 0):
+            warnings.append({
+                "code":"cached_fare_rows_rejected",
+                "count":summary["rows_skipped_invalid"],
+                "reasons":summary.get("skip_reasons", {}),
+                "message":"Provider returned fare rows with missing or invalid date, price, or observation timestamp; these rows were not stored.",
+            })
         return {
             "source":"Travelpayouts cached Aviasales observations",
             "master_destinations_processed":summary["destinations_selected"],
