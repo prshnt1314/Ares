@@ -547,6 +547,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"active_job":active,"latest_job":latest,"last_successful_sync_at":completed.get("finished_at") if completed else None,
                     "latest_failure":failed,"sync_mode":"on_demand_only"}
 
+    @app.on_event("shutdown")
+    def shutdown_sync_manager():
+        app.state.sync_manager.shutdown(wait=True)
+
     return app
 
 app = create_app()
