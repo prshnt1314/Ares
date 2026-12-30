@@ -7,7 +7,7 @@ worker and must be protected by the application's sync credential gate.
 """
 from __future__ import annotations
 import json, os, secrets, sqlite3, string, hmac, base64, hashlib, time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Any
@@ -45,6 +45,37 @@ class SyncRequest(BaseModel):
 
 class WatchlistCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
+
+
+
+class ItineraryCreate(BaseModel):
+    destination_id: str = Field(min_length=1, max_length=128)
+    start_date: str | None = None
+    end_date: str | None = None
+    title: str | None = Field(default=None, max_length=160)
+
+
+class ItineraryDayUpdate(BaseModel):
+    title: str | None = Field(default=None, max_length=160)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class ItineraryItemCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    category: str = Field(default="activity", max_length=40)
+    start_time: str | None = Field(default=None, max_length=10)
+    estimated_cost: float | None = Field(default=None, ge=0)
+    currency: str = Field(default="INR", min_length=3, max_length=3)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class ItineraryItemUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    category: str | None = Field(default=None, max_length=40)
+    start_time: str | None = Field(default=None, max_length=10)
+    estimated_cost: float | None = Field(default=None, ge=0)
+    currency: str | None = Field(default=None, min_length=3, max_length=3)
+    notes: str | None = Field(default=None, max_length=2000)
 
 
 class TripFeedbackCreate(BaseModel):
@@ -435,6 +466,191 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for p in trip["parties"]: p["child_ages"]=_json(p.pop("child_ages_json"),[])
             trip["destination_count"]=c.execute("SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?",(trip_id,)).fetchone()[0]
             return trip
+
+
+    @app.get("/api/calendar/long-weekends")
+    def find_long_weekends(year: int = Query(2027, ge=2027, le=2027),
+                           max_leave_days: int = Query(3, ge=0, le=15),
+                           min_days: int = Query(3, ge=3, le=14),
+                           max_days: int = Query(10, ge=3, le=21),
+                           date_flexibility_days: int | None = Query(None, ge=0, le=30)):
+        # Calendar is deliberately versioned and source-backed; unsupported years are not inferred.
+        calendar_path = ROOT / "data" / "holidays" / f"karnataka_{year}.json"
+        if not calendar_path.exists():
+            raise HTTPException(404, f"Karnataka holiday calendar for {year} is not available")
+        calendar = json.loads(calendar_path.read_text(encoding="utf-8"))
+        if date_flexibility_days is None:
+            with connect() as c:
+                settings = one(c, "SELECT date_flexibility_days FROM app_settings WHERE id=1")
+            flexibility = int((settings or {}).get("date_flexibility_days") or 0)
+        else:
+            flexibility = date_flexibility_days
+        holidays = {date.fromisoformat(h["date"]): h["name"] for h in calendar["holidays"]}
+        first, last = date(year, 1, 1), date(year, 12, 31)
+        candidates = []
+        cursor = first
+        while cursor <= last:
+            for duration in range(min_days, max_days + 1):
+                end = cursor + timedelta(days=duration - 1)
+                if end > last:
+                    continue
+                window_days = [cursor + timedelta(days=i) for i in range(duration)]
+                holiday_days = [d for d in window_days if d in holidays]
+                if not holiday_days:
+                    continue
+                leave_days = [d for d in window_days if d.weekday() < 5 and d not in holidays]
+                if len(leave_days) > max_leave_days:
+                    continue
+                candidates.append({
+                    "start_date": cursor.isoformat(), "end_date": end.isoformat(),
+                    "calendar_days": duration, "leave_days": len(leave_days),
+                    "days_off_per_leave": round(duration / len(leave_days), 2) if leave_days else None,
+                    "leave_dates": [d.isoformat() for d in leave_days],
+                    "holidays": [{"date": d.isoformat(), "name": holidays[d]} for d in holiday_days],
+                    "flexible_search_start": (cursor - timedelta(days=flexibility)).isoformat(),
+                    "flexible_search_end": (end + timedelta(days=flexibility)).isoformat(),
+                })
+            cursor += timedelta(days=1)
+        candidates.sort(key=lambda x: (
+            0 if x["leave_days"] == 0 else 1,
+            -(x["days_off_per_leave"] or 0),
+            -x["calendar_days"], x["start_date"], x["end_date"]))
+        # Keep the best distinct windows; overlapping alternatives remain visible but capped.
+        return {"year": year, "region": "Karnataka", "max_leave_days": max_leave_days,
+                "date_flexibility_days": flexibility, "weekend_assumption": "Saturday and Sunday",
+                "holiday_source": calendar["source"], "holiday_source_date": calendar["source_date"],
+                "holiday_count": len(holidays), "items": candidates[:80]}
+
+    @app.post("/api/trips/{trip_id}/itineraries", status_code=201)
+    def create_itinerary(trip_id: str, body: ItineraryCreate, _auth: bool = Depends(require_sync_auth)):
+        try:
+            with connect() as c:
+                trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
+                if not trip:
+                    raise HTTPException(404, "Trip not found")
+                saved = one(c, """SELECT w.id FROM watchlist_item w
+                    JOIN search_destination sd ON sd.trip_search_id=w.trip_search_id AND sd.destination_id=w.destination_id
+                    WHERE w.trip_search_id=? AND w.destination_id=? AND w.active=1""", (trip_id, body.destination_id))
+                if not saved:
+                    raise HTTPException(422, "Save this destination to the watchlist before creating an itinerary")
+                start = date.fromisoformat(body.start_date or trip["outbound_date"])
+                end = date.fromisoformat(body.end_date or trip["return_date"])
+                if end < start:
+                    raise HTTPException(422, "end_date must be on or after start_date")
+                day_count = (end - start).days + 1
+                if day_count > 31:
+                    raise HTTPException(422, "Itineraries are limited to 31 days")
+                dest = one(c, "SELECT canonical_name FROM destination WHERE id=?", (body.destination_id,))
+                estimate = one(c, """SELECT flight_cost,accommodation_cost,currency,cost_status,created_at
+                    FROM trip_cost_estimate WHERE trip_search_id=? AND destination_id=?
+                    ORDER BY created_at DESC LIMIT 1""", (trip_id, body.destination_id))
+                itinerary_id = "itin_" + secrets.token_hex(10)
+                now = datetime.now(timezone.utc).isoformat()
+                title = body.title or f"{dest['canonical_name']} trip"
+                c.execute("""INSERT INTO trip_itinerary(id,trip_search_id,destination_id,source_watchlist_item_id,title,
+                    start_date,end_date,currency,flight_cost_snapshot,accommodation_cost_snapshot,cost_status_snapshot,
+                    source_cost_observed_at,created_at,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (itinerary_id,trip_id,body.destination_id,saved["id"],title,start.isoformat(),end.isoformat(),
+                     (estimate or {}).get("currency") or trip["currency"],
+                     (estimate or {}).get("flight_cost"),(estimate or {}).get("accommodation_cost"),
+                     (estimate or {}).get("cost_status") or "unavailable",(estimate or {}).get("created_at"),now,now))
+                for n in range(day_count):
+                    day_date = start + timedelta(days=n)
+                    c.execute("""INSERT INTO itinerary_day(id,itinerary_id,day_number,travel_date,title,notes,created_at,updated_at)
+                        VALUES(?,?,?,?,?,?,?,?)""",
+                        ("iday_"+secrets.token_hex(9),itinerary_id,n+1,day_date.isoformat(),
+                         f"Day {n+1}", "", now, now))
+                return {"id":itinerary_id,"trip_id":trip_id,"destination_id":body.destination_id,
+                        "title":title,"start_date":start.isoformat(),"end_date":end.isoformat(),
+                        "day_count":day_count,"status":"draft",
+                        "budget_note":"Known flight/accommodation snapshot plus user-entered estimates; unknown costs are not treated as zero."}
+        except ValueError:
+            raise HTTPException(422, "Dates must use YYYY-MM-DD")
+
+    @app.get("/api/trips/{trip_id}/itineraries")
+    def list_itineraries(trip_id: str, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
+                raise HTTPException(404, "Trip not found")
+            return {"items": many(c, """SELECT i.id,i.trip_search_id,i.destination_id,d.canonical_name AS destination,
+                i.title,i.start_date,i.end_date,i.currency,i.cost_status_snapshot,i.created_at,i.updated_at,
+                (SELECT COUNT(*) FROM itinerary_day day WHERE day.itinerary_id=i.id) AS day_count
+                FROM trip_itinerary i JOIN destination d ON d.id=i.destination_id
+                WHERE i.trip_search_id=? ORDER BY i.updated_at DESC""", (trip_id,))}
+
+    @app.get("/api/itineraries/{itinerary_id}")
+    def get_itinerary(itinerary_id: str, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            itinerary = one(c, """SELECT i.*,d.canonical_name AS destination FROM trip_itinerary i
+                JOIN destination d ON d.id=i.destination_id WHERE i.id=?""", (itinerary_id,))
+            if not itinerary:
+                raise HTTPException(404, "Itinerary not found")
+            days = many(c, "SELECT * FROM itinerary_day WHERE itinerary_id=? ORDER BY day_number", (itinerary_id,))
+            for day in days:
+                day["items"] = many(c, """SELECT id,sort_order,start_time,title,category,estimated_cost,currency,notes
+                    FROM itinerary_item WHERE itinerary_day_id=? ORDER BY sort_order, start_time""", (day["id"],))
+                day["user_estimated_total"] = round(sum(x["estimated_cost"] for x in day["items"] if x["estimated_cost"] is not None),2)
+            user_estimates = c.execute("""SELECT SUM(estimated_cost) FROM itinerary_item ii
+                JOIN itinerary_day d ON d.id=ii.itinerary_day_id WHERE d.itinerary_id=? AND estimated_cost IS NOT NULL""",
+                (itinerary_id,)).fetchone()[0]
+            base_known = [v for v in (itinerary["flight_cost_snapshot"],itinerary["accommodation_cost_snapshot"]) if v is not None]
+            itinerary["known_flight_accommodation_total"] = round(sum(base_known),2) if base_known else None
+            itinerary["user_added_estimates_total"] = round(user_estimates or 0,2)
+            itinerary["planned_known_total"] = round(sum(base_known)+ (user_estimates or 0),2) if base_known else None
+            itinerary["budget_completeness"] = "partial" if len(base_known)<2 else "flight_and_accommodation_only"
+            itinerary["days"] = days
+            return itinerary
+
+    @app.put("/api/itinerary-days/{day_id}")
+    def update_itinerary_day(day_id: str, body: ItineraryDayUpdate, _auth: bool = Depends(require_sync_auth)):
+        fields = body.dict(exclude_unset=True)
+        if not fields:
+            raise HTTPException(422, "Provide title or notes")
+        fields["updated_at"] = datetime.now(timezone.utc).isoformat()
+        with connect() as c:
+            if not one(c, "SELECT id FROM itinerary_day WHERE id=?", (day_id,)):
+                raise HTTPException(404, "Itinerary day not found")
+            c.execute("UPDATE itinerary_day SET "+",".join(f"{k}=?" for k in fields)+" WHERE id=?",
+                      (*fields.values(),day_id))
+            return {"updated":True,"day_id":day_id}
+
+    @app.post("/api/itinerary-days/{day_id}/items", status_code=201)
+    def add_itinerary_item(day_id: str, body: ItineraryItemCreate, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c, "SELECT id FROM itinerary_day WHERE id=?", (day_id,)):
+                raise HTTPException(404, "Itinerary day not found")
+            next_order = c.execute("SELECT COALESCE(MAX(sort_order),0)+1 FROM itinerary_item WHERE itinerary_day_id=?", (day_id,)).fetchone()[0]
+            item_id = "iitem_" + secrets.token_hex(9)
+            now = datetime.now(timezone.utc).isoformat()
+            c.execute("""INSERT INTO itinerary_item(id,itinerary_day_id,sort_order,start_time,title,category,
+                estimated_cost,currency,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                (item_id,day_id,next_order,body.start_time,body.title,body.category,
+                 body.estimated_cost,body.currency.upper(),body.notes,now,now))
+            return {"id":item_id,"day_id":day_id,"sort_order":next_order}
+
+    @app.put("/api/itinerary-items/{item_id}")
+    def update_itinerary_item(item_id: str, body: ItineraryItemUpdate, _auth: bool = Depends(require_sync_auth)):
+        fields = body.dict(exclude_unset=True)
+        if not fields:
+            raise HTTPException(422, "Provide at least one field")
+        fields["updated_at"] = datetime.now(timezone.utc).isoformat()
+        if "currency" in fields and fields["currency"]:
+            fields["currency"] = fields["currency"].upper()
+        with connect() as c:
+            if not one(c, "SELECT id FROM itinerary_item WHERE id=?", (item_id,)):
+                raise HTTPException(404, "Itinerary item not found")
+            c.execute("UPDATE itinerary_item SET "+",".join(f"{k}=?" for k in fields)+" WHERE id=?",
+                      (*fields.values(),item_id))
+            return {"updated":True,"item_id":item_id}
+
+    @app.delete("/api/itinerary-items/{item_id}")
+    def delete_itinerary_item(item_id: str, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            cur = c.execute("DELETE FROM itinerary_item WHERE id=?", (item_id,))
+            if cur.rowcount == 0:
+                raise HTTPException(404, "Itinerary item not found")
+            return {"deleted":True,"item_id":item_id}
 
     @app.get("/api/trips/{trip_id}/destinations")
     def list_destinations(trip_id: str, sort: str = Query("desirability", pattern="^(desirability|confidence|discovery)$"), limit: int=Query(100,ge=1,le=500), offset: int=Query(0,ge=0)):

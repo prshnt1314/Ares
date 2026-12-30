@@ -438,3 +438,50 @@ CREATE TABLE IF NOT EXISTS trip_feedback (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_trip_feedback_destination ON trip_feedback(destination_id,feedback_type,created_at DESC);
+
+
+-- v1.8 Phase 4: user-edited draft itineraries and budget line items.
+CREATE TABLE IF NOT EXISTS trip_itinerary (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id),
+  source_watchlist_item_id TEXT REFERENCES watchlist_item(id),
+  title TEXT NOT NULL,
+  start_date TEXT NOT NULL,
+  end_date TEXT NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'INR',
+  flight_cost_snapshot REAL,
+  accommodation_cost_snapshot REAL,
+  cost_status_snapshot TEXT NOT NULL DEFAULT 'unavailable',
+  source_cost_observed_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  CHECK(end_date >= start_date)
+);
+CREATE INDEX IF NOT EXISTS idx_trip_itinerary_trip ON trip_itinerary(trip_search_id,updated_at DESC);
+CREATE TABLE IF NOT EXISTS itinerary_day (
+  id TEXT PRIMARY KEY,
+  itinerary_id TEXT NOT NULL REFERENCES trip_itinerary(id) ON DELETE CASCADE,
+  day_number INTEGER NOT NULL,
+  travel_date TEXT NOT NULL,
+  title TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(itinerary_id,day_number),
+  UNIQUE(itinerary_id,travel_date)
+);
+CREATE TABLE IF NOT EXISTS itinerary_item (
+  id TEXT PRIMARY KEY,
+  itinerary_day_id TEXT NOT NULL REFERENCES itinerary_day(id) ON DELETE CASCADE,
+  sort_order INTEGER NOT NULL DEFAULT 1,
+  start_time TEXT,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'activity',
+  estimated_cost REAL,
+  currency TEXT NOT NULL DEFAULT 'INR',
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_itinerary_item_day ON itinerary_item(itinerary_day_id,sort_order);
