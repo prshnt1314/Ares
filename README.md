@@ -12,15 +12,15 @@ ARES is a personal, single-household travel discovery and fare-intelligence appl
 
 ## Phase 1 functionality
 
-- Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier and household traveller profile.
-- On-demand destination scan and scoped refresh of selected destinations.
+- Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences and household traveller profile.
+- On-demand destination discovery followed by scoped flight/stay refresh of selected destinations; flight searches use the configured default cabin.
 - Append-only flight observations and route/month/duration/party-comparable fare history.
 - Explainable airfare classification, evidence timestamps, source observation IDs and freshness.
 - Partial flight-plus-accommodation estimates and budget qualification remain clearly labelled; they are not all-in trip budgets.
 - Durable sync jobs with stage progress, human-readable progress messages, retry outcomes, partial failures and sync history.
 - Argon2id administrator session login and protected private settings/profile/sync operations.
 - Read-only referral-code sharing with latest observed fare and fetch time.
-- Responsive frontend screens: Discover, Fare history, Settings, Shared view and sync activity.
+- Responsive frontend screens: Discover, basic partial trip-cost estimates, Fare history, Settings, Shared view and sync activity.
 
 ## Backend local development
 
