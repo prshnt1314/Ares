@@ -219,8 +219,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     return True
             except Exception:
                 pass
-        if not sync_username or not admin_password_hash:
-            raise HTTPException(503, "Admin sync is disabled; configure ARES_ADMIN_USERNAME and an Argon2id ARES_ADMIN_PASSWORD_HASH")
+        if not sync_username or (not admin_password_hash and not sync_password):
+            raise HTTPException(503, "Admin sync is disabled; configure Argon2id admin credentials")
         raise HTTPException(401, "Administrator session required")
 
     @contextmanager
