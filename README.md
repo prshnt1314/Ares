@@ -163,28 +163,20 @@ that all global destinations are covered.
 
 ## Cached flight fare refresh (Travelpayouts)
 
-ARES can ingest cached Aviasales fare observations without issuing live flight
-searches. Configure `TRAVELPAYOUTS_TOKEN` only in the backend environment or
-local `.env`; never commit the token. The API returns prices found from user
-search activity, not guaranteed availability or a party-specific quote.
+ARES ingests cached Aviasales fare observations as part of the **Run
+master sync** action in the Discover screen. Configure `TRAVELPAYOUTS_TOKEN`
+only in the backend environment or local `.env`; never commit the token.
+Master sync processes every destination in the destination master and makes
+one cached-data request per mapped destination, using the configured home
+airport (default BLR), India market, INR, economy class and a seven-day trip
+duration. It does not issue live flight or hotel searches.
 
-Run a manual refresh (the script makes at most one cached-data request per
-selected destination; it does not issue a live flight or hotel search):
-
-```bash
-python scripts/refresh_cached_fares.py --database ares.sqlite
-```
-
-Defaults are BLR origin, India market, INR currency, economy class and a
-seven-day trip duration. The refresh processes **every destination present in
-the destination master table**; there is no domestic or international shortlist
-cap. The Discover screen lists the full destination master (not only the
-destinations returned by a particular discovery run), reads the latest cached
-observation for each destination and shows an explicit no-cache state where no
-observation exists. Rows are stored in
-`cached_fare_observation` with provider-found and locally-retrieved timestamps.
-Only rows with a valid route/date/price/found timestamp are imported. Provider
-`actual` status is retained and must be respected by consumers.
+Cached rows are stored in `cached_fare_observation` with provider-found and
+locally-retrieved timestamps. Only rows with a valid route/date/price/found
+timestamp are imported. Provider `actual` status is retained and must be
+respected by consumers. The Discover screen lists the full destination master,
+shows an explicit no-cache state where no observation exists, and refreshes
+cards progressively while master sync is running.
 
 The Aviasales Data API cache is based on Aviasales user searches and its
 documented retention varies by query (roughly 2–7 days). A successful empty

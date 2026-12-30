@@ -15,6 +15,8 @@ from ares.normalizers.core import make_observation, normalize_explore, normalize
 from ares.providers.open_meteo import OpenMeteoClient
 from ares.providers.frankfurter import FrankfurterClient
 from ares.providers.overpass import OverpassClient
+from ares.providers.travelpayouts import TravelpayoutsClient
+from scripts.refresh_cached_fares import refresh as refresh_cached_fares
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,12 +74,13 @@ def _destination_rows(db, trip_id, destination_ids=None):
     finally: c.close()
 
 class ProviderSyncHandlers:
-    def __init__(self, open_meteo=None, frankfurter=None, overpass=None,
+    def __init__(self, open_meteo=None, frankfurter=None, overpass=None, travelpayouts=None,
                  overpass_enabled=False, raw_payloads_enabled=False):
         self.open_meteo=open_meteo or OpenMeteoClient()
         self.frankfurter=frankfurter or FrankfurterClient()
         self.overpass=overpass or OverpassClient(endpoint=os.getenv("OVERPASS_ENDPOINT","https://overpass-api.de/api/interpreter"),
             user_agent=os.getenv("ARES_OVERPASS_USER_AGENT","ARES-Destination-Intelligence/1.0 (configure ARES_OVERPASS_USER_AGENT)"))
+        self.travelpayouts=travelpayouts or TravelpayoutsClient()
         self.overpass_enabled=overpass_enabled
         self.raw_payloads_enabled=raw_payloads_enabled
 
@@ -107,19 +110,34 @@ class ProviderSyncHandlers:
             "observation_id":oid,"provider_warnings":warnings}
 
     def flights(self, db, trip_id, progress, context=None):
-        """Report cached observation availability; never invoke a live flight search."""
-        _trip, _party = _trip_and_party(db,trip_id)
-        c=connect_database(db)
-        try:
-            rows=c.execute("""SELECT COUNT(DISTINCT d.id) AS total,
-                COUNT(DISTINCT CASE WHEN cf.id IS NOT NULL THEN d.id END) AS with_fares
-                FROM destination d
-                JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
-                LEFT JOIN cached_fare_observation cf ON cf.destination_id=d.id AND cf.origin_airport=?""",
-                (trip_id,_trip["origin_airport"])).fetchone()
-            return {"destinations":int(rows["total"] or 0),"destinations_with_cached_fares":int(rows["with_fares"] or 0),
-                "source":"Travelpayouts cached observations","note":"Cached fares are hydrated by scripts/refresh_cached_fares.py; no live flight search is performed."}
-        finally: c.close()
+        """Refresh cached fare observations for every destination in the master catalogue."""
+        trip, _party = _trip_and_party(db,trip_id)
+        if not self.travelpayouts.token:
+            raise RuntimeError("TRAVELPAYOUTS_TOKEN is not configured; master fare refresh cannot run")
+        summary = refresh_cached_fares(
+            db, self.travelpayouts, origin=trip["origin_airport"],
+            progress=progress,
+        )
+        warnings = [
+            {"code":"cached_fare_route_failed","destination":item["destination"],"message":item["error"]}
+            for item in summary["errors"]
+        ]
+        if summary["destinations_without_airport"]:
+            warnings.extend(
+                {"code":"destination_airport_unavailable","destination":name,
+                 "message":"No airport code is mapped in the destination master."}
+                for name in summary["destinations_without_airport"]
+            )
+        return {
+            "source":"Travelpayouts cached Aviasales observations",
+            "master_destinations_processed":summary["destinations_selected"],
+            "routes_fetched":summary["routes_fetched"],
+            "observations_inserted":summary["observations_inserted"],
+            "destinations_without_airport":summary["destinations_without_airport"],
+            "provider_warnings":warnings,
+            "retrieved_at":summary["retrieved_at"],
+            "note":"Master sync refreshed cached fares for the full destination catalogue; no live flight search was performed.",
+        }
 
     def stays(self, db, trip_id, progress, context=None):
         """Hotel price search is intentionally disabled until a valid cached source exists."""
