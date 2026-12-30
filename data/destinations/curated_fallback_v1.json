@@ -99,16 +99,16 @@
       }
     },
     {
-      "name": "Bengaluru",
+      "name": "Lucknow",
       "country": "India",
       "segment": "domestic",
       "popularity_rank": 8,
       "gps_coordinates": {
-        "latitude": 12.9716,
-        "longitude": 77.5946
+        "latitude": 26.8467,
+        "longitude": 80.9462
       },
       "destination_airport": {
-        "code": "BLR"
+        "code": "LKO"
       }
     },
     {
