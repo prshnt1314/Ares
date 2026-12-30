@@ -29,13 +29,26 @@ ARES is a personal, single-household travel discovery and fare-intelligence appl
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 cp .env.example .env
+# Local development uses SQLite by default (ARES_DATABASE_MODE=local).
 python -c "from ares.database import connect_database, execute_script; c=connect_database('ares.sqlite'); execute_script(c, open('schema.sql').read()); c.commit(); c.close()"
 uvicorn ares.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-For Turso, install `requirements-turso.txt`, set `ARES_DATABASE_MODE=turso`, and configure `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Keep all provider and database credentials in the backend deployment secret store.
+The runtime requirements include the Turso/libSQL driver, so the same dependency install supports both SQLite development and the production database backend. To use Turso locally, set `ARES_DATABASE_MODE=turso`, `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Keep all provider and database credentials in the backend deployment secret store.
+
+### Production backend deployment (Render)
+
+- Build/install command: `python -m pip install --upgrade pip && python -m pip install -r requirements.txt`.
+- Start command: `uvicorn ares.api.app:app --host 0.0.0.0 --port $PORT`.
+- Set `ARES_DATABASE_MODE=turso` explicitly; do not rely on automatic mode selection in production.
+- Set `ARES_DATABASE_URL` to the Turso database URL and `TURSO_AUTH_TOKEN` to its secret token in Render Environment.
+- Set administrator credentials, cookie/CORS settings and `TRAVELPAYOUTS_TOKEN` as Render environment secrets. Never commit a real `.env` file or credentials.
+- Keep one backend worker while the sync executor is in-process. Persistent database sessions do not make sync execution horizontally scalable.
+- Leave `ARES_DB_PATH` unset in production; it is only for local SQLite mode.
+
+The backend validates the selected database mode and required Turso settings at startup. If the Turso driver is missing, the error points to the exact runtime install command and reminds you to use the same Python environment as Uvicorn.
 
 Generate an Argon2id admin password hash:
 
