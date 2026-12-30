@@ -92,6 +92,34 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(r.json()['items'],[])
         self.assertEqual(self.client.get('/api/trips/missing/fare-history').status_code,404)
 
+    def test_fare_history_groups_by_route_and_uses_one_price_per_observation_date(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('hist-d1','Goa','India','IN','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('hist-sd1',?,'hist-d1','test')",(self.trip,))
+            rows=[
+                ('hist-fs1','2027-04-12','2026-12-28T08:00:00Z',50000),
+                ('hist-fs2','2027-04-12','2026-12-28T16:00:00Z',48000),
+                ('hist-fs3','2027-04-12','2026-12-29T08:00:00Z',52000),
+            ]
+            for fsid,outbound,searched,price in rows:
+                c.execute("""INSERT INTO flight_search
+                    (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+                     adults,children,currency,provider,searched_at)
+                    VALUES(?,?,'hist-d1','BLR','GOI',?,'2027-04-18',2,2,'INR','test',?)""",
+                    (fsid,self.trip,outbound,searched))
+                c.execute("""INSERT INTO flight_itinerary
+                    (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
+                    VALUES(?,?,?,?,'INR','round_trip',0)""",(fsid.replace('fs','fi'),fsid,'option',price))
+        response=self.client.get(f'/api/trips/{self.trip}/fare-history')
+        self.assertEqual(response.status_code,200,response.text)
+        trend=response.json()['trend_groups']
+        self.assertEqual(len(trend),1)
+        self.assertEqual(trend[0]['snapshot_count'],3)
+        self.assertEqual(trend[0]['distinct_observation_dates'],2)
+        self.assertEqual(trend[0]['comparable_sample_count'],2)
+        self.assertEqual(trend[0]['minimum'],48000.0)
+        self.assertEqual(trend[0]['maximum'],52000.0)
+
     def test_deals_returns_explainable_insufficient_history(self):
         with sqlite3.connect(self.db) as c:
             c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('d1','Goa','India','IN','now','now')")
