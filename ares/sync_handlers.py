@@ -10,12 +10,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from ares.database import connect_database
 from ares.repositories.sqlite_repository import SQLiteRepository
-from ares.identity import DestinationResolver
+from ares.identity import DestinationResolver, normalize_name
 from ares.normalizers.core import make_observation, normalize_explore, normalize_weather, normalize_fx
 from ares.providers.open_meteo import OpenMeteoClient
 from ares.providers.frankfurter import FrankfurterClient
 from ares.providers.overpass import OverpassClient
 from ares.providers.travelpayouts import TravelpayoutsClient
+from ares.destination_catalog import load_destination_catalog
 from scripts.refresh_cached_fares import refresh as refresh_cached_fares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,12 +65,17 @@ def _tracked_call(db, trip_id, provider, operation, fn):
 def _destination_rows(db, trip_id, destination_ids=None):
     c=connect_database(db)
     try:
-        sql = """SELECT d.*,sd.discovery_rank,sd.discovery_source FROM search_destination sd JOIN destination d ON d.id=sd.destination_id WHERE sd.trip_search_id=?"""
-        args = [trip_id]
+        keys = [normalize_name(item["name"]) for item in load_destination_catalog()]
+        placeholders = ",".join("?" for _ in keys)
+        sql = f"""SELECT d.*,sd.discovery_rank,sd.discovery_source
+            FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
+            JOIN destination_alias da ON da.destination_id=d.id AND da.normalized_alias IN ({placeholders})
+            WHERE sd.trip_search_id=?"""
+        args = list(keys) + [trip_id]
         if destination_ids:
             sql += " AND sd.destination_id IN (" + ",".join("?" for _ in destination_ids) + ")"
             args.extend(destination_ids)
-        sql += " ORDER BY sd.discovery_rank ASC,d.canonical_name ASC"
+        sql += " GROUP BY d.id ORDER BY sd.discovery_rank ASC,d.canonical_name ASC"
         return [dict(r) for r in c.execute(sql,args).fetchall()]
     finally: c.close()
 
@@ -94,11 +100,23 @@ class ProviderSyncHandlers:
         rows=normalize_explore(payload,trip_id,oid,"ares_curated_catalog_v1")
         created=0; ambiguous=0
         for row in rows:
+            # Resolve identity by city name/country/coordinates first. Airport codes can
+            # be shared by nearby destinations (e.g. Munnar and Kochi) and must not
+            # collapse two distinct catalogue cards into one destination record.
             resolved=resolver.resolve(row.get("canonical_name"),row.get("country_name"),
-                airport_code=row.get("airport_code"),latitude=row.get("latitude"),longitude=row.get("longitude"),
+                latitude=row.get("latitude"),longitude=row.get("longitude"),
                 image_url=row.get("image_url"),source="ares_curated_catalog_v1")
             did=resolved["destination_id"]
             if not did: ambiguous+=1; continue
+            airport_code=row.get("airport_code")
+            if airport_code:
+                with repo.transaction() as c:
+                    existing=c.execute("SELECT airport_codes_json FROM destination WHERE id=?",(did,)).fetchone()
+                    codes=json.loads(existing["airport_codes_json"] or "[]") if existing else []
+                    code=str(airport_code).upper().strip()
+                    if code and code not in codes: codes.append(code)
+                    c.execute("UPDATE destination SET airport_codes_json=?,updated_at=? WHERE id=?",
+                              (json.dumps(sorted(set(codes))),_now(),did))
             row["destination_id"]=did
             with repo.transaction() as c: repo.upsert_search_destination(c,row)
             created+=1
@@ -110,7 +128,7 @@ class ProviderSyncHandlers:
             "observation_id":oid,"provider_warnings":warnings}
 
     def flights(self, db, trip_id, progress, context=None):
-        """Refresh cached fare observations for every destination in the master catalogue."""
+        """Refresh cached fare observations for the fixed 50-destination shortlist."""
         trip, _party = _trip_and_party(db,trip_id)
         if not self.travelpayouts.token:
             raise RuntimeError("TRAVELPAYOUTS_TOKEN is not configured; master fare refresh cannot run")
@@ -136,7 +154,7 @@ class ProviderSyncHandlers:
             "destinations_without_airport":summary["destinations_without_airport"],
             "provider_warnings":warnings,
             "retrieved_at":summary["retrieved_at"],
-            "note":"Master sync refreshed cached fares for the full destination catalogue; no live flight search was performed.",
+            "note":"Master sync refreshed cached fares for the fixed 50-destination shortlist; no live flight search was performed.",
         }
 
     def stays(self, db, trip_id, progress, context=None):
@@ -147,8 +165,6 @@ class ProviderSyncHandlers:
 
     def attractions(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
-        if not (context or {}).get("destination_ids"):
-            destinations=[d for d in destinations if d.get("discovery_source")!="ares_curated_catalog_v1"]
         c=connect_database(db)
         try: execute_script(c,(ROOT/"schema.sql").read_text(encoding="utf-8")); c.commit()
         finally: c.close()

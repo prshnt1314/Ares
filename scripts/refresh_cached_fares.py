@@ -9,7 +9,9 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ares.database import connect_database, execute_script
+from ares.database import connect_database, execute_script, database_target_from_env
+from ares.destination_catalog import load_destination_catalog
+from ares.identity import normalize_name
 from ares.providers.travelpayouts import TravelpayoutsClient
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,8 +23,13 @@ def utc_now() -> str:
 
 
 def select_destinations(destinations: list[dict]) -> list[dict]:
-    """Return the full destination master without domestic/international caps."""
-    return list(destinations)
+    """Return the fixed 50-destination shortlist in curated popularity order."""
+    by_name = {}
+    for row in destinations:
+        key = row.get("catalogue_key") or normalize_name(row.get("canonical_name"))
+        by_name[key] = row
+    return [by_name[normalize_name(item["name"])] for item in load_destination_catalog()
+            if normalize_name(item["name"]) in by_name]
 
 
 def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
@@ -30,8 +37,14 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
     conn = connect_database(database)
     try:
         execute_script(conn, SCHEMA.read_text(encoding="utf-8"))
+        catalogue_keys = [normalize_name(item["name"]) for item in load_destination_catalog()]
+        placeholders = ",".join("?" for _ in catalogue_keys)
         destinations = [dict(row) for row in conn.execute(
-            "SELECT id,canonical_name,country_name,airport_codes_json FROM destination ORDER BY canonical_name"
+            f"""SELECT DISTINCT d.id,d.canonical_name,d.country_name,d.airport_codes_json,
+                da.normalized_alias AS catalogue_key
+                FROM destination d JOIN destination_alias da ON da.destination_id=d.id
+                WHERE da.normalized_alias IN ({placeholders})""",
+            catalogue_keys,
         ).fetchall()]
     finally:
         conn.close()
@@ -102,7 +115,7 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", default=os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite")))
+    parser.add_argument("--database", default=database_target_from_env())
     parser.add_argument("--origin", default="BLR")
     parser.add_argument("--trip-duration", type=int, default=7)
     parser.add_argument("--market", default="in")

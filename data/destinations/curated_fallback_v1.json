@@ -1,22 +1,56 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "updated_at": "2026-12-30",
-  "description": "Maintained ARES fallback destination suggestions. These are curated suggestions, not live availability, popularity rankings, or fare observations.",
+  "description": "Fixed 50-destination shortlist for Indian travellers. Popularity is a curated city-level proxy, not a published official city ranking.",
+  "ranking_basis": {
+    "domestic": "India Ministry of Tourism, India Tourism Statistics 2026: state/UT domestic tourist visit volumes for 2025. The ministry does not publish a comparable all-India city-level ranking; city choices and order within states are curated.",
+    "international": "India Ministry of Tourism, India Tourism Statistics 2026: Indian-national outbound departures by destination country for 2025. City choices within countries are representative travel gateways, not separate official city rankings."
+  },
   "destinations": [
     {
-      "name": "Goa",
+      "name": "Varanasi",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 1,
       "gps_coordinates": {
-        "latitude": 15.2993,
-        "longitude": 74.124
+        "latitude": 25.3176,
+        "longitude": 82.9739
       },
       "destination_airport": {
-        "code": "GOI"
+        "code": "VNS"
+      }
+    },
+    {
+      "name": "Agra",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 2,
+      "gps_coordinates": {
+        "latitude": 27.1767,
+        "longitude": 78.0081
+      },
+      "destination_airport": {
+        "code": "AGR"
+      }
+    },
+    {
+      "name": "Ayodhya",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 3,
+      "gps_coordinates": {
+        "latitude": 26.7922,
+        "longitude": 82.1998
+      },
+      "destination_airport": {
+        "code": "AYJ"
       }
     },
     {
       "name": "New Delhi",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 4,
       "gps_coordinates": {
         "latitude": 28.6139,
         "longitude": 77.209
@@ -28,6 +62,8 @@
     {
       "name": "Mumbai",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 5,
       "gps_coordinates": {
         "latitude": 19.076,
         "longitude": 72.8777
@@ -39,6 +75,8 @@
     {
       "name": "Jaipur",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 6,
       "gps_coordinates": {
         "latitude": 26.9124,
         "longitude": 75.7873
@@ -48,30 +86,36 @@
       }
     },
     {
-      "name": "Kochi",
+      "name": "Goa",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 7,
       "gps_coordinates": {
-        "latitude": 9.9312,
-        "longitude": 76.2673
+        "latitude": 15.2993,
+        "longitude": 74.124
       },
       "destination_airport": {
-        "code": "COK"
+        "code": "GOI"
       }
     },
     {
-      "name": "Hyderabad",
+      "name": "Bengaluru",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 8,
       "gps_coordinates": {
-        "latitude": 17.385,
-        "longitude": 78.4867
+        "latitude": 12.9716,
+        "longitude": 77.5946
       },
       "destination_airport": {
-        "code": "HYD"
+        "code": "BLR"
       }
     },
     {
       "name": "Chennai",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 9,
       "gps_coordinates": {
         "latitude": 13.0827,
         "longitude": 80.2707
@@ -81,8 +125,49 @@
       }
     },
     {
+      "name": "Hyderabad",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 10,
+      "gps_coordinates": {
+        "latitude": 17.385,
+        "longitude": 78.4867
+      },
+      "destination_airport": {
+        "code": "HYD"
+      }
+    },
+    {
+      "name": "Kochi",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 11,
+      "gps_coordinates": {
+        "latitude": 9.9312,
+        "longitude": 76.2673
+      },
+      "destination_airport": {
+        "code": "COK"
+      }
+    },
+    {
+      "name": "Tirupati",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 12,
+      "gps_coordinates": {
+        "latitude": 13.6288,
+        "longitude": 79.4192
+      },
+      "destination_airport": {
+        "code": "TIR"
+      }
+    },
+    {
       "name": "Kolkata",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 13,
       "gps_coordinates": {
         "latitude": 22.5726,
         "longitude": 88.3639
@@ -92,8 +177,140 @@
       }
     },
     {
+      "name": "Udaipur",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 14,
+      "gps_coordinates": {
+        "latitude": 24.5854,
+        "longitude": 73.7125
+      },
+      "destination_airport": {
+        "code": "UDR"
+      }
+    },
+    {
+      "name": "Amritsar",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 15,
+      "gps_coordinates": {
+        "latitude": 31.634,
+        "longitude": 74.8723
+      },
+      "destination_airport": {
+        "code": "ATQ"
+      }
+    },
+    {
+      "name": "Rishikesh",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 16,
+      "gps_coordinates": {
+        "latitude": 30.0869,
+        "longitude": 78.2676
+      },
+      "destination_airport": {
+        "code": "DED"
+      }
+    },
+    {
+      "name": "Manali",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 17,
+      "gps_coordinates": {
+        "latitude": 32.2432,
+        "longitude": 77.1892
+      },
+      "destination_airport": {
+        "code": "KUU"
+      }
+    },
+    {
+      "name": "Srinagar",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 18,
+      "gps_coordinates": {
+        "latitude": 34.0837,
+        "longitude": 74.7973
+      },
+      "destination_airport": {
+        "code": "SXR"
+      }
+    },
+    {
+      "name": "Mysuru",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 19,
+      "gps_coordinates": {
+        "latitude": 12.2958,
+        "longitude": 76.6394
+      },
+      "destination_airport": {
+        "code": "MYQ"
+      }
+    },
+    {
+      "name": "Munnar",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 20,
+      "gps_coordinates": {
+        "latitude": 10.0889,
+        "longitude": 77.0595
+      },
+      "destination_airport": {
+        "code": "COK"
+      }
+    },
+    {
+      "name": "Ooty",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 21,
+      "gps_coordinates": {
+        "latitude": 11.4102,
+        "longitude": 76.695
+      },
+      "destination_airport": {
+        "code": "CJB"
+      }
+    },
+    {
+      "name": "Shimla",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 22,
+      "gps_coordinates": {
+        "latitude": 31.1048,
+        "longitude": 77.1734
+      },
+      "destination_airport": {
+        "code": "SLV"
+      }
+    },
+    {
+      "name": "Jodhpur",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 23,
+      "gps_coordinates": {
+        "latitude": 26.2389,
+        "longitude": 73.0243
+      },
+      "destination_airport": {
+        "code": "JDH"
+      }
+    },
+    {
       "name": "Port Blair",
       "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 24,
       "gps_coordinates": {
         "latitude": 11.6234,
         "longitude": 92.7265
@@ -103,8 +320,205 @@
       }
     },
     {
+      "name": "Leh",
+      "country": "India",
+      "segment": "domestic",
+      "popularity_rank": 25,
+      "gps_coordinates": {
+        "latitude": 34.1526,
+        "longitude": 77.5771
+      },
+      "destination_airport": {
+        "code": "IXL"
+      }
+    },
+    {
+      "name": "Dubai",
+      "country": "United Arab Emirates",
+      "segment": "international",
+      "popularity_rank": 1,
+      "gps_coordinates": {
+        "latitude": 25.2048,
+        "longitude": 55.2708
+      },
+      "destination_airport": {
+        "code": "DXB"
+      }
+    },
+    {
+      "name": "Jeddah",
+      "country": "Saudi Arabia",
+      "segment": "international",
+      "popularity_rank": 2,
+      "gps_coordinates": {
+        "latitude": 21.4858,
+        "longitude": 39.1925
+      },
+      "destination_airport": {
+        "code": "JED"
+      }
+    },
+    {
+      "name": "Riyadh",
+      "country": "Saudi Arabia",
+      "segment": "international",
+      "popularity_rank": 3,
+      "gps_coordinates": {
+        "latitude": 24.7136,
+        "longitude": 46.6753
+      },
+      "destination_airport": {
+        "code": "RUH"
+      }
+    },
+    {
+      "name": "Bangkok",
+      "country": "Thailand",
+      "segment": "international",
+      "popularity_rank": 4,
+      "gps_coordinates": {
+        "latitude": 13.7563,
+        "longitude": 100.5018
+      },
+      "destination_airport": {
+        "code": "BKK"
+      }
+    },
+    {
+      "name": "New York",
+      "country": "United States",
+      "segment": "international",
+      "popularity_rank": 5,
+      "gps_coordinates": {
+        "latitude": 40.7128,
+        "longitude": -74.006
+      },
+      "destination_airport": {
+        "code": "JFK"
+      }
+    },
+    {
+      "name": "Singapore",
+      "country": "Singapore",
+      "segment": "international",
+      "popularity_rank": 6,
+      "gps_coordinates": {
+        "latitude": 1.3521,
+        "longitude": 103.8198
+      },
+      "destination_airport": {
+        "code": "SIN"
+      }
+    },
+    {
+      "name": "Abu Dhabi",
+      "country": "United Arab Emirates",
+      "segment": "international",
+      "popularity_rank": 7,
+      "gps_coordinates": {
+        "latitude": 24.4539,
+        "longitude": 54.3773
+      },
+      "destination_airport": {
+        "code": "AUH"
+      }
+    },
+    {
+      "name": "Kuala Lumpur",
+      "country": "Malaysia",
+      "segment": "international",
+      "popularity_rank": 8,
+      "gps_coordinates": {
+        "latitude": 3.139,
+        "longitude": 101.6869
+      },
+      "destination_airport": {
+        "code": "KUL"
+      }
+    },
+    {
+      "name": "London",
+      "country": "United Kingdom",
+      "segment": "international",
+      "popularity_rank": 9,
+      "gps_coordinates": {
+        "latitude": 51.5072,
+        "longitude": -0.1276
+      },
+      "destination_airport": {
+        "code": "LHR"
+      }
+    },
+    {
+      "name": "Doha",
+      "country": "Qatar",
+      "segment": "international",
+      "popularity_rank": 10,
+      "gps_coordinates": {
+        "latitude": 25.2854,
+        "longitude": 51.531
+      },
+      "destination_airport": {
+        "code": "DOH"
+      }
+    },
+    {
+      "name": "Muscat",
+      "country": "Oman",
+      "segment": "international",
+      "popularity_rank": 11,
+      "gps_coordinates": {
+        "latitude": 23.588,
+        "longitude": 58.3829
+      },
+      "destination_airport": {
+        "code": "MCT"
+      }
+    },
+    {
+      "name": "Phuket",
+      "country": "Thailand",
+      "segment": "international",
+      "popularity_rank": 12,
+      "gps_coordinates": {
+        "latitude": 7.8804,
+        "longitude": 98.3923
+      },
+      "destination_airport": {
+        "code": "HKT"
+      }
+    },
+    {
+      "name": "Toronto",
+      "country": "Canada",
+      "segment": "international",
+      "popularity_rank": 13,
+      "gps_coordinates": {
+        "latitude": 43.6532,
+        "longitude": -79.3832
+      },
+      "destination_airport": {
+        "code": "YYZ"
+      }
+    },
+    {
+      "name": "Sydney",
+      "country": "Australia",
+      "segment": "international",
+      "popularity_rank": 14,
+      "gps_coordinates": {
+        "latitude": -33.8688,
+        "longitude": 151.2093
+      },
+      "destination_airport": {
+        "code": "SYD"
+      }
+    },
+    {
       "name": "Kathmandu",
       "country": "Nepal",
+      "segment": "international",
+      "popularity_rank": 15,
       "gps_coordinates": {
         "latitude": 27.7172,
         "longitude": 85.324
@@ -116,6 +530,8 @@
     {
       "name": "Colombo",
       "country": "Sri Lanka",
+      "segment": "international",
+      "popularity_rank": 16,
       "gps_coordinates": {
         "latitude": 6.9271,
         "longitude": 79.8612
@@ -125,63 +541,23 @@
       }
     },
     {
-      "name": "Bangkok",
-      "country": "Thailand",
+      "name": "Male",
+      "country": "Maldives",
+      "segment": "international",
+      "popularity_rank": 17,
       "gps_coordinates": {
-        "latitude": 13.7563,
-        "longitude": 100.5018
+        "latitude": 4.1755,
+        "longitude": 73.5093
       },
       "destination_airport": {
-        "code": "BKK"
-      }
-    },
-    {
-      "name": "Kuala Lumpur",
-      "country": "Malaysia",
-      "gps_coordinates": {
-        "latitude": 3.139,
-        "longitude": 101.6869
-      },
-      "destination_airport": {
-        "code": "KUL"
-      }
-    },
-    {
-      "name": "Singapore",
-      "country": "Singapore",
-      "gps_coordinates": {
-        "latitude": 1.3521,
-        "longitude": 103.8198
-      },
-      "destination_airport": {
-        "code": "SIN"
-      }
-    },
-    {
-      "name": "Dubai",
-      "country": "United Arab Emirates",
-      "gps_coordinates": {
-        "latitude": 25.2048,
-        "longitude": 55.2708
-      },
-      "destination_airport": {
-        "code": "DXB"
-      }
-    },
-    {
-      "name": "Hanoi",
-      "country": "Vietnam",
-      "gps_coordinates": {
-        "latitude": 21.0278,
-        "longitude": 105.8342
-      },
-      "destination_airport": {
-        "code": "HAN"
+        "code": "MLE"
       }
     },
     {
       "name": "Denpasar (Bali)",
       "country": "Indonesia",
+      "segment": "international",
+      "popularity_rank": 18,
       "gps_coordinates": {
         "latitude": -8.6705,
         "longitude": 115.2126
@@ -191,14 +567,94 @@
       }
     },
     {
+      "name": "Hanoi",
+      "country": "Vietnam",
+      "segment": "international",
+      "popularity_rank": 19,
+      "gps_coordinates": {
+        "latitude": 21.0278,
+        "longitude": 105.8342
+      },
+      "destination_airport": {
+        "code": "HAN"
+      }
+    },
+    {
       "name": "Tokyo",
       "country": "Japan",
+      "segment": "international",
+      "popularity_rank": 20,
       "gps_coordinates": {
         "latitude": 35.6762,
         "longitude": 139.6503
       },
       "destination_airport": {
         "code": "HND"
+      }
+    },
+    {
+      "name": "Paris",
+      "country": "France",
+      "segment": "international",
+      "popularity_rank": 21,
+      "gps_coordinates": {
+        "latitude": 48.8566,
+        "longitude": 2.3522
+      },
+      "destination_airport": {
+        "code": "CDG"
+      }
+    },
+    {
+      "name": "Frankfurt",
+      "country": "Germany",
+      "segment": "international",
+      "popularity_rank": 22,
+      "gps_coordinates": {
+        "latitude": 50.1109,
+        "longitude": 8.6821
+      },
+      "destination_airport": {
+        "code": "FRA"
+      }
+    },
+    {
+      "name": "Port Louis",
+      "country": "Mauritius",
+      "segment": "international",
+      "popularity_rank": 23,
+      "gps_coordinates": {
+        "latitude": -20.1609,
+        "longitude": 57.5012
+      },
+      "destination_airport": {
+        "code": "MRU"
+      }
+    },
+    {
+      "name": "Baku",
+      "country": "Azerbaijan",
+      "segment": "international",
+      "popularity_rank": 24,
+      "gps_coordinates": {
+        "latitude": 40.4093,
+        "longitude": 49.8671
+      },
+      "destination_airport": {
+        "code": "GYD"
+      }
+    },
+    {
+      "name": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "segment": "international",
+      "popularity_rank": 25,
+      "gps_coordinates": {
+        "latitude": 10.8231,
+        "longitude": 106.6297
+      },
+      "destination_airport": {
+        "code": "SGN"
       }
     }
   ]

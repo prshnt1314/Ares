@@ -14,11 +14,13 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
 from ares.sync import SyncManager
-from ares.database import connect_database, execute_script, is_remote_database
+from ares.destination_catalog import load_destination_catalog
+from ares.identity import normalize_name
+from ares.database import connect_database, execute_script, is_remote_database, database_target_from_env
 from fastapi.middleware.cors import CORSMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DB = os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite"))
+DEFAULT_DB = database_target_from_env()
 
 class TripCreate(BaseModel):
     origin_airport: str = Field(min_length=3, max_length=3)
@@ -680,21 +682,40 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"deleted":True,"item_id":item_id}
 
     @app.get("/api/trips/{trip_id}/destinations")
-    def list_destinations(trip_id: str, sort: str = Query("desirability", pattern="^(desirability|confidence|discovery)$"), limit: int=Query(100,ge=1,le=500), offset: int=Query(0,ge=0)):
-        order = {"desirability":"ds.desirability_score DESC NULLS LAST, sd.discovery_rank ASC NULLS LAST",
-                 "confidence":"ds.evidence_confidence DESC, sd.discovery_rank ASC NULLS LAST",
-                 "discovery":"sd.discovery_rank ASC NULLS LAST"}[sort]
+    def list_destinations(trip_id: str, sort: str = Query("catalogue", pattern="^(catalogue|desirability|confidence|discovery)$"), limit: int=Query(100,ge=1,le=500), offset: int=Query(0,ge=0)):
+        catalog = load_destination_catalog()
+        keys = [normalize_name(item["name"]) for item in catalog]
+        lower_names = [item["name"].casefold() for item in catalog]
+        ranks = {normalize_name(item["name"]): item["popularity_rank"] for item in catalog}
+        segments = {normalize_name(item["name"]): item["segment"] for item in catalog}
+        key_placeholders = ",".join("?" for _ in keys)
+        name_placeholders = ",".join("?" for _ in lower_names)
+        if sort == "catalogue":
+            order = "CASE catalogue_key " + " ".join("WHEN ? THEN ?" for _ in keys) + " ELSE 999 END, d.canonical_name ASC"
+            order_args = [part for key in keys for part in (key, ranks[key])]
+        else:
+            order = {"desirability":"ds.desirability_score DESC NULLS LAST, sd.discovery_rank ASC NULLS LAST",
+                     "confidence":"ds.evidence_confidence DESC, sd.discovery_rank ASC NULLS LAST",
+                     "discovery":"sd.discovery_rank ASC NULLS LAST"}[sort]
+            order_args = []
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
             rows=many(c,f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,d.latitude,d.longitude,d.airport_codes_json,d.image_url,
-              MIN(sd.discovery_rank) AS discovery_rank, ds.desirability_score,ds.evidence_confidence,ds.score_version,ds.computed_at
+              MIN(sd.discovery_rank) AS discovery_rank, ds.desirability_score,ds.evidence_confidence,ds.score_version,ds.computed_at,
+              COALESCE(MAX(da.normalized_alias), lower(d.canonical_name)) AS catalogue_key
               FROM destination d
               LEFT JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
               LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=?
-              GROUP BY d.id ORDER BY {order},d.canonical_name ASC LIMIT ? OFFSET ?""",(trip_id,trip_id,limit,offset))
-            total=c.execute("SELECT COUNT(*) FROM destination").fetchone()[0]
-            for r in rows: r["airport_codes"]=_json(r.pop("airport_codes_json"),[])
-            return {"trip_id":trip_id,"total":total,"limit":limit,"offset":offset,"sort":sort,"items":rows}
+              LEFT JOIN destination_alias da ON da.destination_id=d.id AND da.normalized_alias IN ({key_placeholders})
+              WHERE da.destination_id IS NOT NULL OR lower(d.canonical_name) IN ({name_placeholders})
+              GROUP BY d.id ORDER BY {order} LIMIT ? OFFSET ?""",
+              (trip_id,trip_id,*keys,*lower_names,*order_args,limit,offset))
+            for r in rows:
+                r["airport_codes"]=_json(r.pop("airport_codes_json"),[])
+                key=r.pop("catalogue_key")
+                r["catalogue_rank"]=ranks.get(key)
+                r["catalogue_segment"]=segments.get(key)
+            return {"trip_id":trip_id,"total":len(catalog),"available":len(rows),"limit":limit,"offset":offset,"sort":sort,"items":rows}
 
     @app.get("/api/destinations/{destination_id}")
     def destination_detail(destination_id: str):
