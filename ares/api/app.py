@@ -384,7 +384,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
             if not trip: raise HTTPException(404, "Trip not found")
             sql = """SELECT fs.id AS flight_search_id,fs.destination_id,d.canonical_name,d.country_name,fs.origin_airport,fs.destination_airport,
-              fs.outbound_date,fs.return_date,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
+              fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
               fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence
               FROM flight_search fs JOIN destination d ON d.id=fs.destination_id JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
               WHERE fs.origin_airport=?"""
@@ -398,18 +398,30 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for row in rows:
                 try: duration = duration_days(row["outbound_date"], row["return_date"])
                 except Exception: duration = None
-                key = (row["outbound_date"][:7], duration, row["adults"], row["children"], row["quote_scope"], row["stops"], row["currency"])
-                item = grouped.setdefault(key, {"travel_month":key[0],"trip_duration_days":duration,"adults":key[2],"children":key[3],
-                    "quote_scope":key[4],"stops":key[5],"currency":key[6],"prices":[],"observation_dates":set()})
-                if row["quoted_total"] is not None: item["prices"].append(float(row["quoted_total"]))
-                if row["searched_at"]: item["observation_dates"].add(row["searched_at"][:10])
+                key = (row["destination_id"], row["origin_airport"], row["destination_airport"], row["outbound_date"][:7],
+                       duration, row["adults"], row["children"], row["quote_scope"], row["stops"], row["currency"])
+                item = grouped.setdefault(key, {"destination_id":key[0],"destination":row["canonical_name"],
+                    "origin_airport":key[1],"destination_airport":key[2],"travel_month":key[3],
+                    "trip_duration_days":duration,"adults":key[5],"children":key[6],
+                    "quote_scope":key[7],"stops":key[8],"currency":key[9],
+                    "prices_by_date":{},"snapshot_count":0})
+                if row["quoted_total"] is not None:
+                    item["snapshot_count"] += 1
+                    if row["searched_at"]:
+                        observation_date = row["searched_at"][:10]
+                        previous = item["prices_by_date"].get(observation_date)
+                        price = float(row["quoted_total"])
+                        item["prices_by_date"][observation_date] = price if previous is None else min(previous, price)
             trends=[]
             for item in grouped.values():
-                prices=item.pop("prices"); dates=item.pop("observation_dates")
-                item.update({"sample_count":len(prices),"distinct_observation_dates":len(dates),"minimum":min(prices) if prices else None,
-                    "p20":percentile(prices,.20),"median":percentile(prices,.50),"maximum":max(prices) if prices else None})
+                daily_prices=list(item.pop("prices_by_date").values())
+                item.update({"sample_count":item["snapshot_count"],"distinct_observation_dates":len(daily_prices),
+                    "comparable_sample_count":len(daily_prices),
+                    "minimum":min(daily_prices) if daily_prices else None,
+                    "p20":percentile(daily_prices,.20),"median":percentile(daily_prices,.50),
+                    "maximum":max(daily_prices) if daily_prices else None})
                 trends.append(item)
-            trends.sort(key=lambda x:(x["travel_month"],x["trip_duration_days"] or 0,x["adults"],x["children"]))
+            trends.sort(key=lambda x:(x["destination"] or "",x["travel_month"],x["trip_duration_days"] or 0,x["adults"],x["children"]))
             return {"trip_id": trip_id, "origin_airport": trip["origin_airport"], "items": rows,"trend_groups":trends,
                     "comparison_note": "Trend groups separate travel month, trip duration, party size, quote scope, stops and currency. Compare like-for-like; outbound-only and round-trip totals are not interchangeable."}
 
