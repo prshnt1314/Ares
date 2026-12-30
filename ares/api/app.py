@@ -1170,7 +1170,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             rows = many(c, """SELECT d.id AS destination_id,d.canonical_name,d.country_name,
                 cf.origin_airport,cf.destination_airport,cf.depart_date,cf.return_date,
                 cf.trip_duration_days,cf.price,cf.currency,cf.stops,cf.provider_agent,
-                cf.found_at,cf.retrieved_at,cf.actual,cf.provider,
+                cf.found_at,cf.retrieved_at,cf.actual,cf.provider,cf.source_payload_json,
                 CASE WHEN cf.id IS NULL THEN 0 ELSE 1 END AS metadata_complete
                 FROM destination d
                 LEFT JOIN cached_fare_observation cf ON cf.id=(
@@ -1184,6 +1184,18 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 )
                 ORDER BY d.canonical_name ASC""",
                 (route_origin,))
+            for row in rows:
+                try:
+                    payload = json.loads(row.pop("source_payload_json") or "{}")
+                except (TypeError, ValueError):
+                    payload = {}
+                raw_actual = payload.get("actual")
+                if raw_actual is True or raw_actual == 1 or (isinstance(raw_actual, str) and raw_actual.lower() in {"true", "1", "yes"}):
+                    row["actual_status"] = "actual"
+                elif raw_actual is False or raw_actual == 0 or (isinstance(raw_actual, str) and raw_actual.lower() in {"false", "0", "no"}):
+                    row["actual_status"] = "not_actual"
+                else:
+                    row["actual_status"] = "unknown"
             return {"trip_id": trip_id, "origin_airport": route_origin,
                     "destinations_total": len(rows), "destinations_with_cached_fare": sum(1 for r in rows if r.get("price") is not None),
                     "items": rows,
