@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ares.database import connect_database
+from ares.database import connect_database, database_target_from_env
 from ares.identity import DestinationResolver
 from ares.repositories.sqlite_repository import SQLiteRepository
 
@@ -54,14 +55,29 @@ def load(database: str, csv_dir: Path, dry_run: bool = False) -> tuple[int, int]
     resolver = DestinationResolver(repository)
     now = datetime.now(timezone.utc).isoformat()
     for row in destinations:
-        resolver.resolve(
+        # City identity must not be resolved by a gateway airport: multiple
+        # destinations can legitimately share one airport (e.g. Munnar/Kochi).
+        resolved = resolver.resolve(
             name=row["destination_name"],
             country=row["country_name"] or None,
-            airport_code=row["airport_code"],
             latitude=float(row["latitude"]),
             longitude=float(row["longitude"]),
             source=row.get("source") or "ares_master_csv",
         )
+        destination_id = resolved["destination_id"]
+        if destination_id:
+            conn = connect_database(database)
+            try:
+                existing = conn.execute("SELECT airport_codes_json FROM destination WHERE id=?", (destination_id,)).fetchone()
+                codes = json.loads(existing["airport_codes_json"] or "[]") if existing else []
+                airport_code = row["airport_code"].strip().upper()
+                if airport_code and airport_code not in codes:
+                    codes.append(airport_code)
+                conn.execute("UPDATE destination SET airport_codes_json=?,updated_at=? WHERE id=?",
+                             (json.dumps(sorted(set(codes))), now, destination_id))
+                conn.commit()
+            finally:
+                conn.close()
 
     conn = connect_database(database)
     try:
@@ -98,8 +114,8 @@ def load(database: str, csv_dir: Path, dry_run: bool = False) -> tuple[int, int]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv-dir", type=Path, default=ROOT / "data" / "master")
-    parser.add_argument("--database", default=os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite")),
-                        help="SQLite path or Turso libsql:// URL; defaults to ARES_DATABASE_URL / ARES_DB_PATH")
+    parser.add_argument("--database", default=database_target_from_env(),
+                        help="SQLite path or Turso libsql:// URL; defaults to ARES_DATABASE_MODE configuration")
     parser.add_argument("--dry-run", action="store_true", help="Validate CSVs without writing to the database")
     args = parser.parse_args()
     destinations, calendar = load(args.database, args.csv_dir, args.dry_run)

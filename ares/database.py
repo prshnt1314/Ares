@@ -9,6 +9,25 @@ import sqlite3
 from pathlib import Path
 
 
+def database_target_from_env() -> str:
+    """Resolve explicit local/Turso mode, preserving legacy auto-selection."""
+    mode = os.getenv("ARES_DATABASE_MODE", "").strip().lower()
+    url = os.getenv("ARES_DATABASE_URL", "").strip()
+    if not mode:
+        mode = "turso" if url else "local"
+    if mode == "local":
+        return os.getenv("ARES_DB_PATH", str(Path(__file__).resolve().parents[1] / "ares.sqlite"))
+    if mode == "turso":
+        if not url:
+            raise RuntimeError("ARES_DATABASE_MODE=turso requires ARES_DATABASE_URL")
+        if not os.getenv("TURSO_AUTH_TOKEN", "").strip():
+            raise RuntimeError("ARES_DATABASE_MODE=turso requires TURSO_AUTH_TOKEN")
+        if not url.startswith(("libsql://", "https://")):
+            raise RuntimeError("ARES_DATABASE_URL must be a libsql:// or https:// Turso URL")
+        return url
+    raise ValueError("ARES_DATABASE_MODE must be 'local' or 'turso'")
+
+
 def is_remote_database(database: str | Path) -> bool:
     value = str(database)
     return value.startswith(("libsql://", "https://", "http://"))

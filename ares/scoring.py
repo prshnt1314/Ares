@@ -111,10 +111,17 @@ def build_phase0_scores(db_path: str, trip_search_id: str) -> list[DestinationSc
     indicative even when occupancy/taxes are unverified. Family fit is not inferred.
     """
     from ares.database import connect_database
+    from ares.destination_catalog import load_destination_catalog
+    from ares.identity import normalize_name
     c=connect_database(db_path)
-    dests=c.execute('''SELECT DISTINCT d.* FROM destination d WHERE d.id IN (
+    catalogue_names = [normalize_name(item["name"]) for item in load_destination_catalog()]
+    placeholders = ",".join("?" for _ in catalogue_names)
+    dests=c.execute(f'''SELECT DISTINCT d.* FROM destination d
+        JOIN destination_alias da ON da.destination_id=d.id AND da.normalized_alias IN ({placeholders})
+        WHERE d.id IN (
         SELECT destination_id FROM search_destination WHERE trip_search_id=? UNION
-        SELECT destination_id FROM flight_search WHERE trip_search_id=? ) ORDER BY d.canonical_name''',(trip_search_id,trip_search_id)).fetchall()
+        SELECT destination_id FROM flight_search WHERE trip_search_id=? )
+        ORDER BY d.canonical_name''',(*catalogue_names,trip_search_id,trip_search_id)).fetchall()
     raw=[]
     for d in dests:
         fs=c.execute('''SELECT fi.quoted_total,fi.stops,fi.total_duration_minutes,fi.currency,fi.quote_scope,

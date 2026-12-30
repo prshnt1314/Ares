@@ -35,7 +35,7 @@ python -c "from ares.database import connect_database, execute_script; c=connect
 uvicorn ares.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-For Turso, install `requirements-turso.txt`, configure `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Keep all provider and database credentials in the backend deployment secret store.
+For Turso, install `requirements-turso.txt`, set `ARES_DATABASE_MODE=turso`, and configure `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Keep all provider and database credentials in the backend deployment secret store.
 
 Generate an Argon2id admin password hash:
 
@@ -141,6 +141,7 @@ Load the same CSVs into Turso (install `requirements-turso.txt` first):
 
 ```bash
 # PowerShell
+$env:ARES_DATABASE_MODE = "turso"
 $env:ARES_DATABASE_URL = "libsql://<your-database>.turso.io"
 $env:TURSO_AUTH_TOKEN = "<your-token>"
 python scripts/import_master_data.py
@@ -161,12 +162,20 @@ creating duplicate destination records. No external fare or hotel searches are m
 script. The curated catalogue is the current repository master, not a claim
 that all global destinations are covered.
 
+## Database mode
+
+Set `ARES_DATABASE_MODE=local` to use SQLite at `ARES_DB_PATH`. Set `ARES_DATABASE_MODE=turso` to use the remote database at `ARES_DATABASE_URL` with `TURSO_AUTH_TOKEN`. If the mode is omitted, legacy auto-selection remains: a configured remote URL selects Turso; otherwise ARES uses local SQLite.
+
+## Destination shortlist
+
+ARES maintains a fixed 50-destination shortlist: 25 domestic and 25 international. Card order is a curated popularity proxy for Indian travellers, not an official city-level ranking. Domestic selection is informed by Ministry of Tourism state/UT visit volumes; international selection is informed by Indian outbound departures by country. The order is fixed in `data/destinations/curated_fallback_v1.json`; fare refreshes update card values, not card order.
+
 ## Cached flight fare refresh (Travelpayouts)
 
 ARES ingests cached Aviasales fare observations as part of the **Run
 master sync** action in the Discover screen. Configure `TRAVELPAYOUTS_TOKEN`
 only in the backend environment or local `.env`; never commit the token.
-Master sync processes every destination in the destination master and makes
+Master sync processes the fixed 50-destination shortlist (25 domestic and 25 international) and makes
 one cached-data request per mapped destination, using the configured home
 airport (default BLR), India market, INR, economy class and a seven-day trip
 duration. It does not issue live flight or hotel searches.

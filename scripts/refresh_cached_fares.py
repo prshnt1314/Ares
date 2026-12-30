@@ -9,7 +9,9 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ares.database import connect_database, execute_script
+from ares.database import connect_database, execute_script, database_target_from_env
+from ares.destination_catalog import load_destination_catalog
+from ares.identity import normalize_name
 from ares.providers.travelpayouts import TravelpayoutsClient
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,8 +23,97 @@ def utc_now() -> str:
 
 
 def select_destinations(destinations: list[dict]) -> list[dict]:
-    """Return the full destination master without domestic/international caps."""
-    return list(destinations)
+    """Return the fixed 50-destination shortlist in curated popularity order."""
+    by_name = {}
+    for row in destinations:
+        key = row.get("catalogue_key") or normalize_name(row.get("canonical_name"))
+        by_name[key] = row
+    return [by_name[normalize_name(item["name"])] for item in load_destination_catalog()
+            if normalize_name(item["name"]) in by_name]
+
+
+def _first_present(row: dict, *keys):
+    for key in keys:
+        value = row.get(key)
+        if value is not None and str(value).strip() != "":
+            return value
+    return None
+
+
+def _date_text(value, *, timestamp: bool = False) -> str | None:
+    """Normalize provider dates/timestamps without inventing a date."""
+    if value is None:
+        return None
+    if isinstance(value, (int, float)):
+        try:
+            return datetime.fromtimestamp(float(value), timezone.utc).isoformat() if timestamp else datetime.fromtimestamp(float(value), timezone.utc).date().isoformat()
+        except (OverflowError, OSError, ValueError):
+            return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if timestamp:
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.isoformat()
+        return parsed.date().isoformat()
+    except ValueError:
+        pass
+    try:
+        from datetime import date
+        return date.fromisoformat(raw[:10]).isoformat()
+    except ValueError:
+        return None
+
+
+def normalize_cached_fare_row(row: dict, *, currency: str, trip_class: int,
+                              retrieved_at: str) -> tuple[dict | None, str | None]:
+    """Map documented and observed provider field variants into the ARES cache schema."""
+    depart = _date_text(_first_present(row, "depart_date", "departure_at", "departure_date", "departure"))
+    returned = _date_text(_first_present(row, "return_date", "return_at", "return_departure_at", "return_departure_date"))
+    found = _date_text(_first_present(row, "found_at", "created_at", "updated_at", "observed_at", "fetched_at", "timestamp"), timestamp=True)
+    raw_price = _first_present(row, "value", "price", "amount")
+    if not depart:
+        return None, "missing_or_invalid_departure_date"
+    if raw_price is None:
+        return None, "missing_price"
+    try:
+        price = float(raw_price)
+    except (TypeError, ValueError):
+        return None, "invalid_price"
+    if price <= 0:
+        return None, "non_positive_price"
+    if not found:
+        return None, "missing_or_invalid_found_at"
+
+    raw_stops = _first_present(row, "number_of_changes", "stops", "transfers")
+    try:
+        stops = int(raw_stops) if raw_stops is not None else None
+        if stops is not None and stops < 0:
+            stops = None
+    except (TypeError, ValueError):
+        stops = None
+    raw_class = _first_present(row, "trip_class")
+    try:
+        parsed_class = int(raw_class) if raw_class is not None else trip_class
+    except (TypeError, ValueError):
+        parsed_class = trip_class
+    raw_actual = _first_present(row, "actual", "is_actual")
+    actual = raw_actual is True or (isinstance(raw_actual, (int, float)) and raw_actual == 1) or (isinstance(raw_actual, str) and raw_actual.strip().lower() in {"1", "true", "yes"})
+    return {
+        "depart_date": depart,
+        "return_date": returned,
+        "price": price,
+        "currency": str(_first_present(row, "currency") or currency).upper(),
+        "found_at": found,
+        "retrieved_at": retrieved_at,
+        "stops": stops,
+        "trip_class": parsed_class,
+        "provider_agent": _first_present(row, "gate", "airline", "airline_name", "carrier"),
+        "actual": 1 if actual else 0,
+    }, None
 
 
 def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
@@ -30,8 +121,14 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
     conn = connect_database(database)
     try:
         execute_script(conn, SCHEMA.read_text(encoding="utf-8"))
+        catalogue_keys = [normalize_name(item["name"]) for item in load_destination_catalog()]
+        placeholders = ",".join("?" for _ in catalogue_keys)
         destinations = [dict(row) for row in conn.execute(
-            "SELECT id,canonical_name,country_name,airport_codes_json FROM destination ORDER BY canonical_name"
+            f"""SELECT DISTINCT d.id,d.canonical_name,d.country_name,d.airport_codes_json,
+                da.normalized_alias AS catalogue_key
+                FROM destination d JOIN destination_alias da ON da.destination_id=d.id
+                WHERE da.normalized_alias IN ({placeholders})""",
+            catalogue_keys,
         ).fetchall()]
     finally:
         conn.close()
@@ -42,6 +139,8 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
     inserted = 0
     empty = []
     errors = []
+    skipped_invalid = 0
+    skip_reasons = {}
 
     conn = connect_database(database)
     try:
@@ -57,20 +156,17 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
                                               trip_duration=trip_duration, trip_class=0)
                 route_count += 1
                 for row in result.rows:
-                    depart = row.get("depart_date") or row.get("departure_at")
-                    returned = row.get("return_date") or row.get("return_at")
-                    value = row.get("value") if row.get("value") is not None else row.get("price")
-                    found_at = row.get("found_at") or row.get("created_at")
-                    if not depart or value is None or not found_at:
-                        continue
-                    try:
-                        price = float(value)
-                    except (TypeError, ValueError):
-                        continue
-                    if price <= 0:
+                    normalized, skip_reason = normalize_cached_fare_row(
+                        row, currency=currency, trip_class=0, retrieved_at=retrieved_at
+                    )
+                    if normalized is None:
+                        skipped_invalid += 1
+                        skip_reasons[skip_reason] = skip_reasons.get(skip_reason, 0) + 1
                         continue
                     identity = "|".join(str(x or "") for x in (
-                        origin, code, depart, returned, price, found_at, row.get("gate"), row.get("trip_class")
+                        origin, code, normalized["depart_date"], normalized["return_date"],
+                        normalized["price"], normalized["found_at"], normalized["provider_agent"],
+                        normalized["trip_class"]
                     ))
                     fare_id = "tp_" + hashlib.sha256(identity.encode()).hexdigest()[:32]
                     conn.execute(
@@ -80,10 +176,10 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
                          found_at,retrieved_at,actual,source_payload_json)
                         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                         (fare_id, "Travelpayouts Aviasales Data API", origin, code,
-                         destination["id"], str(depart)[:10], str(returned)[:10] if returned else None,
-                         trip_duration, int(row.get("trip_class", 0)), price, currency.upper(),
-                         row.get("number_of_changes"), row.get("gate") or row.get("airline"),
-                         str(found_at), retrieved_at, 1 if row.get("actual") is True else 0,
+                         destination["id"], normalized["depart_date"], normalized["return_date"],
+                         trip_duration, normalized["trip_class"], normalized["price"], normalized["currency"],
+                         normalized["stops"], normalized["provider_agent"], normalized["found_at"],
+                         normalized["retrieved_at"], normalized["actual"],
                          json.dumps(row, separators=(",", ":"), ensure_ascii=False)),
                     )
                     inserted += max(conn.execute("SELECT changes()").fetchone()[0], 0)
@@ -93,7 +189,8 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
             if progress:
                 progress(f"Cached fares: {index}/{len(selected)} — {destination['canonical_name']}")
         return {"destinations_selected": len(selected), "routes_fetched": route_count,
-                "observations_inserted": inserted, "destinations_without_airport": empty,
+                "observations_inserted": inserted, "rows_skipped_invalid": skipped_invalid,
+                "skip_reasons": skip_reasons, "destinations_without_airport": empty,
                 "errors": errors, "retrieved_at": retrieved_at,
                 "source_note": "Cached Aviasales user-search observations; not live availability or guaranteed prices."}
     finally:
@@ -102,7 +199,7 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", default=os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite")))
+    parser.add_argument("--database", default=database_target_from_env())
     parser.add_argument("--origin", default="BLR")
     parser.add_argument("--trip-duration", type=int, default=7)
     parser.add_argument("--market", default="in")
