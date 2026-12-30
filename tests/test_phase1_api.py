@@ -401,4 +401,54 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(evaluate_fare(100,[])['classification'],'insufficient_history')
         self.assertEqual(evaluate_fare(90,[100,110,120,130])['classification'],'limited_history_signal')
 
+
+    def test_watchlist_crud_and_destination_validation(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('watch-d1','Goa','India','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('watch-sd1',?,'watch-d1','test')",(self.trip,))
+        saved=self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"watch-d1"})
+        self.assertEqual(saved.status_code,201,saved.text)
+        self.assertFalse(saved.json()["already_saved"])
+        duplicate=self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"watch-d1"})
+        self.assertEqual(duplicate.status_code,201)
+        self.assertTrue(duplicate.json()["already_saved"])
+        items=self.client.get(f"/api/watchlist?trip_id={self.trip}")
+        self.assertEqual(len(items.json()["items"]),1)
+        self.assertEqual(self.client.delete(f"/api/watchlist/{saved.json()['id']}").status_code,200)
+        self.assertEqual(self.client.get(f"/api/watchlist?trip_id={self.trip}").json()["items"],[])
+        self.assertEqual(self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"missing"}).status_code,422)
+
+    def test_watchlist_alerts_are_created_only_for_changed_observations_and_deduplicated(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('watch-d2','Goa','India','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('watch-sd2',?,'watch-d2','test')",(self.trip,))
+            c.execute("""INSERT INTO flight_search(id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+                adults,children,currency,provider,searched_at) VALUES('watch-fs1',?,'watch-d2','BLR','GOI','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-28T10:00:00Z')""",(self.trip,))
+            c.execute("INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency) VALUES('watch-fi1','watch-fs1','one',50000,'INR')")
+        saved=self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"watch-d2"}).json()
+        self.assertEqual(self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip}).json()["alerts"],[])
+        with sqlite3.connect(self.db) as c:
+            c.execute("UPDATE flight_itinerary SET quoted_total=42000 WHERE id='watch-fi1'")
+            c.execute("UPDATE flight_search SET searched_at='2026-12-29T10:00:00Z' WHERE id='watch-fs1'")
+        first=self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip})
+        self.assertEqual(len(first.json()["alerts"]),1)
+        second=self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip})
+        self.assertEqual(len(second.json()["alerts"]),1)
+        self.assertEqual(len(self.client.get("/api/watchlist/alerts").json()["items"]),1)
+
+    def test_structured_trip_feedback_is_saved_and_free_text_is_context_only(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('feedback-d1','Kyoto','Japan','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('feedback-sd1',?,'feedback-d1','test')",(self.trip,))
+        response=self.client.post(f"/api/trips/{self.trip}/feedback",json={
+            "destination_id":"feedback-d1","feedback_type":"interested","reason_code":"family_activities",
+            "free_text":"Good parks and relaxed pace"})
+        self.assertEqual(response.status_code,201,response.text)
+        self.assertEqual(response.json()["ranking_effect"],"structured feedback is stored for ranking; free_text is contextual only")
+        rows=self.client.get(f"/api/trips/{self.trip}/feedback").json()["items"]
+        self.assertEqual(rows[0]["reason_code"],"family_activities")
+        self.assertEqual(rows[0]["free_text"],"Good parks and relaxed pace")
+        self.assertEqual(self.client.post(f"/api/trips/{self.trip}/feedback",json={
+            "destination_id":"missing","feedback_type":"interested"}).status_code,422)
+
 if __name__=='__main__': unittest.main()

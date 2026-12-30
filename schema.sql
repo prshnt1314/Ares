@@ -398,3 +398,43 @@ CREATE TABLE IF NOT EXISTS visa_assessment_snapshot (
   CHECK (evidence_confidence IN ('high','medium','low','unverified'))
 );
 
+
+
+-- v1.7 Phase 3: saved destinations and deduplicated in-app change alerts.
+CREATE TABLE IF NOT EXISTS watchlist_item (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  last_observation_fingerprint TEXT,
+  last_observed_at TEXT,
+  UNIQUE(trip_search_id,destination_id)
+);
+CREATE INDEX IF NOT EXISTS idx_watchlist_trip_active ON watchlist_item(trip_search_id,active,created_at DESC);
+CREATE TABLE IF NOT EXISTS watchlist_alert (
+  id TEXT PRIMARY KEY,
+  watchlist_item_id TEXT NOT NULL REFERENCES watchlist_item(id) ON DELETE CASCADE,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  alert_type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  previous_fingerprint TEXT,
+  current_fingerprint TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(watchlist_item_id,current_fingerprint)
+);
+CREATE INDEX IF NOT EXISTS idx_watchlist_alert_trip_time ON watchlist_alert(trip_search_id,created_at DESC);
+
+-- v1.7 structured trip feedback. Free text is retained as context only.
+CREATE TABLE IF NOT EXISTS trip_feedback (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  feedback_type TEXT NOT NULL CHECK(feedback_type IN ('interested','not_interested','visited','saved','dismissed')),
+  reason_code TEXT,
+  free_text TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_trip_feedback_destination ON trip_feedback(destination_id,feedback_type,created_at DESC);
