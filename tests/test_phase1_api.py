@@ -1,4 +1,4 @@
-import sqlite3, tempfile, unittest
+import base64, sqlite3, tempfile, unittest
 from pathlib import Path
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -9,7 +9,7 @@ class Phase1ApiTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.db=Path(self.tmp.name)/'phase1.sqlite'
         c=sqlite3.connect(self.db); c.executescript((ROOT/'schema.sql').read_text()); c.close()
-        self.app=create_app(self.db,sync_username="admin",sync_password="test-admin-secret"); self.client=TestClient(self.app,auth=("admin","test-admin-secret")); self.client.__enter__()
+        self.app=create_app(self.db,sync_username="admin",sync_password="test-admin-secret"); self.client=TestClient(self.app); self.client.headers.update({"Authorization":"Basic "+base64.b64encode(b"admin:test-admin-secret").decode("ascii")}); self.client.__enter__()
         self.trip=self.client.post('/api/trips',json={'origin_airport':'BLR','outbound_date':'2027-04-12','return_date':'2027-04-18','adults':2,'children':2,'child_ages':[8,2]}).json()['trip_id']
     def tearDown(self):
         self.client.__exit__(None,None,None)
