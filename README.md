@@ -91,7 +91,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 
 Phase 0 — data feasibility: completed 29 December 2026.
 
-Phase 1 — Fare Radar MVP: implementation complete on the feature branch; backend CI (74 tests on Python 3.11/3.12) and Cloudflare frontend build pass. PR review is pending. Live provider/Turso validation, deployment configuration and browser end-to-end verification remain release gates.
+Phase 1 — Fare Radar MVP: implementation complete on the feature branch; backend CI (74 tests on Python 3.11/3.12) and Cloudflare frontend build pass. PR #12 is open for review. Live provider/Turso validation, deployment configuration and browser end-to-end verification remain release gates.
 
 Phase 2 — complete true-cost and deal intelligence (F4–F7).
 
