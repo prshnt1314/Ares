@@ -1,0 +1,205 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-30",
+  "description": "Maintained ARES fallback destination suggestions. These are curated suggestions, not live availability, popularity rankings, or fare observations.",
+  "destinations": [
+    {
+      "name": "Goa",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 15.2993,
+        "longitude": 74.124
+      },
+      "destination_airport": {
+        "code": "GOI"
+      }
+    },
+    {
+      "name": "New Delhi",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 28.6139,
+        "longitude": 77.209
+      },
+      "destination_airport": {
+        "code": "DEL"
+      }
+    },
+    {
+      "name": "Mumbai",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 19.076,
+        "longitude": 72.8777
+      },
+      "destination_airport": {
+        "code": "BOM"
+      }
+    },
+    {
+      "name": "Jaipur",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 26.9124,
+        "longitude": 75.7873
+      },
+      "destination_airport": {
+        "code": "JAI"
+      }
+    },
+    {
+      "name": "Kochi",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 9.9312,
+        "longitude": 76.2673
+      },
+      "destination_airport": {
+        "code": "COK"
+      }
+    },
+    {
+      "name": "Hyderabad",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 17.385,
+        "longitude": 78.4867
+      },
+      "destination_airport": {
+        "code": "HYD"
+      }
+    },
+    {
+      "name": "Chennai",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 13.0827,
+        "longitude": 80.2707
+      },
+      "destination_airport": {
+        "code": "MAA"
+      }
+    },
+    {
+      "name": "Kolkata",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 22.5726,
+        "longitude": 88.3639
+      },
+      "destination_airport": {
+        "code": "CCU"
+      }
+    },
+    {
+      "name": "Port Blair",
+      "country": "India",
+      "gps_coordinates": {
+        "latitude": 11.6234,
+        "longitude": 92.7265
+      },
+      "destination_airport": {
+        "code": "IXZ"
+      }
+    },
+    {
+      "name": "Kathmandu",
+      "country": "Nepal",
+      "gps_coordinates": {
+        "latitude": 27.7172,
+        "longitude": 85.324
+      },
+      "destination_airport": {
+        "code": "KTM"
+      }
+    },
+    {
+      "name": "Colombo",
+      "country": "Sri Lanka",
+      "gps_coordinates": {
+        "latitude": 6.9271,
+        "longitude": 79.8612
+      },
+      "destination_airport": {
+        "code": "CMB"
+      }
+    },
+    {
+      "name": "Bangkok",
+      "country": "Thailand",
+      "gps_coordinates": {
+        "latitude": 13.7563,
+        "longitude": 100.5018
+      },
+      "destination_airport": {
+        "code": "BKK"
+      }
+    },
+    {
+      "name": "Kuala Lumpur",
+      "country": "Malaysia",
+      "gps_coordinates": {
+        "latitude": 3.139,
+        "longitude": 101.6869
+      },
+      "destination_airport": {
+        "code": "KUL"
+      }
+    },
+    {
+      "name": "Singapore",
+      "country": "Singapore",
+      "gps_coordinates": {
+        "latitude": 1.3521,
+        "longitude": 103.8198
+      },
+      "destination_airport": {
+        "code": "SIN"
+      }
+    },
+    {
+      "name": "Dubai",
+      "country": "United Arab Emirates",
+      "gps_coordinates": {
+        "latitude": 25.2048,
+        "longitude": 55.2708
+      },
+      "destination_airport": {
+        "code": "DXB"
+      }
+    },
+    {
+      "name": "Hanoi",
+      "country": "Vietnam",
+      "gps_coordinates": {
+        "latitude": 21.0278,
+        "longitude": 105.8342
+      },
+      "destination_airport": {
+        "code": "HAN"
+      }
+    },
+    {
+      "name": "Denpasar (Bali)",
+      "country": "Indonesia",
+      "gps_coordinates": {
+        "latitude": -8.6705,
+        "longitude": 115.2126
+      },
+      "destination_airport": {
+        "code": "DPS"
+      }
+    },
+    {
+      "name": "Tokyo",
+      "country": "Japan",
+      "gps_coordinates": {
+        "latitude": 35.6762,
+        "longitude": 139.6503
+      },
+      "destination_airport": {
+        "code": "HND"
+      }
+    }
+  ]
+}

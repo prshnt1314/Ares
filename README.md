@@ -13,7 +13,8 @@ ARES is a personal, single-household travel discovery and fare-intelligence appl
 ## Phase 1 functionality
 
 - Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences and household traveller profile.
-- On-demand destination discovery followed by scoped flight/stay refresh of selected destinations; flight searches use the configured default cabin.
+- On-demand destination discovery with a maintained curated fallback when Google Travel Explore returns empty results; curated suggestions are explicitly labelled and are not live provider recommendations.
+- Paid Google Flights/Hotels searches are not automatically run for curated fallback suggestions; they run only after the user explicitly selects a destination. Flight searches use the configured default cabin.
 - Append-only flight observations and route/month/duration/party-comparable fare history.
 - Explainable airfare classification, evidence timestamps, source observation IDs and freshness.
 - Partial flight-plus-accommodation estimates and budget qualification remain clearly labelled; they are not all-in trip budgets.
@@ -85,6 +86,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 - F7 visa evidence is manually/source supplied and must be checked against official government sources.
 - Admin sessions and login rate limiting are in process memory. Run one backend worker/instance; use a shared session store and distributed rate limiting before horizontal scaling.
 - Live SerpApi verification, live Turso migration/transaction checks, Cloudflare deployment and end-to-end browser testing are not claimed by CI. No production deployment is included.
+- When Google Travel Explore returns empty results, ARES displays suggestions from `data/destinations/curated_fallback_v1.json`. This catalog is maintained in-repository, origin-agnostic and not a live ranking; destination airport mappings are used only for a subsequent user-selected exact-date fare search.
 - Referral-code resolution is read-only; codes should be treated as bearer links and shared only with intended viewers.
 
 ## Product delivery status
