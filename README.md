@@ -12,6 +12,7 @@ This release continues the Python/FastAPI + SQLite/Turso-compatible backend foun
 - Editable application settings and household traveller profile APIs.
 - Fare-history API with comparable trend groups, freshness labels and explainable flight-fare deal classification.
 - Initial F4 trip-cost estimates combining explicitly round-trip flight observations with date-, party- and destination-matched accommodation offers; append-only estimate snapshots.
+- Initial F6 usable-time assessment API: reports known outbound/return journey durations and only calculates the destination stay window when both schedules include explicit UTC offsets; missing or naive schedule data remains partial/unknown.
 - Initial F5 flight-friction normalization for provider-reported baggage evidence, layovers and airport changes; unknown baggage remains explicitly unknown.
 - Scoped sync requests, selected-destination refresh and SerpApi monthly-usage preflight/confirmation guardrail.
 - Provider request usage ledger, including instrumented successful and failed calls.
@@ -37,6 +38,8 @@ For Turso, install `requirements-turso.txt`, set `ARES_DATABASE_URL=libsql://...
 ## Main API additions
 
 See `API_DESIGN_V13.md` for request/response details.
+
+- `GET /api/trips/{trip_id}/usable-time` (evidence-based journey burden and destination-window assessment)
 
 - `GET/PUT /api/settings`
 - `GET/PUT /api/traveller-profile`
