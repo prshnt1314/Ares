@@ -109,6 +109,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     app.state.admin_sessions = {}
     app.state.admin_login_attempts = {}
     cookie_secure = os.getenv("ARES_COOKIE_SECURE", "true").strip().lower() in {"1", "true", "yes"}
+    cookie_samesite = os.getenv("ARES_COOKIE_SAMESITE", "none" if cookie_secure else "lax").strip().lower()
+    if cookie_samesite not in {"lax", "strict", "none"}:
+        raise ValueError("ARES_COOKIE_SAMESITE must be lax, strict, or none")
+    if admin_password_hash and not admin_password_hash.startswith("$argon2id$"):
+        raise ValueError("ARES_ADMIN_PASSWORD_HASH must be an Argon2id hash")
 
     cors_origins = [x.strip() for x in os.getenv("ARES_CORS_ORIGINS", "http://localhost:3000").split(",") if x.strip()]
     app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=True,
@@ -143,7 +148,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         ttl = max(300, min(int(os.getenv("ARES_ADMIN_SESSION_TTL_SECONDS", "1800")), 43200))
         app.state.admin_sessions[session_id] = {"expires_at": now + ttl}
         response.set_cookie("ares_admin_session", session_id, max_age=ttl, httponly=True,
-                            secure=cookie_secure, samesite="strict", path="/")
+                            secure=cookie_secure, samesite=cookie_samesite, path="/")
         return {"authenticated": True, "expires_in": ttl}
 
     @app.delete("/api/admin/session")
@@ -152,7 +157,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         if session_id:
             app.state.admin_sessions.pop(session_id, None)
         response.delete_cookie("ares_admin_session", path="/", httponly=True,
-                               secure=cookie_secure, samesite="strict")
+                               secure=cookie_secure, samesite=cookie_samesite)
         return {"authenticated": False}
 
     @app.get("/api/admin/session")
