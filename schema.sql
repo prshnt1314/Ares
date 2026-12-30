@@ -532,3 +532,31 @@ CREATE TABLE IF NOT EXISTS calendar_date (
   is_weekend INTEGER NOT NULL CHECK(is_weekend IN (0,1))
 );
 CREATE INDEX IF NOT EXISTS idx_calendar_date_year_month ON calendar_date(calendar_year,calendar_month,calendar_date);
+
+-- v1.11 cached-only flight observations from Travelpayouts Data API.
+-- This is separate from flight_search/flight_itinerary because these fares are
+-- anonymous cached market observations, not party-specific live search results.
+CREATE TABLE IF NOT EXISTS cached_fare_observation (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  origin_airport TEXT NOT NULL,
+  destination_airport TEXT NOT NULL,
+  destination_id TEXT REFERENCES destination(id) ON DELETE SET NULL,
+  depart_date TEXT NOT NULL,
+  return_date TEXT,
+  trip_duration_days INTEGER,
+  trip_class INTEGER,
+  price REAL NOT NULL CHECK(price > 0),
+  currency TEXT NOT NULL,
+  stops INTEGER,
+  provider_agent TEXT,
+  found_at TEXT NOT NULL,
+  retrieved_at TEXT NOT NULL,
+  actual INTEGER NOT NULL DEFAULT 0 CHECK(actual IN (0,1)),
+  source_payload_json TEXT NOT NULL DEFAULT '{}',
+  UNIQUE(provider,origin_airport,destination_airport,depart_date,return_date,price,found_at)
+);
+CREATE INDEX IF NOT EXISTS idx_cached_fare_route_date
+  ON cached_fare_observation(origin_airport,destination_airport,depart_date,found_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cached_fare_destination_found
+  ON cached_fare_observation(destination_id,found_at DESC);
