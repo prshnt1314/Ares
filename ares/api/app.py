@@ -469,7 +469,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
 
 
     @app.get("/api/calendar/long-weekends")
-    def find_long_weekends(year: int = Query(2027, ge=2027, le=2027),
+    def find_long_weekends(year: int = Query(2027, ge=1900, le=2100),
                            max_leave_days: int = Query(3, ge=0, le=15),
                            min_days: int = Query(3, ge=3, le=14),
                            max_days: int = Query(10, ge=3, le=21),
