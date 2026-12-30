@@ -611,8 +611,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         with connect() as c:
             if not one(c, "SELECT id FROM itinerary_day WHERE id=?", (day_id,)):
                 raise HTTPException(404, "Itinerary day not found")
+            day = one(c, "SELECT itinerary_id FROM itinerary_day WHERE id=?", (day_id,))
             c.execute("UPDATE itinerary_day SET "+",".join(f"{k}=?" for k in fields)+" WHERE id=?",
                       (*fields.values(),day_id))
+            c.execute("UPDATE trip_itinerary SET updated_at=? WHERE id=?", (fields["updated_at"],day["itinerary_id"]))
             return {"updated":True,"day_id":day_id}
 
     @app.post("/api/itinerary-days/{day_id}/items", status_code=201)
@@ -627,6 +629,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 estimated_cost,currency,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                 (item_id,day_id,next_order,body.start_time,body.title,body.category,
                  body.estimated_cost,body.currency.upper(),body.notes,now,now))
+            day = one(c, "SELECT itinerary_id FROM itinerary_day WHERE id=?", (day_id,))
+            c.execute("UPDATE trip_itinerary SET updated_at=? WHERE id=?", (now,day["itinerary_id"]))
             return {"id":item_id,"day_id":day_id,"sort_order":next_order}
 
     @app.put("/api/itinerary-items/{item_id}")
@@ -640,16 +644,20 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         with connect() as c:
             if not one(c, "SELECT id FROM itinerary_item WHERE id=?", (item_id,)):
                 raise HTTPException(404, "Itinerary item not found")
+            item = one(c, """SELECT d.itinerary_id FROM itinerary_item ii JOIN itinerary_day d ON d.id=ii.itinerary_day_id WHERE ii.id=?""", (item_id,))
             c.execute("UPDATE itinerary_item SET "+",".join(f"{k}=?" for k in fields)+" WHERE id=?",
                       (*fields.values(),item_id))
+            c.execute("UPDATE trip_itinerary SET updated_at=? WHERE id=?", (fields["updated_at"],item["itinerary_id"]))
             return {"updated":True,"item_id":item_id}
 
     @app.delete("/api/itinerary-items/{item_id}")
     def delete_itinerary_item(item_id: str, _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
-            cur = c.execute("DELETE FROM itinerary_item WHERE id=?", (item_id,))
-            if cur.rowcount == 0:
+            item = one(c, """SELECT d.itinerary_id FROM itinerary_item ii JOIN itinerary_day d ON d.id=ii.itinerary_day_id WHERE ii.id=?""", (item_id,))
+            if not item:
                 raise HTTPException(404, "Itinerary item not found")
+            c.execute("DELETE FROM itinerary_item WHERE id=?", (item_id,))
+            c.execute("UPDATE trip_itinerary SET updated_at=? WHERE id=?", (datetime.now(timezone.utc).isoformat(),item["itinerary_id"]))
             return {"deleted":True,"item_id":item_id}
 
     @app.get("/api/trips/{trip_id}/destinations")

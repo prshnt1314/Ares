@@ -486,6 +486,8 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(detail["user_added_estimates_total"],1500)
         self.assertEqual(detail["planned_known_total"],38500)
         self.assertEqual(self.client.put(f"/api/itinerary-days/{day_id}",json={"title":"Arrival and beach"}).status_code,200)
+        self.assertEqual(self.client.put(f"/api/itinerary-items/{item.json()['id']}",json={"estimated_cost":2000}).status_code,200)
+        self.assertEqual(self.client.get(f"/api/itineraries/{itinerary_id}").json()["user_added_estimates_total"],2000)
         self.assertEqual(self.client.delete(f"/api/itinerary-items/{item.json()['id']}").status_code,200)
 
 
