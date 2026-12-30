@@ -396,6 +396,53 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id": trip_id, "origin_airport": trip["origin_airport"], "items": rows,"trend_groups":trends,
                     "comparison_note": "Trend groups separate travel month, trip duration, party size, quote scope, stops and currency. Compare like-for-like; outbound-only and round-trip totals are not interchangeable."}
 
+    @app.post("/api/trips/{trip_id}/cost-estimates", status_code=201)
+    def create_trip_cost_estimates(trip_id: str):
+        from ares.costing import build_trip_cost_estimates, snapshot_rows
+        with connect() as c:
+            try:
+                result = build_trip_cost_estimates(c, trip_id)
+            except KeyError:
+                raise HTTPException(404, "Trip not found")
+            created_at = datetime.now(timezone.utc).isoformat()
+            batch_id, snapshots = snapshot_rows(result, created_at)
+            for row in snapshots:
+                c.execute("""INSERT INTO trip_cost_estimate
+                  (id,batch_id,trip_search_id,destination_id,flight_itinerary_id,accommodation_offer_id,
+                   currency,flight_cost,accommodation_cost,estimated_total,cost_status,assumptions_json,created_at)
+                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                  (row["id"],row["batch_id"],row["trip_search_id"],row["destination_id"],
+                   row["flight_itinerary_id"],row["accommodation_offer_id"],row["currency"],
+                   row["flight_cost"],row["accommodation_cost"],row["estimated_total"],
+                   row["cost_status"],row["assumptions_json"],row["created_at"]))
+            result["batch_id"] = batch_id if snapshots else None
+            result["created_at"] = created_at
+            result["snapshot_count"] = len(snapshots)
+            return result
+
+    @app.get("/api/trips/{trip_id}/cost-estimates")
+    def get_trip_cost_estimates(trip_id: str):
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
+                raise HTTPException(404, "Trip not found")
+            latest = one(c, """SELECT batch_id,MAX(created_at) AS created_at
+              FROM trip_cost_estimate WHERE trip_search_id=?
+              GROUP BY batch_id ORDER BY created_at DESC LIMIT 1""", (trip_id,))
+            if not latest:
+                return {"trip_id":trip_id,"batch_id":None,"created_at":None,"items":[],
+                        "note":"No cost-estimate snapshot has been generated yet."}
+            rows = many(c, """SELECT ce.id,ce.destination_id,d.canonical_name AS destination,
+              ce.flight_itinerary_id,ce.accommodation_offer_id,ce.currency,ce.flight_cost,
+              ce.accommodation_cost,ce.estimated_total,ce.cost_status,ce.assumptions_json,ce.created_at
+              FROM trip_cost_estimate ce JOIN destination d ON d.id=ce.destination_id
+              WHERE ce.batch_id=? ORDER BY d.canonical_name,ce.estimated_total""", (latest["batch_id"],))
+            for row in rows:
+                row["warnings"] = _json(row.pop("assumptions_json"), [])
+                row["estimate_completeness"] = "partial"
+            return {"trip_id":trip_id,"batch_id":latest["batch_id"],
+                    "created_at":latest["created_at"],"items":rows,
+                    "note":"Saved partial known-cost estimates only; not an all-in trip budget."}
+
     @app.get("/api/trips/{trip_id}/deals")
     def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
         from ares.pricing import duration_days, evaluate_fare
