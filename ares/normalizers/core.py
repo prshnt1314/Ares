@@ -111,8 +111,36 @@ def normalize_flights(payload, flight_search_id, source_observation_id, leg_type
         if stops is None:
             stops = len(segs) - 1 if segs else None
         price = as_float(opt.get("price"))
+        baggage_evidence = []
+        for segment in segs:
+            for item in (segment.get("extensions") or []):
+                if isinstance(item, str) and any(k in item.lower() for k in ("baggage", "carry-on", "carry on")):
+                    baggage_evidence.append(item)
+        baggage_status = "unknown"
+        if any(("included" in x.lower() or "allowance" in x.lower()) for x in baggage_evidence):
+            baggage_status = "provider_reported_included"
+        elif any(("fee" in x.lower() or "not included" in x.lower() or "extra" in x.lower()) for x in baggage_evidence):
+            baggage_status = "provider_reported_extra_or_excluded"
+        layovers = [s.get("layover") for s in segs[:-1] if isinstance(s.get("layover"), dict)]
+        airport_changes = []
+        for previous, following in zip(segs, segs[1:]):
+            arrival = (previous.get("arrival_airport") or {}).get("id")
+            departure = (following.get("departure_airport") or {}).get("id")
+            if arrival and departure and arrival != departure:
+                airport_changes.append({"from": arrival, "to": departure})
+        friction = {
+            "stops": as_int(stops),
+            "layovers": layovers,
+            "airport_changes": airport_changes,
+            "overnight_connection": "unknown",
+            "evidence_source": "provider_segment_payload",
+            "evidence_status": "partial" if (layovers or airport_changes) else "limited"
+        }
         itineraries.append({
             "id": itinerary_id, "flight_search_id": flight_search_id,
+            "baggage_status": baggage_status,
+            "baggage_evidence_json": json.dumps(baggage_evidence, ensure_ascii=False),
+            "friction_json": json.dumps(friction, ensure_ascii=False),
             "provider_option_key": f"{group}:{idx}",
             "quoted_total": price, "currency": currency,
             # SerpApi labels these options "Round trip"; preserve the provider's
