@@ -6,15 +6,16 @@ No sync endpoint is exposed here: provider sync requires a separately configured
 worker and must be protected by the application's sync credential gate.
 """
 from __future__ import annotations
-import json, os, secrets, sqlite3, string, hmac, base64, hashlib
+import json, os, secrets, sqlite3, string, hmac, base64, hashlib, time
 from datetime import datetime, timezone
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Any
-from fastapi import FastAPI, HTTPException, Query, Depends, Header
+from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
 from ares.sync import SyncManager
 from ares.database import connect_database, execute_script, is_remote_database
+from fastapi.middleware.cors import CORSMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite"))
@@ -28,6 +29,11 @@ class TripCreate(BaseModel):
     children: int = Field(default=0, ge=0, le=10)
     child_ages: list[int] = Field(default_factory=list, max_length=10)
     preferences: dict[str, Any] = Field(default_factory=dict)
+
+class AdminLogin(BaseModel):
+    username: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=1, max_length=1024)
+
 
 class ShareCreate(BaseModel):
     expires_at: str | None = None
@@ -86,7 +92,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
-    app = FastAPI(title="ARES Destination Intelligence API", version="1.6.0",
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.9.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
     # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
@@ -97,8 +103,71 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             execute_script(c0, (ROOT / "schema.sql").read_text(encoding="utf-8"))
             c0.commit()
         finally: c0.close()
-    sync_username = sync_username if sync_username is not None else os.getenv("ARES_SYNC_USERNAME", "")
+    sync_username = sync_username if sync_username is not None else os.getenv("ARES_ADMIN_USERNAME", os.getenv("ARES_SYNC_USERNAME", ""))
     sync_password = sync_password if sync_password is not None else os.getenv("ARES_SYNC_PASSWORD", "")
+    admin_password_hash = os.getenv("ARES_ADMIN_PASSWORD_HASH", "").strip()
+    app.state.admin_sessions = {}
+    app.state.admin_login_attempts = {}
+    cookie_secure = os.getenv("ARES_COOKIE_SECURE", "true").strip().lower() in {"1", "true", "yes"}
+    cookie_samesite = os.getenv("ARES_COOKIE_SAMESITE", "none" if cookie_secure else "lax").strip().lower()
+    if cookie_samesite not in {"lax", "strict", "none"}:
+        raise ValueError("ARES_COOKIE_SAMESITE must be lax, strict, or none")
+    if admin_password_hash and not admin_password_hash.startswith("$argon2id$"):
+        raise ValueError("ARES_ADMIN_PASSWORD_HASH must be an Argon2id hash")
+
+    cors_origins = [x.strip() for x in os.getenv("ARES_CORS_ORIGINS", "http://localhost:3000").split(",") if x.strip()]
+    app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=True,
+                       allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+                       allow_headers=["Content-Type", "Authorization"])
+
+    @app.post("/api/admin/session")
+    def create_admin_session(body: AdminLogin, request: Request, response: Response):
+        if not sync_username or not admin_password_hash:
+            raise HTTPException(503, "Admin session login is not configured")
+        now = time.time()
+        ip = request.client.host if request.client else "unknown"
+        attempts = [stamp for stamp in app.state.admin_login_attempts.get(ip, []) if now - stamp < 900]
+        if len(attempts) >= 5:
+            raise HTTPException(429, "Too many failed login attempts; try again in 15 minutes", headers={"Retry-After": "900"})
+        valid = hmac.compare_digest(body.username, sync_username)
+        try:
+            from argon2 import PasswordHasher
+            from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHashError
+            try:
+                valid = valid and PasswordHasher().verify(admin_password_hash, body.password)
+            except (VerifyMismatchError, VerificationError, InvalidHashError):
+                valid = False
+        except ImportError:
+            raise HTTPException(503, "Argon2id support is unavailable; install production requirements")
+        if not valid:
+            attempts.append(now)
+            app.state.admin_login_attempts[ip] = attempts
+            raise HTTPException(401, "Invalid administrator credentials")
+        app.state.admin_login_attempts.pop(ip, None)
+        session_id = secrets.token_urlsafe(32)
+        ttl = max(300, min(int(os.getenv("ARES_ADMIN_SESSION_TTL_SECONDS", "1800")), 43200))
+        app.state.admin_sessions[session_id] = {"expires_at": now + ttl}
+        response.set_cookie("ares_admin_session", session_id, max_age=ttl, httponly=True,
+                            secure=cookie_secure, samesite=cookie_samesite, path="/")
+        return {"authenticated": True, "expires_in": ttl}
+
+    @app.delete("/api/admin/session")
+    def delete_admin_session(request: Request, response: Response):
+        session_id = request.cookies.get("ares_admin_session")
+        if session_id:
+            app.state.admin_sessions.pop(session_id, None)
+        response.delete_cookie("ares_admin_session", path="/", httponly=True,
+                               secure=cookie_secure, samesite=cookie_samesite)
+        return {"authenticated": False}
+
+    @app.get("/api/admin/session")
+    def get_admin_session(request: Request):
+        session_id = request.cookies.get("ares_admin_session")
+        session = app.state.admin_sessions.get(session_id) if session_id else None
+        if not session or session.get("expires_at", 0) <= time.time():
+            if session_id: app.state.admin_sessions.pop(session_id, None)
+            return {"authenticated": False}
+        return {"authenticated": True, "expires_in": max(0, int(session["expires_at"] - time.time()))}
 
     # Scoring refresh is built in. External provider stages are injected adapters;
     # missing adapters are visibly skipped, never represented as successful syncs.
@@ -133,21 +202,26 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         handlers["scoring"] = score_handler
     app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
 
-    def require_sync_auth(authorization: str | None = Header(default=None)):
-        if not sync_username or not sync_password:
-            raise HTTPException(503, "Sync is disabled until ARES_SYNC_USERNAME and ARES_SYNC_PASSWORD are configured")
-        if not authorization or not authorization.startswith("Basic "):
-            raise HTTPException(401, "Sync credentials required", headers={"WWW-Authenticate":"Basic"})
-        try:
-            decoded = base64.b64decode(authorization.split(" ",1)[1], validate=True).decode("utf-8")
-            supplied_user, supplied_pass = decoded.split(":",1)
-        except Exception:
-            raise HTTPException(401, "Invalid sync credentials", headers={"WWW-Authenticate":"Basic"})
-        valid_user = hmac.compare_digest(supplied_user, sync_username)
-        valid_pass = hmac.compare_digest(supplied_pass, sync_password)
-        if not (valid_user and valid_pass):
-            raise HTTPException(401, "Invalid sync credentials", headers={"WWW-Authenticate":"Basic"})
-        return True
+    def require_sync_auth(request: Request, authorization: str | None = Header(default=None)):
+        session_id = request.cookies.get("ares_admin_session")
+        if session_id:
+            session = app.state.admin_sessions.get(session_id)
+            if session and session.get("expires_at", 0) > time.time():
+                return True
+            app.state.admin_sessions.pop(session_id, None)
+        # Backward-compatible Basic authentication is retained only for deployments
+        # still using the legacy variables; new deployments should configure Argon2id.
+        if sync_username and sync_password and authorization and authorization.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(authorization.split(" ",1)[1], validate=True).decode("utf-8")
+                supplied_user, supplied_pass = decoded.split(":",1)
+                if hmac.compare_digest(supplied_user, sync_username) and hmac.compare_digest(supplied_pass, sync_password):
+                    return True
+            except Exception:
+                pass
+        if not sync_username or (not admin_password_hash and not sync_password):
+            raise HTTPException(503, "Admin sync is disabled; configure Argon2id admin credentials")
+        raise HTTPException(401, "Administrator session required")
 
     @contextmanager
     def connect():
@@ -175,7 +249,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def health():
         try:
             with connect() as c: c.execute("SELECT 1")
-            return {"status":"ok", "service":"ares-api", "version":"1.6.0", "sync_auth_configured":bool(sync_username and sync_password)}
+            return {"status":"ok", "service":"ares-api", "version":"1.9.0", "sync_auth_configured":bool(sync_username and sync_password)}
         except HTTPException: raise
         except Exception as exc: raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
 
@@ -284,7 +358,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id":trip_id,"items":rows,"scoring_note":"Desirability and evidence confidence are independent measures."}
 
     @app.post("/api/trips/{trip_id}/share", status_code=201)
-    def create_share(trip_id: str, body: ShareCreate):
+    def create_share(trip_id: str, body: ShareCreate, _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
             # Create table lazily to keep migration additive for existing v0.7 databases.
@@ -309,14 +383,31 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if share["expires_at"] and share["expires_at"] <= datetime.now(timezone.utc).isoformat(): raise HTTPException(410,"Share code expired")
             trip=one(c,"SELECT id,origin_airport,outbound_date,return_date,currency,status FROM trip_search WHERE id=?",(share["trip_search_id"],))
             if not trip: raise HTTPException(404,"Shared trip not found")
-            return {"share_code":code.upper(),"trip":trip,"destinations":many(c,"""SELECT d.id,d.canonical_name,d.country_name,ds.desirability_score,ds.evidence_confidence
+            destinations = many(c,"""SELECT d.id,d.canonical_name,d.country_name,ds.desirability_score,ds.evidence_confidence,
+              (SELECT fi.quoted_total FROM search_destination sd2
+               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
+               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
+                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS latest_fare,
+              (SELECT fs.currency FROM search_destination sd2
+               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
+               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
+                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS fare_currency,
+              (SELECT fs.searched_at FROM search_destination sd2
+               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
+               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
+                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS fare_fetched_at
               FROM search_destination sd JOIN destination d ON d.id=sd.destination_id LEFT JOIN destination_score ds
               ON ds.trip_search_id=sd.trip_search_id AND ds.destination_id=sd.destination_id WHERE sd.trip_search_id=?
-              ORDER BY ds.desirability_score DESC NULLS LAST,sd.discovery_rank ASC LIMIT 100""",(trip["id"],))}
+              ORDER BY ds.desirability_score DESC NULLS LAST,sd.discovery_rank ASC LIMIT 100""",(trip["id"],))
+            return {"share_code":code.upper(),"trip":trip,"destinations":destinations,
+                    "note":"Read-only shared snapshot. Fares are indicative observations with their original fetch timestamps."}
 
 
     @app.get("/api/settings")
-    def get_settings():
+    def get_settings(_auth: bool = Depends(require_sync_auth)):
         now = datetime.now(timezone.utc).isoformat()
         with connect() as c:
             row = one(c, "SELECT * FROM app_settings WHERE id=1")
@@ -328,7 +419,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return row
 
     @app.put("/api/settings")
-    def update_settings(body: SettingsUpdate):
+    def update_settings(body: SettingsUpdate, _auth: bool = Depends(require_sync_auth)):
         values = body.model_dump(exclude_unset=True)
         if values.get("home_airport") is not None: values["home_airport"] = values["home_airport"].upper()
         if values.get("passport_nationality") is not None: values["passport_nationality"] = values["passport_nationality"].upper()
@@ -352,7 +443,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return row
 
     @app.get("/api/traveller-profile")
-    def get_traveller_profile():
+    def get_traveller_profile(_auth: bool = Depends(require_sync_auth)):
         now = datetime.now(timezone.utc).isoformat()
         with connect() as c:
             row = one(c, "SELECT * FROM household_traveller_profile WHERE id=1")
@@ -363,7 +454,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return row
 
     @app.put("/api/traveller-profile")
-    def update_traveller_profile(body: TravellerProfileUpdate):
+    def update_traveller_profile(body: TravellerProfileUpdate, _auth: bool = Depends(require_sync_auth)):
         if len(body.child_ages) != body.children:
             raise HTTPException(422, "child_ages must contain one age per child")
         if any(age < 0 or age > 17 for age in body.child_ages):
@@ -384,7 +475,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
             if not trip: raise HTTPException(404, "Trip not found")
             sql = """SELECT fs.id AS flight_search_id,fs.destination_id,d.canonical_name,d.country_name,fs.origin_airport,fs.destination_airport,
-              fs.outbound_date,fs.return_date,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
+              fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
               fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence
               FROM flight_search fs JOIN destination d ON d.id=fs.destination_id JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
               WHERE fs.origin_airport=?"""
@@ -398,23 +489,35 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for row in rows:
                 try: duration = duration_days(row["outbound_date"], row["return_date"])
                 except Exception: duration = None
-                key = (row["outbound_date"][:7], duration, row["adults"], row["children"], row["quote_scope"], row["stops"], row["currency"])
-                item = grouped.setdefault(key, {"travel_month":key[0],"trip_duration_days":duration,"adults":key[2],"children":key[3],
-                    "quote_scope":key[4],"stops":key[5],"currency":key[6],"prices":[],"observation_dates":set()})
-                if row["quoted_total"] is not None: item["prices"].append(float(row["quoted_total"]))
-                if row["searched_at"]: item["observation_dates"].add(row["searched_at"][:10])
+                key = (row["destination_id"], row["origin_airport"], row["destination_airport"], row["outbound_date"][:7],
+                       duration, row["adults"], row["children"], row["travel_class"] or "unknown", row["quote_scope"], row["stops"], row["currency"])
+                item = grouped.setdefault(key, {"destination_id":key[0],"destination":row["canonical_name"],
+                    "origin_airport":key[1],"destination_airport":key[2],"travel_month":key[3],
+                    "trip_duration_days":duration,"adults":key[5],"children":key[6],"travel_class":key[7],
+                    "quote_scope":key[8],"stops":key[9],"currency":key[10],
+                    "prices_by_date":{},"snapshot_count":0})
+                if row["quoted_total"] is not None:
+                    item["snapshot_count"] += 1
+                    if row["searched_at"]:
+                        observation_date = row["searched_at"][:10]
+                        previous = item["prices_by_date"].get(observation_date)
+                        price = float(row["quoted_total"])
+                        item["prices_by_date"][observation_date] = price if previous is None else min(previous, price)
             trends=[]
             for item in grouped.values():
-                prices=item.pop("prices"); dates=item.pop("observation_dates")
-                item.update({"sample_count":len(prices),"distinct_observation_dates":len(dates),"minimum":min(prices) if prices else None,
-                    "p20":percentile(prices,.20),"median":percentile(prices,.50),"maximum":max(prices) if prices else None})
+                daily_prices=list(item.pop("prices_by_date").values())
+                item.update({"sample_count":item["snapshot_count"],"distinct_observation_dates":len(daily_prices),
+                    "comparable_sample_count":len(daily_prices),
+                    "minimum":min(daily_prices) if daily_prices else None,
+                    "p20":percentile(daily_prices,.20),"median":percentile(daily_prices,.50),
+                    "maximum":max(daily_prices) if daily_prices else None})
                 trends.append(item)
-            trends.sort(key=lambda x:(x["travel_month"],x["trip_duration_days"] or 0,x["adults"],x["children"]))
+            trends.sort(key=lambda x:(x["destination"] or "",x["travel_month"],x["trip_duration_days"] or 0,x["adults"],x["children"]))
             return {"trip_id": trip_id, "origin_airport": trip["origin_airport"], "items": rows,"trend_groups":trends,
                     "comparison_note": "Trend groups separate travel month, trip duration, party size, quote scope, stops and currency. Compare like-for-like; outbound-only and round-trip totals are not interchangeable."}
 
     @app.post("/api/trips/{trip_id}/cost-estimates", status_code=201)
-    def create_trip_cost_estimates(trip_id: str):
+    def create_trip_cost_estimates(trip_id: str, _auth: bool = Depends(require_sync_auth)):
         from ares.costing import build_trip_cost_estimates, snapshot_rows
         with connect() as c:
             try:
@@ -658,25 +761,28 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
             current_duration = duration_days(trip["outbound_date"], trip["return_date"])
             rows = many(c, """SELECT fs.id AS flight_search_id,fi.id AS itinerary_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
-              fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.searched_at
+              fs.currency,fs.adults,fs.children,fs.travel_class,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.provider,fs.source_observation_id,fs.searched_at
               FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
               WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
             deals=[]
             for row in rows:
                 if row["quoted_total"] is None: continue
                 month = row["outbound_date"][5:7]
-                history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
+                history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
                   FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
                   WHERE fs.origin_airport=? AND fs.destination_airport=? AND substr(fs.outbound_date,6,2)=?
                     AND fs.currency=? AND fi.quoted_total IS NOT NULL AND fs.id<>?
-                  GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fi.quote_scope,fi.stops""",
+                  GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops""",
                   (trip["origin_airport"], row["destination_airport"], month, row["currency"], row.get("flight_search_id", "")))
-                comparable=[]
+                comparable_by_date={}
                 for h in history_rows:
                     try: days=duration_days(h["outbound_date"],h["return_date"])
                     except Exception: continue
-                    if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
-                        comparable.append(float(h["quoted_total"]))
+                    if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and (h["travel_class"] or "unknown")== (row["travel_class"] or "unknown") and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
+                        observation_date=h["observation_date"]
+                        price=float(h["quoted_total"])
+                        comparable_by_date[observation_date]=min(comparable_by_date.get(observation_date,price),price)
+                comparable=list(comparable_by_date.values())
                 assessment=evaluate_fare(float(row["quoted_total"]),comparable)
                 freshness_hours = max(1, int(os.getenv("ARES_FARE_FRESH_HOURS", "24")))
                 try:
@@ -701,7 +807,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 else:
                     explanation.append("Trip budget qualification is unknown: " + budget_assessment["reason"] + ".")
                 explanation.append("Cost evidence freshness is " + cost_freshness["status"] + "; " + cost_freshness["reason"] + ".")
-                deals.append({**row,"assessment":assessment,"explanation":explanation,"fetched_at":row["searched_at"],
+                deals.append({**row,"assessment":assessment,"explanation":explanation,
+                    "evidence":{"provider":row["provider"],"source_observation_id":row["source_observation_id"],
+                        "fetched_at":row["searched_at"],"quote_scope":row["quote_scope"],
+                        "price_confidence":row["price_confidence"],
+                        "comparable_observation_dates":len(comparable)},
+                    "fetched_at":row["searched_at"],
                     "observation_age_hours":round(age_hours,1) if age_hours is not None else None,
                     "trip_cost_status":cost_item["cost_status"] if cost_item else "not_available",
                     "cost_estimate":cost_item,"budget_qualification":budget_assessment,"cost_freshness":cost_freshness,"freshness":freshness})
@@ -792,7 +903,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def list_sync_jobs(trip_id: str, limit: int = Query(10,ge=1,le=50), _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            rows=many(c,"SELECT id,status,requested_at,started_at,finished_at,current_stage,progress_percent,error_message,scope_json,destination_ids_json FROM sync_job WHERE trip_search_id=? ORDER BY requested_at DESC LIMIT ?",(trip_id,limit))
+            rows=many(c,"SELECT id,status,requested_at,started_at,finished_at,current_stage,progress_percent,progress_message,error_message,scope_json,destination_ids_json FROM sync_job WHERE trip_search_id=? ORDER BY requested_at DESC LIMIT ?",(trip_id,limit))
             for row in rows:
                 row["scopes"]=_json(row.pop("scope_json",None),[])
                 row["destination_ids"]=_json(row.pop("destination_ids_json",None),[])
@@ -804,7 +915,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             where = " WHERE trip_search_id=?" if trip_id else ""
             args = (trip_id,) if trip_id else ()
             if trip_id and not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            active = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,current_stage,progress_percent,scope_json,destination_ids_json FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('queued','running') ORDER BY requested_at DESC LIMIT 1",args)
+            active = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,current_stage,progress_percent,progress_message,scope_json,destination_ids_json FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('queued','running') ORDER BY requested_at DESC LIMIT 1",args)
             latest = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,finished_at,error_message,summary_json FROM sync_job"+where+" ORDER BY requested_at DESC LIMIT 1",args)
             completed = one(c,"SELECT MAX(finished_at) AS finished_at FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('completed','completed_with_warnings')",args)
             failed = one(c,"SELECT id,status,finished_at,error_message FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('failed','completed_with_errors') ORDER BY finished_at DESC LIMIT 1",args)

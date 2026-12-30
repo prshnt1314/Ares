@@ -1,0 +1,40 @@
+name: ARES frontend CI
+
+on:
+  push:
+    branches: [master, "feature/**", "chore/**"]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-ci.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - name: Audit dependency tree
+        run: |
+          npm audit --json > /tmp/ares-npm-audit.json || true
+          node -e "const a=require('/tmp/ares-npm-audit.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities)); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n, v.severity, v.range, JSON.stringify(v.fixAvailable));"
+      - run: npx opennextjs-cloudflare build
+        env:
+          NEXT_PUBLIC_ARES_API_URL: https://api.example.invalid

@@ -1,4 +1,6 @@
-import base64, sqlite3, tempfile, time, unittest
+import base64, os, sqlite3, tempfile, time, unittest, threading
+from unittest.mock import patch
+from argon2 import PasswordHasher
 from pathlib import Path
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -23,6 +25,53 @@ class SyncManagerTests(unittest.TestCase):
         self.assertEqual(x['status'],'completed_with_warnings')
         self.assertEqual(x['tasks'][-1]['status'],'completed')
         self.assertTrue(all(t['status']=='skipped' for t in x['tasks'][:-1]))
+    def test_progress_callback_is_persisted_and_readable(self):
+        entered=threading.Event(); release=threading.Event()
+        def handler(db,trip,progress):
+            progress("Provider request 1 of 2")
+            entered.set()
+            release.wait(2)
+            return {"searched":2}
+        m=SyncManager(self.db,handlers={"flights":handler})
+        jid=m.enqueue("t1",["flights"])
+        self.assertTrue(entered.wait(2))
+        running=m.get(jid)
+        self.assertEqual(running["progress_message"],"Provider request 1 of 2")
+        self.assertEqual(running["current_stage"],"flights")
+        release.set()
+        final=self.wait(m,jid)
+        self.assertEqual(final["status"],"completed")
+        self.assertEqual(final["progress_message"],"Sync finished")
+        m.shutdown()
+
+    def test_argon2_admin_session_protects_sync_and_logout_revokes_it(self):
+        password_hash=PasswordHasher().hash("correct-horse-battery-staple")
+        env={"ARES_ADMIN_USERNAME":"admin","ARES_ADMIN_PASSWORD_HASH":password_hash,
+             "ARES_SYNC_USERNAME":"","ARES_SYNC_PASSWORD":"","ARES_COOKIE_SECURE":"false"}
+        with patch.dict(os.environ,env,clear=False):
+            app=create_app(self.db)
+            with TestClient(app) as client:
+                self.assertEqual(client.get("/api/sync-status").status_code,401)
+                bad=client.post("/api/admin/session",json={"username":"admin","password":"wrong"})
+                self.assertEqual(bad.status_code,401)
+                login=client.post("/api/admin/session",json={"username":"admin","password":"correct-horse-battery-staple"})
+                self.assertEqual(login.status_code,200,login.text)
+                self.assertTrue(login.json()["authenticated"])
+                self.assertTrue(client.cookies.get("ares_admin_session"))
+                self.assertEqual(client.get("/api/sync-status").status_code,200)
+                self.assertEqual(client.get("/api/admin/session").json()["authenticated"],True)
+                logout=client.delete("/api/admin/session")
+                self.assertEqual(logout.status_code,200)
+                self.assertEqual(client.get("/api/sync-status").status_code,401)
+
+    def test_provider_empty_result_warning_is_not_reported_as_clean_success(self):
+        m=SyncManager(self.db,handlers={"flights":lambda db,trip,progress:{"flight_searches":1,"itineraries":0,
+            "provider_warnings":[{"message":"Provider returned no itineraries"}]}})
+        result=self.wait(m,m.enqueue("t1",["flights"]))
+        self.assertEqual(result["status"],"completed_with_warnings")
+        self.assertEqual(result["summary"]["provider_warnings"][0]["message"],"Provider returned no itineraries")
+        m.shutdown()
+
     def test_retry_then_success(self):
         calls={'n':0}
         def flaky(db,trip,progress):

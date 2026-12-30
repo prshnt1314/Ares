@@ -27,7 +27,7 @@ def ensure_job_schema(db_path: str) -> None:
           id TEXT PRIMARY KEY, trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
           status TEXT NOT NULL, requested_at TEXT NOT NULL, scope_json TEXT NOT NULL DEFAULT '[]',
           destination_ids_json TEXT NOT NULL DEFAULT '[]', started_at TEXT, finished_at TEXT,
-          current_stage TEXT, progress_percent INTEGER NOT NULL DEFAULT 0,
+          current_stage TEXT, progress_percent INTEGER NOT NULL DEFAULT 0, progress_message TEXT,
           attempt INTEGER NOT NULL DEFAULT 1, error_message TEXT, summary_json TEXT NOT NULL DEFAULT '{}'
         );
         CREATE INDEX IF NOT EXISTS idx_sync_job_trip_requested ON sync_job(trip_search_id, requested_at DESC);
@@ -41,7 +41,7 @@ def ensure_job_schema(db_path: str) -> None:
         """)
         # Additive upgrade for databases created by earlier releases.
         columns = {row["name"] for row in c.execute("PRAGMA table_info(sync_job)").fetchall()}
-        for column, definition in (("scope_json", "TEXT NOT NULL DEFAULT '[]'"), ("destination_ids_json", "TEXT NOT NULL DEFAULT '[]'")):
+        for column, definition in (("scope_json", "TEXT NOT NULL DEFAULT '[]'"), ("destination_ids_json", "TEXT NOT NULL DEFAULT '[]'"), ("progress_message", "TEXT")):
             if column not in columns: c.execute(f"ALTER TABLE sync_job ADD COLUMN {column} {definition}")
         c.commit()
     finally:
@@ -112,7 +112,7 @@ class SyncManager:
 
     def _update_job(self, job_id: str, **fields):
         if not fields: return
-        allowed = {"status","started_at","finished_at","current_stage","progress_percent","error_message","summary_json"}
+        allowed = {"status","started_at","finished_at","current_stage","progress_percent","progress_message","error_message","summary_json"}
         fields = {k:v for k,v in fields.items() if k in allowed}
         with _connect(self.db_path) as c:
             c.execute("UPDATE sync_job SET " + ",".join(f"{k}=?" for k in fields) + " WHERE id=?", (*fields.values(),job_id))
@@ -136,7 +136,7 @@ class SyncManager:
                    "destination_ids":_loads(job_config["destination_ids_json"],[]) if job_config else []}
         try:
             for idx, stage in enumerate(selected_stages):
-                self._update_job(job_id,current_stage=stage,progress_percent=int(idx*100/len(selected_stages)))
+                self._update_job(job_id,current_stage=stage,progress_percent=int(idx*100/len(selected_stages)),progress_message=f"Starting {stage.replace('_',' ')}")
                 handler=self.handlers.get(stage)
                 if handler is None:
                     self._task(job_id,stage,"skipped",finished_at=utcnow(),result_json=json.dumps({"reason":"provider_or_stage_handler_not_configured"}))
@@ -146,7 +146,7 @@ class SyncManager:
                 for attempt in range(1,self.max_attempts+1):
                     self._task(job_id,stage,"running",started_at=utcnow(),attempt=attempt,error_message=None)
                     try:
-                        progress_callback = lambda message: self._update_job(job_id,current_stage=stage,error_message=None)
+                        progress_callback = lambda message: self._update_job(job_id,current_stage=stage,progress_message=str(message)[:500],error_message=None)
                         parameters = inspect.signature(handler).parameters
                         if "context" in parameters or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in parameters.values()):
                             value=handler(self.db_path,trip_id,progress_callback,context=context)
@@ -155,8 +155,9 @@ class SyncManager:
                         value=value if isinstance(value,dict) else {"result":value}
                         self._task(job_id,stage,"completed",finished_at=utcnow(),attempt=attempt,result_json=json.dumps(value,default=str),error_message=None)
                         results[stage]={"status":"completed",**value}
-                        if value.get("provider_errors"):
-                            provider_warnings.extend([{"stage":stage,**item} for item in value["provider_errors"]])
+                        for warning in (value.get("provider_errors") or []) + (value.get("provider_warnings") or []):
+                            detail = warning if isinstance(warning, dict) else {"message": str(warning)}
+                            provider_warnings.append({"stage":stage,**detail})
                         last_error=None; break
                     except Exception as exc: # bounded retry; failure remains visible
                         last_error=f"{type(exc).__name__}: {exc}"
@@ -165,10 +166,10 @@ class SyncManager:
                 if last_error:
                     failures.append({"stage":stage,"error":last_error})
                     results[stage]={"status":"failed","error":last_error}
-                self._update_job(job_id,progress_percent=int((idx+1)*100/len(selected_stages)))
+                self._update_job(job_id,progress_percent=int((idx+1)*100/len(selected_stages)),progress_message=f"Finished {stage.replace('_',' ')}")
             skipped=[name for name,value in results.items() if value.get("status")=="skipped"]
             final="completed_with_errors" if failures else ("completed_with_warnings" if skipped or provider_warnings else "completed")
-            self._update_job(job_id,status=final,finished_at=utcnow(),current_stage=None,progress_percent=100,
+            self._update_job(job_id,status=final,finished_at=utcnow(),current_stage=None,progress_percent=100,progress_message="Sync finished",
                 error_message=json.dumps(failures or provider_warnings) if (failures or provider_warnings) else None,
                 summary_json=json.dumps({"stages":results,"failures":failures,"provider_warnings":provider_warnings,"skipped_stages":skipped},default=str))
         except Exception as exc:

@@ -288,6 +288,7 @@ CREATE TABLE IF NOT EXISTS sync_job (
   finished_at TEXT,
   current_stage TEXT,
   progress_percent INTEGER NOT NULL DEFAULT 0,
+  progress_message TEXT,
   attempt INTEGER NOT NULL DEFAULT 1,
   error_message TEXT,
   summary_json TEXT NOT NULL DEFAULT '{}'

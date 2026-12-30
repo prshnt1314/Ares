@@ -1,201 +1,165 @@
 # ARES — Project Checkpoint
 
 **Checkpoint date:** 30 December 2026  
-**Latest merged baseline:** ARES API v1.6.0 with PR #9 budget-aware deal qualification merged; F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence included  
-**Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)
+**Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)  
+**Verified master baseline before this work:** `77904820b32e894e573f5f5d99478617fe234ca7` (PR #11 merge)  
+**Current implementation branch:** `feature/phase1-fare-radar-mvp`  
+**Current branch head at checkpoint:** `27e39516a079ebdb3596449ab2ae1a6267917526`.
+**Pull request:** [#12 — feat: complete Phase 1 Fare Radar MVP](https://github.com/prshnt1314/ares/pull/12) (open; user review/merge pending).
 
-## 1. Current state
+## 1. Product and architecture
 
-ARES is a personal, single-household travel discovery and fare intelligence application.
+ARES is a personal, single-household travel discovery and fare-intelligence app.
 
-- **Backend:** Python + FastAPI, intended for Render.
-- **Primary database:** Turso/libSQL; SQLite remains the local development/reference option.
-- **Frontend:** Next.js + TypeScript, intended for Cloudflare.
-- **Optional object storage:** Cloudflare R2.
-- **Operating model:** on-demand sync only; no scheduled fare scans.
-- **Default origin:** BLR. Currency: INR.
-- **Household baseline:** 2 adults and 2 children (ages 8 and 2).
+- Home airport: BLR; display currency: INR.
+- Household baseline for the Phase 0 test trip: 2 adults and 2 children (ages 8 and 2).
+- Backend: Python/FastAPI, intended for Render.
+- Primary database: Turso/libSQL; SQLite for local/reference development.
+- Frontend: Next.js + TypeScript, intended for Cloudflare through OpenNext.
+- Optional object storage: Cloudflare R2.
+- External sync is on demand only. No scheduled fare scans.
+- ARES is not a booking, payment or ticketing product.
 
-The approved PRD v0.3 remains the source of truth. The Phase 0 planning example is 12–18 April 2027, six nights.
+## 2. Phase status — corrected against PRD v0.3
 
-## 2. Delivered baseline and current v1.6.0 work
+| Phase | Status | Notes |
+|---|---|---|
+| Phase 0 — data feasibility | **Completed 29 Dec 2026** | Provider behaviour, return-token flight flow, weather and FX tested. Hotel extraction/occupancy limitations remain documented follow-ups only. |
+| Phase 1 — Fare Radar MVP | **Implementation complete; PR #12 open for review** | F1, F2, F3, basic F4, F17 and F18 are implemented with a Next.js frontend. Backend CI and Cloudflare frontend build pass. Live provider/Turso/staging validation remains a release gate. |
+| Phase 2 — True Cost and Deal Intelligence | Partially implemented ahead of sequence | Initial F4–F7 components exist; full acceptance is not claimed. |
+| Phase 3 — Personal Travel Intelligence | Not started | F8/F16. |
+| Phase 4 — Trip Planning | Not started | F9/F10. |
+| Phase 5 — Enrichment | Not started | F11–F15. |
 
-### Merged v1.2.0 baseline
+Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 completed with these caveats:
 
-The latest packaged backend baseline is ARES Data Foundation v1.2.0.
+- SerpApi return-token flights succeeded in 4/4 tested cases (BLR–Goa, Jaipur, Bangkok and Kuala Lumpur).
+- Passenger comparison was tested.
+- Open-Meteo historical weather was tested for four destinations; it is historical weather, not a 2027 forecast.
+- Frankfurter reference FX was tested; historical date may shift to the prior business day.
+- Hotel extraction was inconsistent (Goa 10/20, Jaipur 3/20, Bangkok 7/20, Kuala Lumpur 17/20); occupancy validation and extraction improvements remain follow-up work.
+- Return-token `price` is the full round-trip fare; it must not be added to outbound price.
 
-- Data normalization, persistence, destination identity/enrichment, experience scoring, and API foundations.
-- Sync orchestration and provider handlers for SerpApi Google Travel Explore / Google Flights / Google Hotels.
-- Open-Meteo forecast, Frankfurter reference FX, and optional Overpass enrichment integrations.
-- Turso/libSQL connection support and migration foundations.
-- Settings APIs: GET/PUT /api/settings.
-- Household traveller profile APIs: GET/PUT /api/traveller-profile.
-- Fare history API: GET /api/trips/{trip_id}/fare-history.
-- Flight-fare deal assessment API: GET /api/trips/{trip_id}/deals.
-- Scoped sync for destination discovery, flights, stays, attractions, and scoring; selected-destination refresh for supported scopes.
-- Sync estimate and provider usage endpoints: GET /api/trips/{trip_id}/sync-estimate and GET /api/usage/providers.
-- Global sync status endpoint: GET /api/sync-status.
-- Append-only flight and hotel price snapshots across provider observations.
-- Additive migrations for settings, household profile, usage logging, and scoped sync metadata.
+## 3. Merged implementation history
 
-### v1.3.0 feature branch — F4 initial implementation
+- v0.1–v0.8: data foundation, normalization, persistence, identity, enrichment, scoring and API.
+- v0.9: durable on-demand sync orchestration.
+- v1.0: Turso/libSQL support (not live-verified).
+- v1.1: SerpApi/Open-Meteo/Frankfurter/optional Overpass provider adapters (mocked automated tests).
+- v1.2: settings, household profile, fare history, deal assessment, scoped sync, quota preflight, sync status, append-only fare snapshots and migrations.
+- PR #3: backend CI and cleanup.
+- PR #4: initial partial F4 trip-cost estimates.
+- PR #5/#6: F5 baggage and journey-friction evidence.
+- PR #7: F6 usable vacation time API.
+- PR #8: F7 passport-specific visa evidence.
+- PR #9: budget-aware deal qualification.
+- PR #10: cost-evidence freshness.
+- PR #11: F5 journey evidence API. Merged to master at `77904820b32e894e573f5f5d99478617fe234ca7`.
 
-- Added `ares/costing.py` to combine exact-date, exact-party, exact-child-age, same-currency flight and accommodation observations.
-- Only explicit round-trip flight quote scopes are accepted; ambiguous/provider-unspecified flight quotes are excluded.
-- Accommodation requires a destination association confidence of at least 0.7, matching stay dates and party, and no provider-reported occupancy mismatch.
-- Added partial estimate statuses: `flight_and_stay`, `flight_only`, and `stay_only`; warnings expose tax, occupancy, provider price and destination-association uncertainty.
-- Added append-only `trip_cost_estimate` snapshots and migration `003_trip_cost_estimates.sql`.
-- Added `POST/GET /api/trips/{trip_id}/cost-estimates` and regression tests for matching, persistence and exclusion of unspecified flight quote scope.
-- Bumped API metadata to 1.3.0; added `API_DESIGN_V13.md` and `CHANGELOG_V13.md`.
-- This is an initial F4 baseline, not a complete all-in trip budget or deal qualification feature.
-- Hosted GitHub Actions on the feature branch passed compileall and all 46 unit tests on Python 3.11 and 3.12 (latest verified feature head before this checkpoint-only update).
+## 4. Phase 1 branch work
 
-### v1.4.0 F5 initial implementation — merged into master via PR #6
+### F1 — settings and household profile
 
-- Branch: `feature/f5-baggage-journey-friction`, based on the open F4 PR head so F5 remains sequential and does not modify master.
-- Added normalized itinerary fields for baggage status, raw provider baggage text evidence, and journey-friction JSON.
-- Baggage status is explicitly `unknown` unless provider segment extensions contain recognized baggage evidence; evidence text is retained for audit.
-- Captures provider-supplied layover objects and airport changes when adjacent segment airport IDs differ.
-- Overnight-connection classification deliberately remains `unknown`; reliable timezone-aware schedule evidence is not yet implemented.
-- Added additive migration `004_flight_baggage_and_friction.sql` and mocked normalizer tests.
-- F5 remains an initial evidence-capture layer: API exposure and broader live provider payload validation remain outstanding. PR #5 was merged to its stacked F4 branch; PR #6 subsequently integrated the F5 commits into master.
+- Existing GET/PUT settings and traveller-profile APIs retained.
+- Private settings/profile reads and writes now require administrator authentication.
+- Frontend form covers home airport, passport nationality, domestic/international budgets, duration ranges, preferred months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences, household composition, child ages, rooms and occupancy. Flight sync applies the configured cabin class.
 
-\n### v1.5.0 F6 usable vacation time — merged via PR #7\n\n- Added `ares/journey.py` to calculate provider-reported outbound and return journey duration totals.\n- Added `GET /api/trips/{trip_id}/usable-time`, with optional destination filtering and summary counts.\n- Destination stay window is calculated only from outbound arrival and return departure timestamps carrying explicit UTC offsets. Naive local timestamps are not converted.\n- Missing return-leg evidence is reported as partial; no return schedule or timezone is inferred.\n- Includes available F5 stops, layovers, airport changes and baggage status as supporting friction evidence.\n- Added unit and API tests for complete offset-aware windows, naive timestamps, missing return legs and no-leg unknown status.\n- Current sync ingestion generally persists outbound legs only, so real provider results may remain partial until return-leg ingestion is added and validated.\n\n
-### v1.6.0 F7 passport-specific visa evidence — merged via PR #8
+### F2 — on-demand discovery and selected refresh
 
-- PR #8 is merged to `master` at `c46ea5f2d3a42b04af23b8f10f73cce7aace78c0`; latest CI passed 57 tests on Python 3.11 and 3.12.
+- Existing destination discovery and selected-destination flight/stay refresh handlers retained.
+- Frontend can create/load a trip, run destination discovery separately, then select candidate destinations for scoped flight/stay refresh on the trip's date window.
+- Provider progress is surfaced for destination, flight and hotel stages.
+- Empty discovery/flight/hotel results and unmapped destination airport codes are surfaced as warnings, not fabricated prices.
+- Phase 0 hotel extraction limitations remain explicit.
 
-### F4/F18 cost-aware deal qualification — current feature branch
+### F3 — append-only fare history
 
-- Branch: `feature/f4-cost-aware-deal-qualification`, based on verified `master` after PR #8.
-- Added `ares/budget.py` with conservative budget qualification: only matched flight-and-stay estimates in INR and a configured budget can be classified within/over budget; all partial, missing or non-INR evidence remains unknown with an explicit reason.
-- `/api/trips/{trip_id}/deals` now joins the latest saved cost-estimate batch by flight itinerary ID and returns budget qualification separately from the airfare historical-deal assessment.
-- Added unit tests for within-budget, over-budget, partial evidence, missing budget, unsupported currency and missing estimate, plus API coverage for saved cost-to-deal matching.
-- No ancillary costs are inferred; this remains a partial estimate and is not an all-in holiday budget.
+- Fixed missing `adults` and `children` columns in the fare-history query.
+- Trend groups now separate destination and route, travel month, trip duration, party size, cabin class, quote scope, stops and currency. Deal-history comparisons also require matching cabin class.
+- Percentiles use the lowest fare per distinct observation date; raw snapshot count and distinct-date count are both exposed.
+- Added regression coverage for multiple same-day snapshots.
 
-### v1.6.0 feature branch — F7 passport-specific visa evidence (initial implementation)
+### F17 — sync control and status
 
-- Added append-only `visa_assessment_snapshot` table and additive migration `005_visa_assessment_snapshots.sql`.
-- Added `GET /api/trips/{trip_id}/visa`, using configured passport nationality or an explicit three-letter nationality override.
-- Added administrator-authenticated `POST /api/trips/{trip_id}/visa` to store source-attributed evidence snapshots.
-- Supported statuses: `visa_free`, `evisa`, `visa_on_arrival`, `visa_required`, `transit_visa_may_apply`, and `unknown`.
-- Captures source authority/URL/type, source publication date, checked date, optional validity end, maximum stay, entry conditions, notes and evidence confidence.
-- Freshness is `fresh` only for non-unknown evidence checked within the requested window (default 90 days) and not past its explicit validity date; otherwise `stale`; missing/unknown is `unverified`.
-- Tests cover nationality separation, source URL requirement, admin authentication, stale evidence and destination membership.
-- This is manual/source-supplied evidence management, not an automated visa-policy feed. ARES does not crawl or verify official sources; official government confirmation remains necessary.
-- No live provider calls, Turso verification or deployment.
+- Existing durable scoped jobs, retries, task states, sync history and global status retained.
+- Added persisted `sync_job.progress_message`; `ensure_job_schema` adds the field to existing databases and canonical `schema.sql` includes it.
+- Progress callbacks now persist human-readable stage messages; sync-job and history APIs expose the message.
+- Provider empty-result/mapping warnings are included in final sync outcomes.
+- Frontend polls job state, shows percentage, current stage, progress message, task statuses and recent sync history.
 
-## 3. Validation evidence and caveats
+### F18 — deal explanation and freshness
 
-Last recorded local validation for v1.2.0:
+- Existing deal classification, budget qualification and freshness logic retained as separate signals.
+- Deal API now exposes provider, source observation ID, fetch timestamp, quote scope, provider price-confidence marker and comparable observation-date count in an evidence object.
+- Frontend shows explanation text, provider/source observation ID, fetch timestamp, freshness state, comparable date count and the initial partial flight-plus-stay estimate.
+- Stale data remains visible and is not represented as live availability.
 
-- python -m compileall -q ares scripts tests — passed.
-- python -m unittest discover -s tests -q — 44 tests passed.
-- ZIP integrity check (unzip -t) — passed.
-- Provider tests were mocked; no live SerpApi calls or paid API credits were used.
-- No live Turso or R2 verification was performed.
-- The v1.2.0 package was extracted and validated again on 30 December 2026: `python -m compileall -q ares scripts tests` passed and `python -m unittest discover -s tests -q` passed (44 tests, 4.392 seconds).
-- SQLite `ResourceWarning` messages about unclosed connections still appear during the test run. The suite passes, but connection lifecycle cleanup remains a technical-debt item.
-- A pytest run previously timed out after displaying test progress; it is not counted as a passing run.
-- The local v1.2.0 source files were checked against the Git blob SHAs on GitHub `master`; all 61 tracked source/documentation files matched the packaged release exactly. This verifies the pushed source tree corresponds to the tested v1.2.0 package.
-- A GitHub Actions workflow (`.github/workflows/backend-ci.yml`) has been added on the checkpoint PR branch. It runs compileall and the unittest suite on Python 3.11 and 3.12 for pushes and pull requests.
-- The first hosted CI run compiled successfully on both versions but failed test discovery because test-only packages (`pytest` and `httpx2`) were not declared. `requirements-dev.txt` now declares these packages, and CI installs that file.
-- The dependency-corrected hosted run passed all 44 tests on Python 3.12. Python 3.11 exposed a teardown race: the quota-guard test submitted an asynchronous sync job and removed its temporary SQLite directory before the worker had finished. Added an explicit `SyncManager.shutdown(wait=True)`, wired it to FastAPI shutdown, and updated the test to wait for the job to reach a terminal state and close the TestClient before cleaning its temporary database. The follow-up run fixed the Python 3.11 async-job teardown race, but then exposed a separate legacy-schema migration test failure on both Python versions. The test was corrected to explicitly close its SQLite setup/inspection connections (the SQLite connection context manager commits but does not close the connection). The subsequent hosted run passed compileall and all 44 unittest cases on both Python 3.11 and 3.12. The test-only dependencies are now declared separately from production requirements.
-- Corrected the API and `/health` version metadata from `1.1.0` to `1.2.0`, with a regression assertion in `tests/test_api.py`.
+### Security and sharing
 
-**No production deployment has been performed.** Live provider credentials and a live Turso database have not been verified.
+- Added Argon2id administrator password verification via `ARES_ADMIN_PASSWORD_HASH`.
+- Added short-lived HTTP-only administrator session cookie, logout and a five-failed-attempts-per-15-minute per-IP in-memory limiter.
+- Protected sync, provider usage, settings/profile, cost-estimate creation and share-code creation endpoints.
+- Added CORS allow-list and configurable secure/SameSite cookie settings.
+- Legacy Basic authentication remains only as a migration fallback when old environment variables are configured.
+- Added read-only share view with latest fare, currency and fetch timestamp; frontend supports referral-code entry and share-code creation.
+- Admin sessions and login throttling are in process memory. Keep one API instance/worker until a shared session store and distributed rate limiter are implemented.
 
-## 4. Remaining Phase 1 work — Phase 1 is not complete
+## 5. Frontend
 
-### P0 functional gaps
+New `frontend/` Next.js app includes:
+- Discover: destination cards, fare amounts, deal classification, explanation and freshness.
+- Selected-destination refresh.
+- Fare history: comparable trends by route/month/duration/party.
+- Settings and household profile.
+- Administrator login and logout.
+- Sync progress, task outcomes and recent job history.
+- Read-only referral-code view.
 
-1. **F2 — Destination and fare discovery:** controlled live SerpApi verification; validate response coverage, date windows, route mapping, destination selection, and failure handling.
-2. **F4 — Basic trip-cost calculation:** initial partial flight-plus-stay estimator is implemented on the v1.3.0 feature branch. Remaining: broaden supported quote normalization, validate provider date/party matching against real responses, add currency conversion policy if required, incorporate ancillary cost assumptions, and integrate budget qualification only when the evidence supports it.
-3. **F5 — Baggage and journey friction:** normalize baggage inclusion, stops, airport changes, layovers, and other supported friction signals.
-4. **F6 — Usable vacation time:** derive journey burden and usable destination time from available schedules; show unknowns rather than inventing them.
-5. **F7 — Visa:** passport-nationality-aware visa requirements with source and freshness metadata.
-6. **F18 — Deal explanation and freshness:** airfare classification is now separate from F4 budget qualification; continue improving total-cost evidence strength, ancillary assumptions, and freshness.
-7. Add explicit freshness rules for hotels, visa, weather, and FX; v1.2.0 freshness labels currently cover flight quotes only.
-8. Audit provider usage instrumentation for complete success/failure coverage.
+Cloudflare OpenNext config and frontend build workflow added. Local browser testing and production deployment have not yet been performed.
 
-### P0 security and operations
+## 6. Validation and release gates
 
-- Replace interim HTTP Basic sync protection with Argon2id admin sessions, secure HTTP-only cookies, and rate limiting.
-- Implement secure viewer/referral sessions and correctly scoped read-only access.
-- Protect settings/profile and privileged APIs under the final authorization model.
-- Sync execution is in-process. Keep to one API worker/instance until a shared queue/worker design exists.
-- Verify Turso migrations, transactions, concurrency, and recovery against a real database.
-- Verify R2 behavior if enabled.
+- GitHub Actions backend workflow runs compileall and unittest on Python 3.11 and 3.12.
+- New tests cover fare-history route/date-level grouping, sync progress persistence and Argon2id admin-session lifecycle.
+- New frontend workflow runs the OpenNext Cloudflare build.
+- Backend CI run `52713485338`: compile and 74 unit tests passed on Python 3.11 and 3.12.
+- Frontend CI run `52713453023`: Next.js 16.5.3 / OpenNext Cloudflare worker build passed.
+- `npm audit` reports four moderate findings in the OpenNext build-tool dependency tree and no high/critical findings after the Next.js update; do not apply its suggested major downgrade without evaluating the impact.
+- No live SerpApi calls, paid credits, live Turso verification, Cloudflare deployment or production browser E2E test has been performed by this branch.
+- Verify Turso migration 007 and schema compatibility before production.
+- Keep one backend worker/instance because sync executor and admin sessions are in process memory.
+- Use exact CORS origins and HTTPS Secure cookies. A custom same-site frontend/API domain is preferable; cross-site cookies may be blocked by browser privacy controls.
 
-## 5. Frontend after Phase 1 backend acceptance
+## 7. Remaining work before declaring Phase 1 complete
 
-Build Next.js + TypeScript screens against the API contract:
+1. Verify latest CI for this branch and fix all failures.
+2. Confirm API and frontend builds work together; perform browser-level smoke tests against a disposable backend.
+3. Verify live provider response handling with controlled quota and no unapproved paid calls.
+4. Verify Turso schema/migration 007 and transaction behaviour in a real test database.
+5. Configure deployment secrets, exact CORS origin, Argon2id admin hash and cookie settings.
+6. Deploy to staging and validate create trip → scan → selected refresh → fare history → sync status → share-code flow.
+7. Record live validation and deployment evidence before marking Phase 1 complete.
 
-- Discover: destinations, fare cards, filters, deal explanation, freshness, and cost assumptions.
-- Travel calendar and date-window discovery.
-- Fare history and trends.
-- Watchlist / My trips according to PRD priority.
-- Settings: home airport, traveller profile, budget, duration, preferences, nationality.
-- Sync status: queued/running/completed/failed progress, last success, latest error, provider usage/quota.
-- Referral-code viewer flow and admin sync controls.
+## 8. Next roadmap
 
-Do not imply a sync completed until the backend reports completion.
+- Phase 2: complete F4–F7 true-cost and deal intelligence, including return-leg ingestion and transparent cost assumptions.
+- Phase 3: F8 watchlist/alerts and F16 feedback/memory.
+- Phase 4: F9 long-weekend finder and F10 itinerary builder.
+- Phase 5: F11 season score, F12 forex/cash, F13 reality check, F14 actual vs estimate and F15 trending destinations.
 
-## 6. Phase 2 — true-cost and deal intelligence
+## 9. Product guardrails
 
-Implement estimated total trip cost and budget qualification; comparable airfare percentile and historical-deal classification; distinguish historical deal, market deal, and budget opportunity; keep confidence separate from desirability; handle small samples and insufficient history explicitly; incorporate accommodation, baggage, journey friction, usable vacation time, visa, and freshness where supported.
+- No scheduled fare monitoring.
+- No booking, payment, ticket issuance or reservation.
+- Never silently convert unknown cost, baggage, occupancy, visa or journey data to zero/confirmed.
+- Distinguish personal historical deals, market deals and budget opportunities; confidence is separate from desirability.
+- Show provider/source, fetch time, assumptions and stale/unverified status.
+- Treat all provider prices as indicative observations, not guaranteed availability.
 
-## 7. P1 / P2 roadmap
+## 10. Repository workflow
 
-**P1:** F8 Watchlist and alerts; F9 Long-weekend finder; F10 itinerary builder within PRD scope (not AI-written day plans); F16 feedback and memory.
-
-**P2:** F11 Season score; F12 Forex and cash; F13 Reality check; F14 Actual versus estimate; F15 Trending destinations.
-
-## 8. Product guardrails
-
-- Personal, single-household use; not a booking or ticketing product.
-- No booking, payments, ticketing, social features, scheduled fare monitoring, or AI-written day plans.
-- On-demand sync only.
-- Stale indicative data must be visibly labelled with freshness and confidence.
-- Never label a fare as a deal without sufficient comparable evidence and transparent qualification.
-- INR default display currency and BLR default origin unless changed in settings.
-
-## 9. Repository and release workflow
-
-- Confirmed repository: https://github.com/prshnt1314/ares (owner **prshnt1314**).
-- The complete v1.2.0 source tree is now present on `master`, including the `ares/` package, provider adapters, migrations, scripts, tests, schema, and release documentation.
-- GitHub tree comparison shows `master` is five commits ahead of `main`; 61 tracked source/documentation files were checked and their Git blob SHAs match the local v1.2.0 package.
-- PR #1 (README and checkpoint) is merged. The owner subsequently pushed the complete source tree to `master`.
-- `master` is protected by a repository rule requiring changes through a pull request. Continue using feature branches and PRs; do not push directly to `master`.
-
-## 10. Immediate next actions
-
-1. Source upload is complete and verified against the tested v1.2.0 package.
-2. Keep the checkpoint synchronized with each implementation milestone and record exact validation evidence. The current follow-up CI run includes the Python 3.11 async-job teardown fix.
-3. Close remaining Phase 1 gaps, prioritizing controlled live-provider/Turso verification, F4–F7, freshness, security, and sync operational safety.
-4. Fix SQLite connection ResourceWarnings and add regression tests for each new acceptance criterion.
-5. Start the Next.js frontend after backend acceptance; then proceed to Phase 2 true-cost/deal intelligence.
-6. Do not deploy until live integrations, security, migrations, and end-to-end behavior are verified.
-
----
-
-**Status summary:** F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence are merged to master. F4/F18 budget-aware deal qualification is in progress on `feature/f4-cost-aware-deal-qualification`; Phase 1 remains in progress; frontend and broader Phase 2 are not started; no live integrations verified; no production deployment.
-
-
-### F18 cost evidence freshness — active feature branch
-
-- Branch: `feature/f18-cost-evidence-freshness`, based on PR #9 merge commit `2fcc84092df4a4398458c8f145f990eb0ae7cd8e`.
-- Preserve original flight-search and accommodation-offer observation timestamps in cost snapshots; do not use snapshot creation time as a proxy for source freshness.
-- Added `ares/cost_freshness.py`: combined cost evidence is fresh only when both source timestamps are timezone-aware and within the configured threshold (default 72 hours); the oldest component controls. Missing/invalid/naive timestamps are unverified.
-- Added migration `006_cost_evidence_freshness.sql`, schema fields, GET cost-estimate and deals response fields, and unit/API regression coverage.
-- Existing snapshots without source timestamps remain unverified until regenerated. This is still partial flight-plus-stay evidence, not an all-in trip budget.
-- Post-merge PR #9 CI passed compile and unit tests on Python 3.11 and 3.12.
-
-
-### F5 baggage and journey-friction API — active feature branch
-
-- Branch: `feature/f5-friction-evidence-api`, based on verified master after PR #10 merge commit `c0dcd8e4e3bd482becd1fc336f823dc18b735c0a`.
-- Added `GET /api/trips/{trip_id}/journey-evidence` with optional destination filter.
-- Exposes baggage status and raw provider evidence, layovers, airport changes, overnight-connection uncertainty, source observation IDs and leg/segment evidence.
-- Summary distinguishes reported baggage from unknown baggage and partial/limited friction evidence.
-- Does not infer baggage allowances or overnight status; provider-supplied evidence is not independently verified.
+- Repository: https://github.com/prshnt1314/ares
+- Default integration branch: `master`.
+- Continue feature branch + pull request. Do not push directly to master.
+- User reviews and merges manually.
+- Update this checkpoint as implementation and validation progress.

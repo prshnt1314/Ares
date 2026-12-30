@@ -88,6 +88,7 @@ class ProviderSyncHandlers:
         params={"engine":"google_travel_explore","departure_id":trip["origin_airport"],
           "outbound_date":trip["outbound_date"],"return_date":trip["return_date"],
           "currency":trip["currency"],"hl":"en","gl":"in"}
+        progress("Searching destination candidates from " + trip["origin_airport"])
         response=_tracked_call(db,trip_id,"SerpApi","google_travel_explore",lambda:self.serpapi.search(params)); payload=response.payload
         oid=_observation(repo,"SerpApi","google_travel_explore",payload,"sync:explore",response.elapsed_seconds,trip_id=trip_id)
         created=0; ambiguous=0
@@ -103,10 +104,20 @@ class ProviderSyncHandlers:
             row["destination_id"]=did
             with repo.transaction() as c: repo.upsert_search_destination(c,row)
             created+=1
-        return {"provider":"SerpApi","destinations_returned":len(rows),"destinations_linked":created,"identity_ambiguous":ambiguous,"observation_id":oid}
+        progress(f"Destination scan complete: {created} linked, {ambiguous} ambiguous")
+        warnings = [{"message":"Provider returned no destination candidates"}] if not rows else []
+        if ambiguous: warnings.append({"message":f"{ambiguous} destination candidates could not be resolved"})
+        return {"provider":"SerpApi","destinations_returned":len(rows),"destinations_linked":created,"identity_ambiguous":ambiguous,"observation_id":oid,"provider_warnings":warnings}
 
     def flights(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
+        settings_conn=connect_database(db)
+        try:
+            settings_row=settings_conn.execute("SELECT default_travel_class FROM app_settings WHERE id=1").fetchone()
+            travel_class=(dict(settings_row).get("default_travel_class") if settings_row else None) or "economy"
+        finally:
+            settings_conn.close()
+        provider_travel_class={"economy":1,"premium_economy":2,"business":3,"first":4}.get(travel_class,1)
         searched=0; itineraries=0; skipped=[]
         for index,d in enumerate(destinations):
             codes=json.loads(d.get("airport_codes_json") or "[]")
@@ -115,21 +126,24 @@ class ProviderSyncHandlers:
             code=str(codes[0]).upper()
             params={"engine":"google_flights","departure_id":trip["origin_airport"],"arrival_id":code,
               "outbound_date":trip["outbound_date"],"return_date":trip["return_date"],"adults":party["adults"],
-              "children":party["children"],"currency":trip["currency"],"travel_class":1,"hl":"en","gl":"in"}
+              "children":party["children"],"currency":trip["currency"],"travel_class":provider_travel_class,"hl":"en","gl":"in"}
+            progress(f"Searching flights for {d['canonical_name']} ({index+1}/{len(destinations)})")
             response=_tracked_call(db,trip_id,"SerpApi","google_flights",lambda:self.serpapi.search(params)); payload=response.payload
             oid=_observation(repo,"SerpApi","google_flights",payload,f"sync:flights:{d['id']}",response.elapsed_seconds,trip_id=trip_id)
             fsid="fs_"+hashlib.sha256(f"{trip_id}|{d['id']}|{code}|{oid}".encode()).hexdigest()[:24]
             fs={"id":fsid,"trip_search_id":trip_id,"destination_id":d["id"],"party_id":party["id"],
               "origin_airport":trip["origin_airport"],"destination_airport":code,"outbound_date":trip["outbound_date"],
               "return_date":trip["return_date"],"adults":party["adults"],"children":party["children"],
-              "child_ages_json":party.get("child_ages_json") or "[]","travel_class":"economy","currency":trip["currency"],
+              "child_ages_json":party.get("child_ages_json") or "[]","travel_class":travel_class,"currency":trip["currency"],
               "provider":"SerpApi","searched_at":_now(),"source_observation_id":oid}
             with repo.transaction() as c: repo.insert_flight_search(c,fs)
             normalized=normalize_flights(payload,fsid,oid,"outbound")
             with repo.transaction() as c: repo.insert_flight_results(c,normalized)
             searched+=1; itineraries+=len(normalized["itineraries"])
             progress(f"Flights searched: {searched}/{len(destinations)}")
-        return {"flight_searches":searched,"itineraries":itineraries,"destinations_without_airport_code":len(skipped)}
+        warnings = ([{"message":f"{len(skipped)} destinations skipped because no airport code was mapped"}] if skipped else [])
+        if searched and itineraries == 0: warnings.append({"message":"Flight searches completed but the provider returned no itineraries"})
+        return {"flight_searches":searched,"itineraries":itineraries,"destinations_without_airport_code":len(skipped),"provider_warnings":warnings}
 
     def stays(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
@@ -140,6 +154,7 @@ class ProviderSyncHandlers:
               "children":party["children"],"currency":trip["currency"],"hl":"en","gl":"in"}
             ages=json.loads(party.get("child_ages_json") or "[]")
             if ages: params["children_ages"]=",".join(str(x) for x in ages)
+            progress(f"Searching stays for {d['canonical_name']} ({searched+1}/{len(destinations)})")
             response=_tracked_call(db,trip_id,"SerpApi","google_hotels",lambda:self.serpapi.search(params)); payload=response.payload
             oid=_observation(repo,"SerpApi","google_hotels",payload,f"sync:hotels:{d['id']}",response.elapsed_seconds,trip_id=trip_id)
             normalized=normalize_hotels(payload,trip_id,d["id"],party["id"],oid)
@@ -150,7 +165,8 @@ class ProviderSyncHandlers:
                     repo.upsert_offer(c,offer)
             searched+=1; properties+=len(normalized["properties"]); offers+=len(normalized["offers"])
             progress(f"Hotel searches: {searched}/{len(destinations)}")
-        return {"hotel_searches":searched,"properties":properties,"offers":offers,
+        warnings = ([{"message":"Hotel provider returned no properties"}] if searched and properties == 0 else [])
+        return {"hotel_searches":searched,"properties":properties,"offers":offers,"provider_warnings":warnings,
                 "price_caveat":"Provider tax inclusion and occupancy are retained as unknown unless explicitly returned."}
 
     def attractions(self, db, trip_id, progress, context=None):
