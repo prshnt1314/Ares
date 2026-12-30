@@ -61,12 +61,12 @@ Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 complete
 
 - Existing GET/PUT settings and traveller-profile APIs retained.
 - Private settings/profile reads and writes now require administrator authentication.
-- Frontend form covers home airport, passport nationality, domestic/international budgets, duration ranges, preferred months, date flexibility, nonstop preference, hotel tier, household composition, child ages, rooms and occupancy.
+- Frontend form covers home airport, passport nationality, domestic/international budgets, duration ranges, preferred months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences, household composition, child ages, rooms and occupancy. Flight sync applies the configured cabin class.
 
 ### F2 — on-demand discovery and selected refresh
 
 - Existing destination discovery and selected-destination flight/stay refresh handlers retained.
-- Frontend can create/load a trip, start a destination scan and select destinations for scoped refresh.
+- Frontend can create/load a trip, run destination discovery separately, then select candidate destinations for scoped flight/stay refresh on the trip's date window.
 - Provider progress is surfaced for destination, flight and hotel stages.
 - Empty discovery/flight/hotel results and unmapped destination airport codes are surfaced as warnings, not fabricated prices.
 - Phase 0 hotel extraction limitations remain explicit.
@@ -90,7 +90,7 @@ Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 complete
 
 - Existing deal classification, budget qualification and freshness logic retained as separate signals.
 - Deal API now exposes provider, source observation ID, fetch timestamp, quote scope, provider price-confidence marker and comparable observation-date count in an evidence object.
-- Frontend shows explanation text, freshness state and comparable date count.
+- Frontend shows explanation text, provider/source observation ID, fetch timestamp, freshness state, comparable date count and the initial partial flight-plus-stay estimate.
 - Stale data remains visible and is not represented as live availability.
 
 ### Security and sharing
