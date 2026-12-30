@@ -49,7 +49,8 @@ Last recorded local validation for v1.2.0:
 - SQLite `ResourceWarning` messages about unclosed connections still appear during the test run. The suite passes, but connection lifecycle cleanup remains a technical-debt item.
 - A pytest run previously timed out after displaying test progress; it is not counted as a passing run.
 - The local v1.2.0 source files were checked against the Git blob SHAs on GitHub `master`; all 61 tracked source/documentation files matched the packaged release exactly. This verifies the pushed source tree corresponds to the tested v1.2.0 package.
-- A GitHub Actions workflow (`.github/workflows/backend-ci.yml`) has been added on the checkpoint PR branch. It runs compileall and the unittest suite on Python 3.11 and 3.12 for pushes and pull requests; its first hosted run is pending.
+- A GitHub Actions workflow (`.github/workflows/backend-ci.yml`) has been added on the checkpoint PR branch. It runs compileall and the unittest suite on Python 3.11 and 3.12 for pushes and pull requests.
+- The first hosted CI run compiled successfully on both versions but failed test discovery because test-only packages (`pytest` and `httpx2`) were not declared. `requirements-dev.txt` now declares these packages, and CI installs that file; the corrected hosted run is pending.
 
 **No production deployment has been performed.** Live provider credentials and a live Turso database have not been verified.
 
