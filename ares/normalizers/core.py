@@ -117,10 +117,10 @@ def normalize_flights(payload, flight_search_id, source_observation_id, leg_type
                 if isinstance(item, str) and any(k in item.lower() for k in ("baggage", "carry-on", "carry on")):
                     baggage_evidence.append(item)
         baggage_status = "unknown"
-        if any(("included" in x.lower() or "allowance" in x.lower()) for x in baggage_evidence):
-            baggage_status = "provider_reported_included"
-        elif any(("fee" in x.lower() or "not included" in x.lower() or "extra" in x.lower()) for x in baggage_evidence):
+        if any(("not included" in x.lower() or "extra fee" in x.lower() or "fee applies" in x.lower() or "extra" in x.lower()) for x in baggage_evidence):
             baggage_status = "provider_reported_extra_or_excluded"
+        elif any(("included" in x.lower() or "allowance" in x.lower()) for x in baggage_evidence):
+            baggage_status = "provider_reported_included"
         layovers = [s.get("layover") for s in segs[:-1] if isinstance(s.get("layover"), dict)]
         airport_changes = []
         for previous, following in zip(segs, segs[1:]):
