@@ -1,0 +1,552 @@
+"""FastAPI application for ARES v0.8.
+
+Read endpoints are public by design for shareable discovery results. Trip creation
+and share-code creation are rate-limit/auth responsibilities of the deployment.
+No sync endpoint is exposed here: provider sync requires a separately configured
+worker and must be protected by the application's sync credential gate.
+"""
+from __future__ import annotations
+import json, os, secrets, sqlite3, string, hmac, base64
+from datetime import datetime, timezone
+from pathlib import Path
+from contextlib import contextmanager
+from typing import Any
+from fastapi import FastAPI, HTTPException, Query, Depends, Header
+from pydantic import BaseModel, Field
+from ares.sync import SyncManager
+from ares.database import connect_database, execute_script, is_remote_database
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB = os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite"))
+
+class TripCreate(BaseModel):
+    origin_airport: str = Field(min_length=3, max_length=3)
+    outbound_date: str
+    return_date: str
+    currency: str = Field(default="INR", min_length=3, max_length=3)
+    adults: int = Field(default=2, ge=1, le=12)
+    children: int = Field(default=0, ge=0, le=10)
+    child_ages: list[int] = Field(default_factory=list, max_length=10)
+    preferences: dict[str, Any] = Field(default_factory=dict)
+
+class ShareCreate(BaseModel):
+    expires_at: str | None = None
+
+class SyncRequest(BaseModel):
+    scopes: list[str] = Field(default_factory=lambda: ["destination_discovery", "flights", "stays", "attractions", "scoring"], min_length=1)
+    destination_ids: list[str] = Field(default_factory=list, max_length=100)
+    confirm_over_quota: bool = False
+
+class SettingsUpdate(BaseModel):
+    home_airport: str | None = Field(default=None, min_length=3, max_length=3)
+    passport_nationality: str | None = Field(default=None, max_length=3)
+    domestic_budget_inr: float | None = Field(default=None, gt=0)
+    international_budget_inr: float | None = Field(default=None, gt=0)
+    domestic_duration_min_days: int | None = Field(default=None, ge=1, le=90)
+    domestic_duration_max_days: int | None = Field(default=None, ge=1, le=90)
+    international_duration_min_days: int | None = Field(default=None, ge=1, le=90)
+    international_duration_max_days: int | None = Field(default=None, ge=1, le=90)
+    travel_months: list[int] | None = None
+    date_flexibility_days: int | None = Field(default=None, ge=0, le=60)
+    nonstop_preference: str | None = Field(default=None, pattern="^(any|prefer|require)$")
+    hotel_tier: str | None = Field(default=None, pattern="^(any|budget|midscale|upscale|luxury)$")
+    default_travel_class: str | None = Field(default=None, pattern="^(economy|premium_economy|business|first)$")
+    general_preferences: dict[str, Any] | None = None
+
+class TravellerProfileUpdate(BaseModel):
+    adults: int = Field(ge=1, le=12)
+    children: int = Field(default=0, ge=0, le=10)
+    child_ages: list[int] = Field(default_factory=list, max_length=10)
+    rooms: int = Field(default=1, ge=1, le=8)
+    preferred_occupancy: str = Field(default="unspecified", max_length=40)
+
+
+def _json(value: Any, fallback: Any):
+    if value is None: return fallback
+    try: return json.loads(value)
+    except (TypeError, json.JSONDecodeError): return fallback
+
+
+def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
+               sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.1.0",
+                  description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
+    db_path = str(db_path)
+    # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
+    if is_remote_database(db_path) or Path(db_path).exists():
+        c0 = connect_database(db_path, timeout=30)
+        try:
+            if not is_remote_database(db_path): c0.execute("PRAGMA foreign_keys=ON")
+            execute_script(c0, (ROOT / "schema.sql").read_text(encoding="utf-8"))
+            c0.commit()
+        finally: c0.close()
+    sync_username = sync_username if sync_username is not None else os.getenv("ARES_SYNC_USERNAME", "")
+    sync_password = sync_password if sync_password is not None else os.getenv("ARES_SYNC_PASSWORD", "")
+
+    # Scoring refresh is built in. External provider stages are injected adapters;
+    # missing adapters are visibly skipped, never represented as successful syncs.
+    from ares.sync_handlers import build_default_sync_handlers
+    handlers = build_default_sync_handlers()
+    handlers.update(sync_handlers or {})
+    if "scoring" not in handlers:
+        def score_handler(database_path, trip_id, progress, context=None):
+            import hashlib
+            from ares.scoring import build_phase0_scores
+            scores = build_phase0_scores(database_path, trip_id)
+            selected = set((context or {}).get("destination_ids") or [])
+            if selected: scores = [score for score in scores if score.destination_id in selected]
+            now = datetime.now(timezone.utc).isoformat(); version = "0.2.0"
+            c = connect_database(database_path)
+            try:
+                if not is_remote_database(database_path): c.execute("PRAGMA foreign_keys=ON")
+                execute_script(c, (ROOT / "schema.sql").read_text(encoding="utf-8"))
+                for score in scores:
+                    sid = "dsc_" + hashlib.sha256(f"{trip_id}|{score.destination_id}|{version}".encode()).hexdigest()[:20]
+                    c.execute("""INSERT INTO destination_score VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                      ON CONFLICT(trip_search_id,destination_id,score_version) DO UPDATE SET
+                      desirability_score=excluded.desirability_score,evidence_confidence=excluded.evidence_confidence,
+                      component_scores_json=excluded.component_scores_json,applied_weights_json=excluded.applied_weights_json,
+                      confidence_breakdown_json=excluded.confidence_breakdown_json,evidence_notes_json=excluded.evidence_notes_json,
+                      computed_at=excluded.computed_at""", (sid,trip_id,score.destination_id,version,score.desirability_score,score.evidence_confidence,
+                      json.dumps(score.component_scores),json.dumps(score.applied_weights),json.dumps(score.confidence_breakdown),json.dumps(score.evidence_notes),now))
+                c.commit()
+            finally:
+                c.close()
+            return {"destinations_processed":len(scores),"destinations_scored":sum(x.desirability_score is not None for x in scores),"score_version":version}
+        handlers["scoring"] = score_handler
+    app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
+
+    def require_sync_auth(authorization: str | None = Header(default=None)):
+        if not sync_username or not sync_password:
+            raise HTTPException(503, "Sync is disabled until ARES_SYNC_USERNAME and ARES_SYNC_PASSWORD are configured")
+        if not authorization or not authorization.startswith("Basic "):
+            raise HTTPException(401, "Sync credentials required", headers={"WWW-Authenticate":"Basic"})
+        try:
+            decoded = base64.b64decode(authorization.split(" ",1)[1], validate=True).decode("utf-8")
+            supplied_user, supplied_pass = decoded.split(":",1)
+        except Exception:
+            raise HTTPException(401, "Invalid sync credentials", headers={"WWW-Authenticate":"Basic"})
+        valid_user = hmac.compare_digest(supplied_user, sync_username)
+        valid_pass = hmac.compare_digest(supplied_pass, sync_password)
+        if not (valid_user and valid_pass):
+            raise HTTPException(401, "Invalid sync credentials", headers={"WWW-Authenticate":"Basic"})
+        return True
+
+    @contextmanager
+    def connect():
+        if not is_remote_database(db_path) and not Path(db_path).exists():
+            raise HTTPException(503, "ARES database is not initialized")
+        c = connect_database(db_path, timeout=30)
+        if not is_remote_database(db_path): c.execute("PRAGMA foreign_keys=ON")
+        try:
+            yield c
+            c.commit()
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
+
+    def one(c, sql, args=()):
+        row = c.execute(sql, args).fetchone()
+        return dict(row) if row else None
+
+    def many(c, sql, args=()):
+        return [dict(r) for r in c.execute(sql, args).fetchall()]
+
+    @app.get("/health")
+    def health():
+        try:
+            with connect() as c: c.execute("SELECT 1")
+            return {"status":"ok", "service":"ares-api", "version":"1.1.0", "sync_auth_configured":bool(sync_username and sync_password)}
+        except HTTPException: raise
+        except Exception as exc: raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
+
+    @app.post("/api/trips", status_code=201)
+    def create_trip(body: TripCreate):
+        from datetime import date
+        try:
+            start, end = date.fromisoformat(body.outbound_date), date.fromisoformat(body.return_date)
+            if end <= start: raise ValueError()
+        except ValueError: raise HTTPException(422, "return_date must be after outbound_date; dates must use YYYY-MM-DD")
+        if body.child_ages and len(body.child_ages) != body.children:
+            raise HTTPException(422, "child_ages must contain one age per child")
+        if any(age < 0 or age > 17 for age in body.child_ages):
+            raise HTTPException(422, "child ages must be between 0 and 17")
+        trip_id = "trip_" + secrets.token_hex(10)
+        party_id = "party_" + secrets.token_hex(8)
+        now = datetime.now(timezone.utc).isoformat()
+        with connect() as c:
+            c.execute("INSERT INTO trip_search(id,origin_airport,outbound_date,return_date,currency,created_at,preferences_json,status) VALUES(?,?,?,?,?,?,?,?)",
+                      (trip_id,body.origin_airport.upper(),body.outbound_date,body.return_date,body.currency.upper(),now,json.dumps(body.preferences),"draft"))
+            c.execute("INSERT INTO travel_party(id,trip_search_id,adults,children,child_ages_json,created_at) VALUES(?,?,?,?,?,?)",
+                      (party_id,trip_id,body.adults,body.children,json.dumps(body.child_ages),now))
+        return {"trip_id":trip_id,"party_id":party_id,"status":"draft","created_at":now}
+
+    @app.get("/api/trips/{trip_id}")
+    def get_trip(trip_id: str):
+        with connect() as c:
+            trip=one(c,"SELECT * FROM trip_search WHERE id=?",(trip_id,))
+            if not trip: raise HTTPException(404,"Trip not found")
+            trip["preferences"]=_json(trip.pop("preferences_json"),{})
+            trip["parties"]=many(c,"SELECT id,adults,children,child_ages_json FROM travel_party WHERE trip_search_id=?",(trip_id,))
+            for p in trip["parties"]: p["child_ages"]=_json(p.pop("child_ages_json"),[])
+            trip["destination_count"]=c.execute("SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?",(trip_id,)).fetchone()[0]
+            return trip
+
+    @app.get("/api/trips/{trip_id}/destinations")
+    def list_destinations(trip_id: str, sort: str = Query("desirability", pattern="^(desirability|confidence|discovery)$"), limit: int=Query(100,ge=1,le=500), offset: int=Query(0,ge=0)):
+        order = {"desirability":"ds.desirability_score DESC NULLS LAST, sd.discovery_rank ASC NULLS LAST",
+                 "confidence":"ds.evidence_confidence DESC, sd.discovery_rank ASC NULLS LAST",
+                 "discovery":"sd.discovery_rank ASC NULLS LAST"}[sort]
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            rows=many(c,f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,d.latitude,d.longitude,d.airport_codes_json,d.image_url,
+              MIN(sd.discovery_rank) AS discovery_rank, ds.desirability_score,ds.evidence_confidence,ds.score_version,ds.computed_at
+              FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
+              LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=sd.trip_search_id
+              WHERE sd.trip_search_id=? GROUP BY d.id ORDER BY {order} LIMIT ? OFFSET ?""",(trip_id,limit,offset))
+            total=c.execute("SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?",(trip_id,)).fetchone()[0]
+            for r in rows: r["airport_codes"]=_json(r.pop("airport_codes_json"),[])
+            return {"trip_id":trip_id,"total":total,"limit":limit,"offset":offset,"sort":sort,"items":rows}
+
+    @app.get("/api/destinations/{destination_id}")
+    def destination_detail(destination_id: str):
+        with connect() as c:
+            d=one(c,"SELECT * FROM destination WHERE id=?",(destination_id,))
+            if not d: raise HTTPException(404,"Destination not found")
+            d["airport_codes"]=_json(d.pop("airport_codes_json"),[])
+            p=one(c,"SELECT profile_version,profile_json,computed_at FROM destination_experience_profile WHERE destination_id=? ORDER BY computed_at DESC LIMIT 1",(destination_id,))
+            d["experience_profile"]=_json(p.pop("profile_json"),{}) if p else None
+            if p: d["experience_profile_metadata"]={k:v for k,v in p.items()}
+            d["attractions"]=many(c,"""SELECT a.id,a.name,a.category,a.latitude,a.longitude,a.source_url,a.retrieved_at,a.experience_json,a.family_signals_json,da.confidence,da.association_method
+              FROM attraction a JOIN destination_attraction da ON da.attraction_id=a.id WHERE da.destination_id=? ORDER BY a.category,a.name LIMIT 200""",(destination_id,))
+            for a in d["attractions"]:
+                a["experience"]=_json(a.pop("experience_json"),{}); a["family_signals"]=_json(a.pop("family_signals_json"),{})
+            d["enrichment_latest"]=one(c,"SELECT provider,started_at,finished_at,status,cache_hit,element_count,attraction_count,error_message FROM destination_enrichment_run WHERE destination_id=? ORDER BY started_at DESC LIMIT 1",(destination_id,))
+            return d
+
+    @app.get("/api/destinations/{destination_id}/flights")
+    def destination_flights(destination_id: str, trip_id: str | None=None):
+        with connect() as c:
+            if not one(c,"SELECT id FROM destination WHERE id=?",(destination_id,)): raise HTTPException(404,"Destination not found")
+            sql="""SELECT fs.id AS flight_search_id,fs.trip_search_id,fs.origin_airport,fs.destination_airport,fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.currency,fs.searched_at,
+              fi.id AS itinerary_id,fi.quoted_total,fi.currency AS quote_currency,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.airlines_json,fi.price_confidence,fi.provider_option_key
+              FROM flight_search fs LEFT JOIN flight_itinerary fi ON fi.flight_search_id=fs.id WHERE fs.destination_id=?"""
+            args=[destination_id]
+            if trip_id: sql += " AND fs.trip_search_id=?"; args.append(trip_id)
+            sql += " ORDER BY fs.searched_at DESC,fi.quoted_total ASC"
+            rows=many(c,sql,args)
+            for r in rows: r["airlines"]=_json(r.pop("airlines_json"),[])
+            return {"destination_id":destination_id,"items":rows,"note":"Provider quote scope is preserved; outbound and return candidate prices are not added together."}
+
+    @app.get("/api/destinations/{destination_id}/stays")
+    def destination_stays(destination_id: str, trip_id: str | None=None):
+        with connect() as c:
+            if not one(c,"SELECT id FROM destination WHERE id=?",(destination_id,)): raise HTTPException(404,"Destination not found")
+            sql="""SELECT ao.id AS offer_id,ao.trip_search_id,ap.canonical_name,ap.property_type,ap.address,ap.rating,ao.check_in,ao.check_out,ao.adults,ao.children,
+              ao.total_price,ao.nightly_price,ao.currency,ao.tax_status,ao.occupancy_status,ao.price_state,ao.cancellation_status,ao.provider_offer_name,ao.retrieved_at,ad.association_method,ad.confidence AS destination_association_confidence
+              FROM accommodation_offer ao JOIN accommodation_property ap ON ap.id=ao.property_id
+              JOIN accommodation_destination ad ON ad.property_id=ap.id WHERE ad.destination_id=?"""
+            args=[destination_id]
+            if trip_id: sql += " AND ao.trip_search_id=?"; args.append(trip_id)
+            sql += " ORDER BY ao.total_price ASC NULLS LAST,ao.retrieved_at DESC"
+            rows=many(c,sql,args)
+            return {"destination_id":destination_id,"items":rows,"note":"Only properties with an explicit destination association are returned. Unknown occupancy and tax status are not assumed included."}
+
+    @app.get("/api/trips/{trip_id}/scores")
+    def trip_scores(trip_id: str):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            rows=many(c,"""SELECT ds.destination_id,d.canonical_name,d.country_name,ds.score_version,ds.desirability_score,ds.evidence_confidence,
+              ds.component_scores_json,ds.applied_weights_json,ds.confidence_breakdown_json,ds.evidence_notes_json,ds.computed_at
+              FROM destination_score ds JOIN destination d ON d.id=ds.destination_id WHERE ds.trip_search_id=?
+              ORDER BY ds.desirability_score DESC NULLS LAST""",(trip_id,))
+            for r in rows:
+                for key,out in [("component_scores_json","component_scores"),("applied_weights_json","applied_weights"),("confidence_breakdown_json","confidence_breakdown"),("evidence_notes_json","evidence_notes")]: r[out]=_json(r.pop(key),{} if out!="evidence_notes" else [])
+            return {"trip_id":trip_id,"items":rows,"scoring_note":"Desirability and evidence confidence are independent measures."}
+
+    @app.post("/api/trips/{trip_id}/share", status_code=201)
+    def create_share(trip_id: str, body: ShareCreate):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            # Create table lazily to keep migration additive for existing v0.7 databases.
+            c.execute("""CREATE TABLE IF NOT EXISTS trip_share (code TEXT PRIMARY KEY,trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,created_at TEXT NOT NULL,expires_at TEXT,revoked_at TEXT)""")
+            code="".join(secrets.choice(string.ascii_uppercase+string.digits) for _ in range(6))
+            for _ in range(5):
+                try:
+                    now=datetime.now(timezone.utc).isoformat()
+                    c.execute("INSERT INTO trip_share(code,trip_search_id,created_at,expires_at) VALUES(?,?,?,?)",(code,trip_id,now,body.expires_at)); break
+                except sqlite3.IntegrityError:
+                    code="".join(secrets.choice(string.ascii_uppercase+string.digits) for _ in range(6))
+            else: raise HTTPException(503,"Could not allocate a unique share code")
+            return {"code":code,"trip_id":trip_id,"created_at":now,"expires_at":body.expires_at,"share_path":f"/share/{code}"}
+
+    @app.get("/api/share/{code}")
+    def resolve_share(code: str):
+        with connect() as c:
+            # Return a deliberately read-only, limited trip summary.
+            try: share=one(c,"SELECT * FROM trip_share WHERE code=?",(code.upper(),))
+            except sqlite3.OperationalError: share=None
+            if not share or share["revoked_at"]: raise HTTPException(404,"Share code not found")
+            if share["expires_at"] and share["expires_at"] <= datetime.now(timezone.utc).isoformat(): raise HTTPException(410,"Share code expired")
+            trip=one(c,"SELECT id,origin_airport,outbound_date,return_date,currency,status FROM trip_search WHERE id=?",(share["trip_search_id"],))
+            if not trip: raise HTTPException(404,"Shared trip not found")
+            return {"share_code":code.upper(),"trip":trip,"destinations":many(c,"""SELECT d.id,d.canonical_name,d.country_name,ds.desirability_score,ds.evidence_confidence
+              FROM search_destination sd JOIN destination d ON d.id=sd.destination_id LEFT JOIN destination_score ds
+              ON ds.trip_search_id=sd.trip_search_id AND ds.destination_id=sd.destination_id WHERE sd.trip_search_id=?
+              ORDER BY ds.desirability_score DESC NULLS LAST,sd.discovery_rank ASC LIMIT 100""",(trip["id"],))}
+
+
+    @app.get("/api/settings")
+    def get_settings():
+        now = datetime.now(timezone.utc).isoformat()
+        with connect() as c:
+            row = one(c, "SELECT * FROM app_settings WHERE id=1")
+            if not row:
+                c.execute("INSERT INTO app_settings(id,updated_at) VALUES(1,?)", (now,))
+                row = one(c, "SELECT * FROM app_settings WHERE id=1")
+            row["travel_months"] = _json(row.pop("travel_months_json"), [])
+            row["general_preferences"] = _json(row.pop("general_preferences_json"), {})
+            return row
+
+    @app.put("/api/settings")
+    def update_settings(body: SettingsUpdate):
+        values = body.model_dump(exclude_unset=True)
+        if values.get("home_airport") is not None: values["home_airport"] = values["home_airport"].upper()
+        if values.get("passport_nationality") is not None: values["passport_nationality"] = values["passport_nationality"].upper()
+        if "travel_months" in values and (any(m < 1 or m > 12 for m in values["travel_months"]) or len(set(values["travel_months"])) != len(values["travel_months"])):
+            raise HTTPException(422, "travel_months must contain unique month numbers from 1 to 12")
+        for low, high in (("domestic_duration_min_days", "domestic_duration_max_days"), ("international_duration_min_days", "international_duration_max_days")):
+            if values.get(low) is not None and values.get(high) is not None and values[low] > values[high]:
+                raise HTTPException(422, f"{low} cannot exceed {high}")
+        now = datetime.now(timezone.utc).isoformat()
+        columns = {"travel_months": "travel_months_json", "general_preferences": "general_preferences_json"}
+        with connect() as c:
+            if not one(c, "SELECT id FROM app_settings WHERE id=1"):
+                c.execute("INSERT INTO app_settings(id,updated_at) VALUES(1,?)", (now,))
+            for key, value in values.items():
+                col = columns.get(key, key)
+                if key in columns: value = json.dumps(value)
+                c.execute(f"UPDATE app_settings SET {col}=?,updated_at=? WHERE id=1", (value, now))
+            row = one(c, "SELECT * FROM app_settings WHERE id=1")
+            row["travel_months"] = _json(row.pop("travel_months_json"), [])
+            row["general_preferences"] = _json(row.pop("general_preferences_json"), {})
+            return row
+
+    @app.get("/api/traveller-profile")
+    def get_traveller_profile():
+        now = datetime.now(timezone.utc).isoformat()
+        with connect() as c:
+            row = one(c, "SELECT * FROM household_traveller_profile WHERE id=1")
+            if not row:
+                c.execute("INSERT INTO household_traveller_profile(id,updated_at) VALUES(1,?)", (now,))
+                row = one(c, "SELECT * FROM household_traveller_profile WHERE id=1")
+            row["child_ages"] = _json(row.pop("child_ages_json"), [])
+            return row
+
+    @app.put("/api/traveller-profile")
+    def update_traveller_profile(body: TravellerProfileUpdate):
+        if len(body.child_ages) != body.children:
+            raise HTTPException(422, "child_ages must contain one age per child")
+        if any(age < 0 or age > 17 for age in body.child_ages):
+            raise HTTPException(422, "child ages must be between 0 and 17")
+        now = datetime.now(timezone.utc).isoformat()
+        with connect() as c:
+            c.execute("""INSERT INTO household_traveller_profile(id,adults,children,child_ages_json,rooms,preferred_occupancy,updated_at)
+              VALUES(1,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET adults=excluded.adults,children=excluded.children,
+              child_ages_json=excluded.child_ages_json,rooms=excluded.rooms,preferred_occupancy=excluded.preferred_occupancy,updated_at=excluded.updated_at""",
+              (body.adults, body.children, json.dumps(body.child_ages), body.rooms, body.preferred_occupancy, now))
+            row = one(c, "SELECT * FROM household_traveller_profile WHERE id=1")
+            row["child_ages"] = _json(row.pop("child_ages_json"), [])
+            return row
+
+    @app.get("/api/trips/{trip_id}/fare-history")
+    def fare_history(trip_id: str, destination_id: str | None = None, month: int | None = Query(None, ge=1, le=12), limit: int = Query(500, ge=1, le=2000)):
+        with connect() as c:
+            trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
+            if not trip: raise HTTPException(404, "Trip not found")
+            sql = """SELECT fs.id AS flight_search_id,fs.destination_id,d.canonical_name,d.country_name,fs.origin_airport,fs.destination_airport,
+              fs.outbound_date,fs.return_date,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
+              fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence
+              FROM flight_search fs JOIN destination d ON d.id=fs.destination_id JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+              WHERE fs.origin_airport=?"""
+            args = [trip["origin_airport"]]
+            if destination_id: sql += " AND fs.destination_id=?"; args.append(destination_id)
+            if month: sql += " AND CAST(substr(fs.outbound_date,6,2) AS INTEGER)=?"; args.append(month)
+            sql += " ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT ?"; args.append(limit)
+            rows = many(c, sql, args)
+            from ares.pricing import duration_days, percentile
+            grouped = {}
+            for row in rows:
+                try: duration = duration_days(row["outbound_date"], row["return_date"])
+                except Exception: duration = None
+                key = (row["outbound_date"][:7], duration, row["adults"], row["children"], row["quote_scope"], row["stops"], row["currency"])
+                item = grouped.setdefault(key, {"travel_month":key[0],"trip_duration_days":duration,"adults":key[2],"children":key[3],
+                    "quote_scope":key[4],"stops":key[5],"currency":key[6],"prices":[],"observation_dates":set()})
+                if row["quoted_total"] is not None: item["prices"].append(float(row["quoted_total"]))
+                if row["searched_at"]: item["observation_dates"].add(row["searched_at"][:10])
+            trends=[]
+            for item in grouped.values():
+                prices=item.pop("prices"); dates=item.pop("observation_dates")
+                item.update({"sample_count":len(prices),"distinct_observation_dates":len(dates),"minimum":min(prices) if prices else None,
+                    "p20":percentile(prices,.20),"median":percentile(prices,.50),"maximum":max(prices) if prices else None})
+                trends.append(item)
+            trends.sort(key=lambda x:(x["travel_month"],x["trip_duration_days"] or 0,x["adults"],x["children"]))
+            return {"trip_id": trip_id, "origin_airport": trip["origin_airport"], "items": rows,"trend_groups":trends,
+                    "comparison_note": "Trend groups separate travel month, trip duration, party size, quote scope, stops and currency. Compare like-for-like; outbound-only and round-trip totals are not interchangeable."}
+
+    @app.get("/api/trips/{trip_id}/deals")
+    def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
+        from ares.pricing import duration_days, evaluate_fare
+        with connect() as c:
+            trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
+            if not trip: raise HTTPException(404, "Trip not found")
+            current_duration = duration_days(trip["outbound_date"], trip["return_date"])
+            rows = many(c, """SELECT fs.id AS flight_search_id,d.id AS destination_id,d.canonical_name,d.country_name,fs.destination_airport,fs.outbound_date,fs.return_date,
+              fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.searched_at
+              FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
+              WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
+            deals=[]
+            for row in rows:
+                if row["quoted_total"] is None: continue
+                month = row["outbound_date"][5:7]
+                history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
+                  FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+                  WHERE fs.origin_airport=? AND fs.destination_airport=? AND substr(fs.outbound_date,6,2)=?
+                    AND fs.currency=? AND fi.quoted_total IS NOT NULL AND fs.id<>?
+                  GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fi.quote_scope,fi.stops""",
+                  (trip["origin_airport"], row["destination_airport"], month, row["currency"], row.get("flight_search_id", "")))
+                comparable=[]
+                for h in history_rows:
+                    try: days=duration_days(h["outbound_date"],h["return_date"])
+                    except Exception: continue
+                    if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
+                        comparable.append(float(h["quoted_total"]))
+                assessment=evaluate_fare(float(row["quoted_total"]),comparable)
+                freshness_hours = max(1, int(os.getenv("ARES_FARE_FRESH_HOURS", "24")))
+                try:
+                    fetched = datetime.fromisoformat(row["searched_at"].replace("Z", "+00:00"))
+                    age_hours = max(0.0, (datetime.now(timezone.utc)-fetched.astimezone(timezone.utc)).total_seconds()/3600)
+                    freshness = "fresh" if age_hours <= freshness_hours else "stale"
+                except Exception:
+                    age_hours = None; freshness = "unverified"
+                explanation = list(assessment["reasons"])
+                explanation.append(f"Flight quote was retrieved at {row['searched_at']}.")
+                explanation.append(f"Freshness is {freshness}; threshold is {freshness_hours} hours.")
+                deals.append({**row,"assessment":assessment,"explanation":explanation,"fetched_at":row["searched_at"],
+                    "observation_age_hours":round(age_hours,1) if age_hours is not None else None,
+                    "trip_cost_status":"not_calculated","freshness":freshness})
+            deals.sort(key=lambda x: (0 if x["assessment"]["classification"]=="historical_deal" else 1, x["quoted_total"]))
+            return {"trip_id":trip_id,"items":deals[:limit],"note":"Phase 1 deal labels compare stored flight quotes only. Full-trip budget qualification, baggage and accommodation costs are not yet included; no result is a booking guarantee."}
+
+    def _sync_estimate(trip_id: str, scopes: list[str], destination_ids: list[str] | None = None):
+        destination_ids = list(dict.fromkeys(destination_ids or []))
+        with connect() as c:
+            trip = one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,))
+            if not trip: raise HTTPException(404, "Trip not found")
+            base_sql = "SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?"
+            base_args = [trip_id]
+            if destination_ids:
+                placeholders = ",".join("?" for _ in destination_ids)
+                base_sql += f" AND destination_id IN ({placeholders})"; base_args.extend(destination_ids)
+            destinations = c.execute(base_sql, base_args).fetchone()[0]
+            if destination_ids and destinations != len(destination_ids): raise HTTPException(422, "destination_ids must belong to this trip")
+            airport_sql = """SELECT COUNT(DISTINCT sd.destination_id) FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
+              WHERE sd.trip_search_id=? AND d.airport_codes_json<>'[]'"""
+            airport_args = [trip_id]
+            if destination_ids:
+                placeholders = ",".join("?" for _ in destination_ids)
+                airport_sql += f" AND sd.destination_id IN ({placeholders})"; airport_args.extend(destination_ids)
+            with_airports = c.execute(airport_sql, airport_args).fetchone()[0]
+            current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+            used = c.execute("SELECT COALESCE(SUM(estimated_units),0) FROM api_call_log WHERE provider='SerpApi' AND substr(requested_at,1,7)=?", (current_month,)).fetchone()[0]
+        estimated = 0
+        if "destination_discovery" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += 1
+        if "flights" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += with_airports
+        if "stays" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += destinations
+        limit = int(os.getenv("SERPAPI_MONTHLY_LIMIT", "250"))
+        return {"month":current_month,"scopes":scopes,"destination_ids":destination_ids,"destinations_found":destinations,"flight_destinations":with_airports,
+                "estimated_serpapi_calls":estimated,"used_estimated_calls":int(used),"monthly_limit":limit,
+                "projected_usage":int(used)+estimated,"would_exceed_limit":int(used)+estimated>limit}
+
+    @app.get("/api/trips/{trip_id}/sync-estimate")
+    def sync_estimate(trip_id: str, scopes: str = Query("destination_discovery,flights,stays,attractions,scoring"), destination_ids: str | None = None, _auth: bool = Depends(require_sync_auth)):
+        requested = [x.strip() for x in scopes.split(",") if x.strip()]
+        selected = [x.strip() for x in destination_ids.split(",") if x.strip()] if destination_ids else []
+        allowed_scopes = {"destination_discovery", "flights", "stays", "attractions", "scoring"}
+        if not requested or len(set(requested)) != len(requested) or any(x not in allowed_scopes for x in requested): raise HTTPException(422, "scopes must be unique supported sync stage names")
+        if selected and "destination_discovery" in requested: raise HTTPException(422, "Destination discovery is a full scan; omit it when refreshing selected destinations")
+        try: return _sync_estimate(trip_id, requested, selected)
+        except ValueError as exc: raise HTTPException(422, str(exc))
+
+    @app.get("/api/usage/providers")
+    def provider_usage(month: str | None = None, _auth: bool = Depends(require_sync_auth)):
+        if month is None: month = datetime.now(timezone.utc).strftime("%Y-%m")
+        if len(month) != 7 or month[4] != "-": raise HTTPException(422, "month must use YYYY-MM")
+        with connect() as c:
+            rows = many(c, """SELECT provider,COUNT(*) AS total_calls,
+              SUM(CASE WHEN status='success' THEN 1 ELSE 0 END) AS successful_calls,
+              SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) AS failed_calls,
+              SUM(estimated_units) AS estimated_units
+              FROM api_call_log WHERE substr(requested_at,1,7)=? GROUP BY provider ORDER BY provider""", (month,))
+            return {"month":month,"providers":rows,"quota_limit":int(os.getenv("SERPAPI_MONTHLY_LIMIT","250")),
+                    "quota_note":"Usage includes recorded successful and failed provider requests. Provider integrations not yet instrumented may still be undercounted."}
+
+    @app.post("/api/trips/{trip_id}/sync", status_code=202)
+    def start_sync(trip_id: str, body: SyncRequest = SyncRequest(), _auth: bool = Depends(require_sync_auth)):
+        allowed_scopes = {"destination_discovery", "flights", "stays", "attractions", "scoring"}
+        if len(set(body.scopes)) != len(body.scopes) or any(x not in allowed_scopes for x in body.scopes):
+            raise HTTPException(422, "scopes must be unique supported sync stage names")
+        if len(set(body.destination_ids)) != len(body.destination_ids): raise HTTPException(422, "destination_ids must be unique")
+        if body.destination_ids and "destination_discovery" in body.scopes: raise HTTPException(422, "Destination discovery is a full scan; omit it when refreshing selected destinations")
+        estimate = _sync_estimate(trip_id, body.scopes, body.destination_ids)
+        if estimate["would_exceed_limit"] and not body.confirm_over_quota:
+            raise HTTPException(409, "Estimated sync would exceed the configured monthly SerpApi limit; review the estimate and retry with confirm_over_quota=true if you want to proceed", headers={"X-Estimated-SerpApi-Calls":str(estimate["estimated_serpapi_calls"])})
+        try:
+            job_id = app.state.sync_manager.enqueue(trip_id, body.scopes, body.destination_ids)
+        except KeyError:
+            raise HTTPException(404, "Trip not found")
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+        except RuntimeError as exc:
+            active_id = str(exc).split(":",1)[1] if ":" in str(exc) else None
+            raise HTTPException(409, "A sync is already queued or running for this trip", headers={"X-Active-Sync-Job":active_id or ""})
+        return {"job_id":job_id,"trip_id":trip_id,"status":"queued","status_url":f"/api/sync-jobs/{job_id}","scope":body.scopes,"destination_ids":body.destination_ids,"quota_estimate":estimate}
+
+    @app.get("/api/sync-jobs/{job_id}")
+    def get_sync_job(job_id: str, _auth: bool = Depends(require_sync_auth)):
+        job = app.state.sync_manager.get(job_id)
+        if not job: raise HTTPException(404, "Sync job not found")
+        return job
+
+    @app.get("/api/trips/{trip_id}/sync-jobs")
+    def list_sync_jobs(trip_id: str, limit: int = Query(10,ge=1,le=50), _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            rows=many(c,"SELECT id,status,requested_at,started_at,finished_at,current_stage,progress_percent,error_message,scope_json,destination_ids_json FROM sync_job WHERE trip_search_id=? ORDER BY requested_at DESC LIMIT ?",(trip_id,limit))
+            for row in rows:
+                row["scopes"]=_json(row.pop("scope_json",None),[])
+                row["destination_ids"]=_json(row.pop("destination_ids_json",None),[])
+            return {"trip_id":trip_id,"items":rows}
+
+    @app.get("/api/sync-status")
+    def global_sync_status(trip_id: str | None = None, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            where = " WHERE trip_search_id=?" if trip_id else ""
+            args = (trip_id,) if trip_id else ()
+            if trip_id and not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            active = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,current_stage,progress_percent,scope_json,destination_ids_json FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('queued','running') ORDER BY requested_at DESC LIMIT 1",args)
+            latest = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,finished_at,error_message,summary_json FROM sync_job"+where+" ORDER BY requested_at DESC LIMIT 1",args)
+            completed = one(c,"SELECT MAX(finished_at) AS finished_at FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('completed','completed_with_warnings')",args)
+            failed = one(c,"SELECT id,status,finished_at,error_message FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('failed','completed_with_errors') ORDER BY finished_at DESC LIMIT 1",args)
+            for row in (active,):
+                if row:
+                    row["scopes"]=_json(row.pop("scope_json",None),[]); row["destination_ids"]=_json(row.pop("destination_ids_json",None),[])
+            if latest: latest["summary"]=_json(latest.pop("summary_json"),{})
+            return {"active_job":active,"latest_job":latest,"last_successful_sync_at":completed.get("finished_at") if completed else None,
+                    "latest_failure":failed,"sync_mode":"on_demand_only"}
+
+    return app
+
+app = create_app()
