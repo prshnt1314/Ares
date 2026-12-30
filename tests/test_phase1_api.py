@@ -145,6 +145,7 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(saved.status_code,200,saved.text)
         self.assertEqual(saved.json()["batch_id"],body["batch_id"])
         self.assertEqual(saved.json()["items"][0]["estimated_total"],80000)
+        self.assertEqual(saved.json()["items"][0]["cost_freshness"]["status"],"fresh")
         self.client.put("/api/settings",json={"domestic_budget_inr":100000})
         deals=self.client.get(f"/api/trips/{self.trip}/deals")
         self.assertEqual(deals.status_code,200,deals.text)
@@ -152,6 +153,7 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(deal["budget_qualification"]["status"],"within_budget")
         self.assertEqual(deal["budget_qualification"]["estimated_total"],80000)
         self.assertEqual(deal["trip_cost_status"],"flight_and_stay")
+        self.assertEqual(deal["cost_freshness"]["status"],"fresh")
 
     def test_trip_cost_estimate_excludes_unspecified_flight_scope(self):
         c=sqlite3.connect(self.db)

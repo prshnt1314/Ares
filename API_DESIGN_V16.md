@@ -78,3 +78,8 @@ The canonical `schema.sql` includes the append-only visa evidence table. Apply `
 ## F4 / F18 — budget-aware deal explanation (incremental)
 
 The deal response keeps airfare classification (`assessment.classification`) independent from `budget_qualification`. Each fare row may include the matching saved `cost_estimate`, `trip_cost_status`, and a `budget_qualification` object. The cost snapshot is matched using its flight itinerary ID from the latest saved batch. Domestic budget is selected for destination country code `IN`; otherwise the international budget is used. Qualification requires a saved `flight_and_stay` estimate in INR and a configured budget. Possible statuses are `within_budget`, `over_budget`, and `unknown`; `unknown` includes a reason such as no saved estimate, missing budget, partial cost components, or unsupported currency. This is not an all-in budget and does not alter the historical airfare deal label.
+
+
+## F18 — source-based cost evidence freshness
+
+Cost estimate snapshots now retain the original flight-search and accommodation-offer observation timestamps separately from the time the estimate was generated. Both source timestamps must be valid timezone-aware values to classify combined cost evidence as fresh. The oldest component controls the result. The default threshold is 72 hours and can be configured with `ARES_COST_FRESH_HOURS`. Missing or naive timestamps are `unverified`; older source observations are `stale`. The GET cost-estimate and deals responses expose component ages and the freshness reason. Snapshot generation time alone is never treated as evidence freshness. Existing rows created before migration 006 have no source timestamps and therefore remain unverified.

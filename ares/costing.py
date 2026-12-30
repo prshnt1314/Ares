@@ -137,12 +137,14 @@ def build_trip_cost_estimates(conn, trip_id: str) -> dict:
                 "currency": trip["currency"],
                 "flight_itinerary_id": flight["flight_itinerary_id"] if flight else None,
                 "flight_search_id": flight["flight_search_id"] if flight else None,
+                "flight_observed_at": flight["searched_at"] if flight else None,
                 "flight_cost": flight_cost,
                 "flight_quote_scope": flight["quote_scope"] if flight else None,
                 "flight_price_confidence": flight["price_confidence"] if flight else None,
                 "stops": flight["stops"] if flight else None,
                 "flight_duration_minutes": flight["total_duration_minutes"] if flight else None,
                 "accommodation_offer_id": hotel["accommodation_offer_id"] if hotel else None,
+                "accommodation_observed_at": hotel["retrieved_at"] if hotel else None,
                 "accommodation_name": hotel["property_name"] if hotel else None,
                 "accommodation_cost": hotel_cost,
                 "accommodation_tax_status": hotel["tax_status"] if hotel else None,
@@ -188,6 +190,8 @@ def snapshot_rows(result: dict, created_at: str | None = None) -> tuple[str, lis
             "estimated_total": item["estimated_total"],
             "cost_status": item["cost_status"],
             "assumptions_json": json.dumps(item["warnings"]),
+            "flight_observed_at": item.get("flight_observed_at"),
+            "accommodation_observed_at": item.get("accommodation_observed_at"),
             "created_at": now
         })
     return batch_id, rows
