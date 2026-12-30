@@ -119,6 +119,10 @@ def build_trip_cost_estimates(conn, trip_id: str) -> dict:
                 warnings.append("Accommodation-to-destination association is not high-confidence.")
             if flight and flight["price_confidence"] != "provider_verified":
                 warnings.append("Flight price is provider-reported and has not been independently verified.")
+            if flight and not hotel:
+                warnings.append("No accommodation offer passed the exact-date, party, currency, occupancy and destination-association checks.")
+            if hotel and not flight:
+                warnings.append("No explicitly round-trip flight quote passed the date, party and currency checks.")
             known = [v for v in (flight_cost, hotel_cost) if v is not None]
             if flight and hotel:
                 cost_status = "flight_and_stay"
