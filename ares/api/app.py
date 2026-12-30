@@ -6,15 +6,16 @@ No sync endpoint is exposed here: provider sync requires a separately configured
 worker and must be protected by the application's sync credential gate.
 """
 from __future__ import annotations
-import json, os, secrets, sqlite3, string, hmac, base64, hashlib
+import json, os, secrets, sqlite3, string, hmac, base64, hashlib, time
 from datetime import datetime, timezone
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Any
-from fastapi import FastAPI, HTTPException, Query, Depends, Header
+from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
 from ares.sync import SyncManager
 from ares.database import connect_database, execute_script, is_remote_database
+from fastapi.middleware.cors import CORSMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = os.getenv("ARES_DATABASE_URL") or os.getenv("ARES_DB_PATH", str(ROOT / "ares.sqlite"))
@@ -28,6 +29,11 @@ class TripCreate(BaseModel):
     children: int = Field(default=0, ge=0, le=10)
     child_ages: list[int] = Field(default_factory=list, max_length=10)
     preferences: dict[str, Any] = Field(default_factory=dict)
+
+class AdminLogin(BaseModel):
+    username: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=1, max_length=1024)
+
 
 class ShareCreate(BaseModel):
     expires_at: str | None = None
@@ -97,8 +103,66 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             execute_script(c0, (ROOT / "schema.sql").read_text(encoding="utf-8"))
             c0.commit()
         finally: c0.close()
-    sync_username = sync_username if sync_username is not None else os.getenv("ARES_SYNC_USERNAME", "")
+    sync_username = sync_username if sync_username is not None else os.getenv("ARES_ADMIN_USERNAME", os.getenv("ARES_SYNC_USERNAME", ""))
     sync_password = sync_password if sync_password is not None else os.getenv("ARES_SYNC_PASSWORD", "")
+    admin_password_hash = os.getenv("ARES_ADMIN_PASSWORD_HASH", "").strip()
+    app.state.admin_sessions = {}
+    app.state.admin_login_attempts = {}
+    cookie_secure = os.getenv("ARES_COOKIE_SECURE", "true").strip().lower() in {"1", "true", "yes"}
+
+    cors_origins = [x.strip() for x in os.getenv("ARES_CORS_ORIGINS", "http://localhost:3000").split(",") if x.strip()]
+    app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=True,
+                       allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+                       allow_headers=["Content-Type", "Authorization"])
+
+    @app.post("/api/admin/session")
+    def create_admin_session(body: AdminLogin, request: Request, response: Response):
+        if not sync_username or not admin_password_hash:
+            raise HTTPException(503, "Admin session login is not configured")
+        now = time.time()
+        ip = request.client.host if request.client else "unknown"
+        attempts = [stamp for stamp in app.state.admin_login_attempts.get(ip, []) if now - stamp < 900]
+        if len(attempts) >= 5:
+            raise HTTPException(429, "Too many failed login attempts; try again in 15 minutes", headers={"Retry-After": "900"})
+        valid = hmac.compare_digest(body.username, sync_username)
+        try:
+            from argon2 import PasswordHasher
+            from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHashError
+            try:
+                valid = valid and PasswordHasher().verify(admin_password_hash, body.password)
+            except (VerifyMismatchError, VerificationError, InvalidHashError):
+                valid = False
+        except ImportError:
+            raise HTTPException(503, "Argon2id support is unavailable; install production requirements")
+        if not valid:
+            attempts.append(now)
+            app.state.admin_login_attempts[ip] = attempts
+            raise HTTPException(401, "Invalid administrator credentials")
+        app.state.admin_login_attempts.pop(ip, None)
+        session_id = secrets.token_urlsafe(32)
+        ttl = max(300, min(int(os.getenv("ARES_ADMIN_SESSION_TTL_SECONDS", "1800")), 43200))
+        app.state.admin_sessions[session_id] = {"expires_at": now + ttl}
+        response.set_cookie("ares_admin_session", session_id, max_age=ttl, httponly=True,
+                            secure=cookie_secure, samesite="strict", path="/")
+        return {"authenticated": True, "expires_in": ttl}
+
+    @app.delete("/api/admin/session")
+    def delete_admin_session(request: Request, response: Response):
+        session_id = request.cookies.get("ares_admin_session")
+        if session_id:
+            app.state.admin_sessions.pop(session_id, None)
+        response.delete_cookie("ares_admin_session", path="/", httponly=True,
+                               secure=cookie_secure, samesite="strict")
+        return {"authenticated": False}
+
+    @app.get("/api/admin/session")
+    def get_admin_session(request: Request):
+        session_id = request.cookies.get("ares_admin_session")
+        session = app.state.admin_sessions.get(session_id) if session_id else None
+        if not session or session.get("expires_at", 0) <= time.time():
+            if session_id: app.state.admin_sessions.pop(session_id, None)
+            return {"authenticated": False}
+        return {"authenticated": True, "expires_in": max(0, int(session["expires_at"] - time.time()))}
 
     # Scoring refresh is built in. External provider stages are injected adapters;
     # missing adapters are visibly skipped, never represented as successful syncs.
@@ -133,21 +197,26 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         handlers["scoring"] = score_handler
     app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
 
-    def require_sync_auth(authorization: str | None = Header(default=None)):
-        if not sync_username or not sync_password:
-            raise HTTPException(503, "Sync is disabled until ARES_SYNC_USERNAME and ARES_SYNC_PASSWORD are configured")
-        if not authorization or not authorization.startswith("Basic "):
-            raise HTTPException(401, "Sync credentials required", headers={"WWW-Authenticate":"Basic"})
-        try:
-            decoded = base64.b64decode(authorization.split(" ",1)[1], validate=True).decode("utf-8")
-            supplied_user, supplied_pass = decoded.split(":",1)
-        except Exception:
-            raise HTTPException(401, "Invalid sync credentials", headers={"WWW-Authenticate":"Basic"})
-        valid_user = hmac.compare_digest(supplied_user, sync_username)
-        valid_pass = hmac.compare_digest(supplied_pass, sync_password)
-        if not (valid_user and valid_pass):
-            raise HTTPException(401, "Invalid sync credentials", headers={"WWW-Authenticate":"Basic"})
-        return True
+    def require_sync_auth(request: Request, authorization: str | None = Header(default=None)):
+        session_id = request.cookies.get("ares_admin_session")
+        if session_id:
+            session = app.state.admin_sessions.get(session_id)
+            if session and session.get("expires_at", 0) > time.time():
+                return True
+            app.state.admin_sessions.pop(session_id, None)
+        # Backward-compatible Basic authentication is retained only for deployments
+        # still using the legacy variables; new deployments should configure Argon2id.
+        if sync_username and sync_password and authorization and authorization.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(authorization.split(" ",1)[1], validate=True).decode("utf-8")
+                supplied_user, supplied_pass = decoded.split(":",1)
+                if hmac.compare_digest(supplied_user, sync_username) and hmac.compare_digest(supplied_pass, sync_password):
+                    return True
+            except Exception:
+                pass
+        if not sync_username or not admin_password_hash:
+            raise HTTPException(503, "Admin sync is disabled; configure ARES_ADMIN_USERNAME and an Argon2id ARES_ADMIN_PASSWORD_HASH")
+        raise HTTPException(401, "Administrator session required")
 
     @contextmanager
     def connect():
@@ -670,7 +739,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
             current_duration = duration_days(trip["outbound_date"], trip["return_date"])
             rows = many(c, """SELECT fs.id AS flight_search_id,fi.id AS itinerary_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
-              fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.searched_at
+              fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.provider,fs.source_observation_id,fs.searched_at
               FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
               WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
             deals=[]
@@ -713,7 +782,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 else:
                     explanation.append("Trip budget qualification is unknown: " + budget_assessment["reason"] + ".")
                 explanation.append("Cost evidence freshness is " + cost_freshness["status"] + "; " + cost_freshness["reason"] + ".")
-                deals.append({**row,"assessment":assessment,"explanation":explanation,"fetched_at":row["searched_at"],
+                deals.append({**row,"assessment":assessment,"explanation":explanation,
+                    "evidence":{"provider":row["provider"],"source_observation_id":row["source_observation_id"],
+                        "fetched_at":row["searched_at"],"quote_scope":row["quote_scope"],
+                        "price_confidence":row["price_confidence"],
+                        "comparable_observation_dates":len(comparable)},
+                    "fetched_at":row["searched_at"],
                     "observation_age_hours":round(age_hours,1) if age_hours is not None else None,
                     "trip_cost_status":cost_item["cost_status"] if cost_item else "not_available",
                     "cost_estimate":cost_item,"budget_qualification":budget_assessment,"cost_freshness":cost_freshness,"freshness":freshness})
