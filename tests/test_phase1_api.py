@@ -120,6 +120,20 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(trend[0]['minimum'],48000.0)
         self.assertEqual(trend[0]['maximum'],52000.0)
 
+    def test_private_settings_require_admin_and_share_view_is_read_only(self):
+        anonymous=TestClient(self.app)
+        self.assertEqual(anonymous.get("/api/settings").status_code,401)
+        self.assertEqual(anonymous.get("/api/traveller-profile").status_code,401)
+        anonymous.close()
+        created=self.client.post(f"/api/trips/{self.trip}/share",json={})
+        self.assertEqual(created.status_code,201,created.text)
+        code=created.json()["code"]
+        shared=self.client.get(f"/api/share/{code}")
+        self.assertEqual(shared.status_code,200,shared.text)
+        self.assertEqual(shared.json()["trip"]["id"],self.trip)
+        self.assertEqual(shared.json()["destinations"],[])
+        self.assertIn("read-only",shared.json()["note"].lower())
+
     def test_deals_returns_explainable_insufficient_history(self):
         with sqlite3.connect(self.db) as c:
             c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('d1','Goa','India','IN','now','now')")
