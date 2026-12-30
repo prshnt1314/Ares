@@ -516,3 +516,19 @@ CREATE TABLE IF NOT EXISTS admin_login_attempt (
   attempted_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_admin_login_attempt_window ON admin_login_attempt(ip_hash,attempted_at);
+
+
+-- v1.10 reusable calendar dimension for trip-independent master-data hydration.
+CREATE TABLE IF NOT EXISTS calendar_date (
+  calendar_date TEXT PRIMARY KEY,
+  calendar_year INTEGER NOT NULL,
+  calendar_month INTEGER NOT NULL,
+  day_of_month INTEGER NOT NULL,
+  day_of_week INTEGER NOT NULL,
+  day_name TEXT NOT NULL,
+  month_name TEXT NOT NULL,
+  quarter INTEGER NOT NULL,
+  iso_week INTEGER NOT NULL,
+  is_weekend INTEGER NOT NULL CHECK(is_weekend IN (0,1))
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_date_year_month ON calendar_date(calendar_year,calendar_month,calendar_date);

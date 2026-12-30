@@ -111,3 +111,51 @@ Feature completion does not mean production release acceptance. Remaining work i
 - Hotel extraction and occupancy may be incomplete. F4 is not an all-in budget; baggage add-ons, meals, local transport, attractions, insurance, taxes and other items may remain unknown.
 - F5/F6 expose evidence and unknowns where provider schedules do not support reliable friction or usable-time calculations. F7 visa evidence must be checked against official government sources.
 - Season scoring is weather-only until crowd/closure sources are integrated. Forex estimates use reference FX plus explicit assumptions, not a card issuer quote. Trending signals are ARES-local search activity, not global demand.
+
+
+## Trip-independent master-data hydration
+
+ARES keeps reference data separate from user trip searches. The initial master
+CSV export contains the curated destination/airport catalogue and a calendar
+date dimension; it does **not** contain flight fares or hotel quotes. Those
+prices depend on exact origin, destination, travel dates, party size, cabin and
+provider availability, so they are fetched only after a user submits an exact
+search.
+
+Generate the full 2027 date dimension and destination master:
+
+```bash
+python scripts/export_master_data.py
+```
+
+This writes `data/master/destinations.csv` and
+`data/master/calendar_dates.csv`. Validate the files, then load local SQLite:
+
+```bash
+python scripts/import_master_data.py --dry-run
+python scripts/import_master_data.py --database ares.sqlite
+```
+
+Load the same CSVs into Turso (install `requirements-turso.txt` first):
+
+```bash
+# PowerShell
+$env:ARES_DATABASE_URL = "libsql://<your-database>.turso.io"
+$env:TURSO_AUTH_TOKEN = "<your-token>"
+python scripts/import_master_data.py
+```
+
+For a rolling 365-day refresh, regenerate the calendar file with an explicit
+start date; for example:
+
+```bash
+python scripts/export_master_data.py --start-date 2028-01-01 --days 365
+python scripts/import_master_data.py
+```
+
+The importer is idempotent: destination identity is resolved through the same
+resolver used by live discovery (IATA codes are stable keys), and calendar rows
+are upserted by date. Re-running the importer updates the calendar without
+creating duplicate destination records. No SerpApi calls are made by either
+script. The curated catalogue is the current repository master, not a claim
+that all global destinations are covered.
