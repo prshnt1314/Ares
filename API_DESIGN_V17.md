@@ -1,0 +1,56 @@
+# ARES API Design v1.9.0 — Phase 1 Fare Radar MVP
+
+## Scope
+
+This document records the API surface and security/progress changes delivered on the Phase 1 feature branch. The approved PRD v0.3 remains authoritative.
+
+## Administrator session
+
+- `POST /api/admin/session`: verifies username and an Argon2id password hash configured through `ARES_ADMIN_USERNAME` and `ARES_ADMIN_PASSWORD_HASH`; returns a short-lived session and sets an HTTP-only cookie.
+- `GET /api/admin/session`: reports whether the current cookie maps to a live in-process session.
+- `DELETE /api/admin/session`: revokes the in-process session and clears the cookie.
+- Session TTL is configurable through `ARES_ADMIN_SESSION_TTL_SECONDS` (default 1800 seconds; bounded to 5 minutes–12 hours).
+- Failed logins are limited to five attempts per client IP per 15 minutes. This limiter and session store are in process memory.
+- Cookie controls: `ARES_COOKIE_SECURE`, `ARES_COOKIE_SAMESITE`; production should use Secure cookies and exact CORS origins.
+- CORS origins are configured through comma-separated `ARES_CORS_ORIGINS`.
+- Legacy Basic auth remains as a migration fallback only when `ARES_SYNC_USERNAME` and `ARES_SYNC_PASSWORD` are configured. New deployments should use the Argon2id session.
+- Private settings, traveller profile, cost-estimate creation, share-code creation and sync/provider-usage endpoints require administrator authentication. Referral-code resolution remains read-only.
+
+## Fare history
+
+`GET /api/trips/{trip_id}/fare-history` returns observations and trend groups. Trend groups now separate destination/route, travel month, duration, party composition, quote scope, stops and currency. The SQL explicitly selects adults and children, fixing the previous missing-column defect.
+
+Trend statistics use the lowest quote per distinct observation date. Responses distinguish:
+- `sample_count` / `snapshot_count`: raw quote snapshots;
+- `distinct_observation_dates`: unique dates on which fares were observed;
+- `comparable_sample_count`: date-level observations used for percentiles.
+
+Repeated same-day retrievals no longer inflate percentile samples. The historical rows remain append-only.
+
+## Deal evidence
+
+`GET /api/trips/{trip_id}/deals` includes the provider, source observation ID, fetch timestamp, quote scope, provider price-confidence marker and comparable observation-date count in an `evidence` object. Airfare classification, trip-budget qualification and cost-evidence freshness remain distinct signals.
+
+## Sync progress and outcomes
+
+- `POST /api/trips/{trip_id}/sync`: starts a scoped on-demand sync and returns a job ID.
+- `GET /api/sync-jobs/{job_id}`: returns durable job/task state, stage-level progress percentage, human-readable `progress_message`, warnings and failures.
+- `GET /api/trips/{trip_id}/sync-jobs`: lists latest sync jobs, including progress messages.
+- `GET /api/sync-status`: global/current sync status, last successful sync and latest failure.
+
+The progress message is persisted in `sync_job.progress_message` (migration 007). Provider handlers report destination/flight/hotel progress. Empty provider results and destination/airport mapping gaps are surfaced as warnings; they are not converted into prices.
+
+## Read-only share view
+
+`GET /api/share/{code}` returns the shared trip and destination list with the latest observed fare, currency and fetch timestamp where available. It is read-only and does not expose administrator settings or credentials.
+
+## Frontend
+
+The Next.js app under `frontend/` provides trip create/load, Discover, selected-destination refresh, Fare History, Settings and household profile editing, administrator session login, sync progress/history, and referral-code read-only viewing. It is configured for OpenNext on Cloudflare.
+
+## Operational caveats
+
+- Session state and login rate limits are in process memory. Run one API instance/worker; a shared session store and distributed rate limiter are needed before horizontal scaling.
+- Cross-origin cookies require exact CORS origins and browser-compatible cookie settings. A custom same-site domain for frontend/API is recommended.
+- Provider integrations and Turso have not been live-verified in this change. Automated tests must remain mocked and must not spend provider credits.
+- No production deployment is included.
