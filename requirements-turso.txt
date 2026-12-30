@@ -1,2 +1,3 @@
-# Optional remote Turso/libSQL backend. Install alongside requirements.txt.
-libsql-py>=0.1.0
+# Backward-compatible install target.
+# The Turso driver is now part of requirements.txt so production installs cannot omit it.
+-r requirements.txt
