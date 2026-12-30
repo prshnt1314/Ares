@@ -14,3 +14,5 @@
 - Destination window means elapsed time between arrival and return departure, not sightseeing time.
 - Provider-reported durations are not independently verified.
 - No live provider requests, paid API credits, Turso verification or deployment were performed for this change.
+
+Validation is performed by the repository's Python 3.11/3.12 GitHub Actions workflow; the run for the final PR head is the release gate.
