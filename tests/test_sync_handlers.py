@@ -6,6 +6,15 @@ from pathlib import Path
 from ares.database import connect_database
 from ares.sync_handlers import ProviderSyncHandlers, _tracked_call
 
+class FakeCachedFares:
+    token = "test-token"
+    def __init__(self, rows=None):
+        self.rows = rows or []
+        self.routes = []
+    def latest_prices(self, origin, destination, **kwargs):
+        self.routes.append((origin, destination))
+        return type("CachedResponse", (), {"rows":self.rows})()
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -37,7 +46,8 @@ def test_destination_discovery_loads_curated_catalog_without_external_fare_provi
 def test_flights_stage_reports_cached_observations_without_live_search():
     with tempfile.TemporaryDirectory() as tmp:
         db = db_with_trip(tmp)
-        handler = ProviderSyncHandlers()
+        client = FakeCachedFares()
+        handler = ProviderSyncHandlers(travelpayouts=client)
         handler.destination_discovery(db, "t1", lambda _: None)
         with connect_database(db) as c:
             dest_id = c.execute("SELECT destination_id FROM search_destination WHERE trip_search_id='t1' LIMIT 1").fetchone()[0]
@@ -49,8 +59,9 @@ def test_flights_stage_reports_cached_observations_without_live_search():
                  7,0,5000,"INR","2026-12-30","2026-12-30",1,"{}"))
             c.commit()
         result = handler.flights(db, "t1", lambda _: None)
-        assert result["destinations"] == 18
-        assert result["destinations_with_cached_fares"] == 1
+        assert result["master_destinations_processed"] == 18
+        assert result["routes_fetched"] == 18
+        assert len(client.routes) == 18
         assert "no live flight search" in result["note"].lower()
         with connect_database(db) as c:
             assert c.execute("SELECT COUNT(*) FROM flight_search").fetchone()[0] == 0
