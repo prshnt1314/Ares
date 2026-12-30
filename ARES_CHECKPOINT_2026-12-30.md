@@ -1,7 +1,7 @@
 # ARES — Project Checkpoint
 
 **Checkpoint date:** 30 December 2026  
-**Latest merged baseline:** ARES API v1.6.0 with F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence merged  
+**Latest merged baseline:** ARES API v1.6.0 with PR #9 budget-aware deal qualification merged; F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence included  
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)
 
 ## 1. Current state
@@ -180,3 +180,13 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 ---
 
 **Status summary:** F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence are merged to master. F4/F18 budget-aware deal qualification is in progress on `feature/f4-cost-aware-deal-qualification`; Phase 1 remains in progress; frontend and broader Phase 2 are not started; no live integrations verified; no production deployment.
+
+
+### F18 cost evidence freshness — active feature branch
+
+- Branch: `feature/f18-cost-evidence-freshness`, based on PR #9 merge commit `2fcc84092df4a4398458c8f145f990eb0ae7cd8e`.
+- Preserve original flight-search and accommodation-offer observation timestamps in cost snapshots; do not use snapshot creation time as a proxy for source freshness.
+- Added `ares/cost_freshness.py`: combined cost evidence is fresh only when both source timestamps are timezone-aware and within the configured threshold (default 72 hours); the oldest component controls. Missing/invalid/naive timestamps are unverified.
+- Added migration `006_cost_evidence_freshness.sql`, schema fields, GET cost-estimate and deals response fields, and unit/API regression coverage.
+- Existing snapshots without source timestamps remain unverified until regenerated. This is still partial flight-plus-stay evidence, not an all-in trip budget.
+- Post-merge PR #9 CI passed compile and unit tests on Python 3.11 and 3.12.
