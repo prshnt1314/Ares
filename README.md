@@ -1,4 +1,4 @@
-# ARES Data Foundation v1.2.0 — Phase 1 backend foundations
+# ARES Data Foundation v1.3.0 — Phase 1 backend foundations
 
 ARES is a personal, indicative travel opportunity discovery application for trips originating from Bengaluru (BLR). It is not a booking engine. Prices and availability are observations, not guarantees. External synchronization is on demand only; there are no scheduled scans.
 
@@ -11,6 +11,7 @@ This release continues the Python/FastAPI + SQLite/Turso-compatible backend foun
 - Durable on-demand sync jobs with stage-level progress, retry and partial-failure reporting.
 - Editable application settings and household traveller profile APIs.
 - Fare-history API with comparable trend groups, freshness labels and explainable flight-fare deal classification.
+- Initial F4 trip-cost estimates combining explicitly round-trip flight observations with date-, party- and destination-matched accommodation offers; append-only estimate snapshots.
 - Scoped sync requests, selected-destination refresh and SerpApi monthly-usage preflight/confirmation guardrail.
 - Provider request usage ledger, including instrumented successful and failed calls.
 - Existing share-code read endpoints and protected sync endpoints.
@@ -34,12 +35,14 @@ For Turso, install `requirements-turso.txt`, set `ARES_DATABASE_URL=libsql://...
 
 ## Main API additions
 
-See `API_DESIGN_V12.md` for request/response details.
+See `API_DESIGN_V13.md` for request/response details.
 
 - `GET/PUT /api/settings`
 - `GET/PUT /api/traveller-profile`
 - `GET /api/trips/{trip_id}/fare-history`
 - `GET /api/trips/{trip_id}/deals`
+- `POST /api/trips/{trip_id}/cost-estimates` (calculate and persist a new partial estimate snapshot)
+- `GET /api/trips/{trip_id}/cost-estimates` (retrieve latest saved snapshot)
 - `GET /api/trips/{trip_id}/sync-estimate`
 - `POST /api/trips/{trip_id}/sync` with optional stage scopes
 - `GET /api/usage/providers` (sync/admin credentials required)
@@ -66,8 +69,10 @@ python -m unittest discover -s tests -v
 
 ## Important Phase 1 limitations
 
-- Deal labels currently evaluate flight fares only. Full-trip cost and budget qualification, baggage, journey friction and visa checks are Phase 2.
-- `trip_cost_status=not_calculated` is returned explicitly; do not interpret flight fare as all-in trip cost.
+- F4 currently estimates only matched flight and accommodation components. It excludes meals, local transport, activities, baggage add-ons, visa, insurance and other trip expenses; all outputs remain explicitly partial and are not all-in budgets.
+- Only explicit round-trip flight quote scopes and matching party/date/currency records are eligible. Accommodation must have a high-confidence destination association and matching stay dates/party; occupancy and tax uncertainty are surfaced as warnings.
+- Flight-only and stay-only estimates may be returned when the other component is unavailable; unknown quote scope and mismatched occupancy are not silently treated as valid complete costs.
+- Deal labels still evaluate flight fares only. Budget qualification and integration of the new cost snapshots into F18 deal intelligence remain outstanding.
 - Historical deal classification requires at least five comparable stored observation dates. Limited samples are labelled `limited_history_signal`; insufficient samples are `insufficient_history`.
 - Fare comparisons filter on route, travel month, currency, approximate duration, party size, quote scope and stops. They are indicative and should not be treated as guaranteed availability.
 - Provider usage is based on instrumented calls and may undercount any path not yet instrumented. The monthly limit is a guardrail, not a guarantee of provider terms.
@@ -77,4 +82,4 @@ python -m unittest discover -s tests -v
 
 ## Roadmap
 
-This release advances Phase 1 backend foundations. The next planned deliverable is the responsive Next.js/TypeScript frontend, starting with Discover, Fare History and Settings, then Phase 2 total-trip-cost and deal intelligence.
+This release advances Phase 1 backend foundations. Next: finish F4 acceptance and integrate cost evidence into deal explanations, then F5 baggage/journey friction, F6 usable vacation time, F7 visa evidence, security hardening and controlled live-provider/Turso verification. The frontend follows backend acceptance.
