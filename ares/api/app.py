@@ -1302,6 +1302,150 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"active_job":active,"latest_job":latest,"last_successful_sync_at":completed.get("finished_at") if completed else None,
                     "latest_failure":failed,"sync_mode":"on_demand_only"}
 
+
+    # Phase 5 — explainable travel enrichment. Missing evidence is returned as
+    # unavailable; it is never silently converted into a neutral/zero score.
+    @app.get("/api/destinations/{destination_id}/season-score")
+    def destination_season_score(destination_id: str, year: int = Query(..., ge=1900, le=2100)):
+        with connect() as c:
+            d=one(c,"SELECT id,canonical_name,latitude,longitude FROM destination WHERE id=?",(destination_id,))
+            if not d: raise HTTPException(404,"Destination not found")
+            months=[]
+            for month in range(1,13):
+                rows=many(c,"""SELECT AVG(mean_temp_c) AS mean_temp_c,AVG(precipitation_mm) AS precipitation_mm,
+                    COUNT(*) AS observations,MAX(retrieved_at) AS last_retrieved_at
+                    FROM weather_observation WHERE destination_id=? AND data_type IN ('climate_normal','historical')
+                    AND substr(observation_date,6,2)=?""",(destination_id,f"{month:02d}"))
+                r=rows[0] if rows else {}
+                count=int(r.get("observations") or 0)
+                weather_score=None
+                if count:
+                    # A transparent comfort proxy, not a forecast or tourism-quality claim.
+                    temp=r.get("mean_temp_c"); rain=r.get("precipitation_mm")
+                    temp_penalty=0 if temp is None else min(40,abs(float(temp)-24)*2)
+                    rain_penalty=0 if rain is None else min(45,float(rain)*0.8)
+                    weather_score=round(max(0,min(100,100-temp_penalty-rain_penalty)),1)
+                months.append({"month":month,"weather_score":weather_score,"mean_temp_c":r.get("mean_temp_c"),
+                    "precipitation_mm":r.get("precipitation_mm"),"weather_observations":count,
+                    "crowd_score":None,"closure_score":None,"overall_score":weather_score,
+                    "confidence":"low" if count else "unavailable",
+                    "unavailable_components":["crowds","closures"]+([] if count else ["weather"]),
+                    "last_retrieved_at":r.get("last_retrieved_at")})
+            return {"destination_id":destination_id,"destination":d["canonical_name"],"year":year,"months":months,
+                "method":"Weather-only comfort proxy: temperature distance from 24°C and precipitation penalty. Crowds and closures are not scored without sourced data.",
+                "source":"weather_observation records already stored in ARES; no new provider fetch was performed."}
+
+    @app.get("/api/forex/estimate")
+    def forex_estimate(base: str=Query("INR",min_length=3,max_length=3),quote: str=Query(...,min_length=3,max_length=3),
+        local_spend: float=Query(...,ge=0),card_markup_percent: float=Query(3.5,ge=0,le=20),
+        atm_fee_foreign: float=Query(0,ge=0),atm_withdrawal_foreign: float=Query(0,ge=0)):
+        base=base.upper(); quote=quote.upper()
+        with connect() as c:
+            rate=one(c,"SELECT rate,rate_date,retrieved_at,provider FROM fx_rate WHERE base_currency=? AND quote_currency=? ORDER BY rate_date DESC,retrieved_at DESC LIMIT 1",(base,quote))
+            if not rate:
+                raise HTTPException(404,"No stored reference FX rate for this currency pair. Sync FX data before estimating.")
+            reference=float(rate["rate"])
+            card_base=local_spend/reference
+            card_fee=card_base*card_markup_percent/100
+            atm_base=(atm_withdrawal_foreign+atm_fee_foreign)/reference
+            return {"base_currency":base,"quote_currency":quote,"reference_rate":reference,"rate_date":rate["rate_date"],
+                "retrieved_at":rate["retrieved_at"],"provider":rate["provider"],"local_spend":local_spend,
+                "card_markup_percent_assumption":card_markup_percent,"estimated_card_cost_base":round(card_base+card_fee,2),
+                "estimated_card_markup_base":round(card_fee,2),"atm_withdrawal_foreign":atm_withdrawal_foreign,
+                "atm_fee_foreign":atm_fee_foreign,"estimated_atm_cost_base":round(atm_base,2),
+                "estimated_total_base":round(card_base+card_fee+atm_base,2),
+                "disclaimer":"Indicative only. Card issuer FX spread, DCC, network rate and actual ATM charges vary; this is not a quoted card rate."}
+
+    @app.get("/api/itineraries/{itinerary_id}/reality-check")
+    def itinerary_reality_check(itinerary_id: str, _auth: bool=Depends(require_sync_auth)):
+        with connect() as c:
+            it=one(c,"SELECT * FROM trip_itinerary WHERE id=?",(itinerary_id,))
+            if not it: raise HTTPException(404,"Itinerary not found")
+            fs=many(c,"""SELECT fl.leg_type,fl.departure_at,fl.arrival_at,fl.duration_minutes,fl.departure_airport,fl.arrival_airport
+                FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+                JOIN flight_leg fl ON fl.itinerary_id=fi.id
+                WHERE fs.trip_search_id=? AND fs.destination_id=? ORDER BY fs.searched_at DESC,fl.leg_order LIMIT 20""",
+                (it["trip_search_id"],it["destination_id"]))
+            warnings=[]; legs=[]
+            for leg in fs:
+                duration=leg.get("duration_minutes")
+                try:
+                    dep=datetime.fromisoformat(leg["departure_at"].replace("Z","+00:00")) if leg.get("departure_at") else None
+                    arr=datetime.fromisoformat(leg["arrival_at"].replace("Z","+00:00")) if leg.get("arrival_at") else None
+                    if duration is None and dep and arr: duration=int((arr-dep).total_seconds()/60)
+                    if leg.get("leg_type")=="outbound" and arr and arr.hour>=20:
+                        warnings.append("Late outbound arrival may consume the first evening or require an extra hotel night.")
+                    if leg.get("leg_type")=="return" and dep and dep.hour<10:
+                        warnings.append("Early return departure may make the final itinerary day unusable.")
+                except (ValueError,TypeError): pass
+                legs.append({**leg,"duration_minutes":duration})
+            total_minutes=sum(x["duration_minutes"] or 0 for x in legs)
+            trip_days=(date.fromisoformat(it["end_date"])-date.fromisoformat(it["start_date"])).days+1
+            travel_day_equivalent=round(total_minutes/1440,2) if total_minutes else None
+            if total_minutes>=360: warnings.append("Recorded flight time is at least six hours; allow for airport and transfer time beyond the flight duration.")
+            return {"itinerary_id":itinerary_id,"trip_days":trip_days,"flight_legs":legs,
+                "recorded_flight_minutes":total_minutes or None,"flight_day_equivalent":travel_day_equivalent,
+                "warnings":list(dict.fromkeys(warnings)),"status":"evidence_available" if legs else "unavailable",
+                "note":"Flight durations exclude airport arrival buffers, immigration, baggage and ground transfers. Missing legs are not inferred."}
+
+    @app.post("/api/itineraries/{itinerary_id}/expenses",status_code=201)
+    def add_itinerary_expense(itinerary_id: str, body: dict, _auth: bool=Depends(require_sync_auth)):
+        required=("expense_date","category","description","amount")
+        if any(k not in body for k in required): raise HTTPException(422,"expense_date, category, description and amount are required")
+        try: date.fromisoformat(str(body["expense_date"]))
+        except ValueError: raise HTTPException(422,"expense_date must use YYYY-MM-DD")
+        try: amount=float(body["amount"])
+        except (ValueError,TypeError): raise HTTPException(422,"amount must be numeric")
+        if amount<0 or amount>100000000: raise HTTPException(422,"amount is outside the supported range")
+        currency=str(body.get("currency","INR")).upper()
+        if len(currency)!=3: raise HTTPException(422,"currency must be a 3-letter code")
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_itinerary WHERE id=?",(itinerary_id,)): raise HTTPException(404,"Itinerary not found")
+            expense_id="exp_"+secrets.token_hex(9); now=datetime.now(timezone.utc).isoformat()
+            c.execute("""INSERT INTO itinerary_expense(id,itinerary_id,expense_date,category,description,amount,currency,created_at)
+                VALUES(?,?,?,?,?,?,?,?)""",(expense_id,itinerary_id,body["expense_date"],str(body["category"])[:40],
+                str(body["description"])[:200],amount,currency,now))
+            return {"id":expense_id,"itinerary_id":itinerary_id,"expense_date":body["expense_date"],"category":str(body["category"])[:40],
+                "description":str(body["description"])[:200],"amount":amount,"currency":currency,"source":"user_entered"}
+
+    @app.get("/api/itineraries/{itinerary_id}/expenses")
+    def list_itinerary_expenses(itinerary_id: str, _auth: bool=Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_itinerary WHERE id=?",(itinerary_id,)): raise HTTPException(404,"Itinerary not found")
+            items=many(c,"SELECT * FROM itinerary_expense WHERE itinerary_id=? ORDER BY expense_date,id",(itinerary_id,))
+            totals={}
+            for item in items: totals[item["currency"]]=round(totals.get(item["currency"],0)+item["amount"],2)
+            estimate=one(c,"""SELECT flight_cost_snapshot,accommodation_cost_snapshot,currency FROM trip_itinerary WHERE id=?""",(itinerary_id,))
+            known=[v for v in (estimate["flight_cost_snapshot"],estimate["accommodation_cost_snapshot"]) if v is not None]
+            estimated_total=round(sum(known),2) if known else None
+            actual=totals.get(estimate["currency"],0)
+            return {"items":items,"actual_totals_by_currency":totals,"estimated_flight_accommodation":estimated_total,
+                "actual_minus_known_estimate":round(actual-estimated_total,2) if estimated_total is not None else None,
+                "estimate_scope":"flight_and_accommodation_snapshot_only","actual_scope":"user_logged_expenses_only",
+                "note":"Comparison is not all-in unless the estimate and every actual expense category are complete."}
+
+    @app.get("/api/trips/{trip_id}/trending-destinations")
+    def trending_destinations(trip_id: str, limit: int=Query(20,ge=1,le=100)):
+        with connect() as c:
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            now=datetime.now(timezone.utc); recent=(now-timedelta(days=30)).isoformat(); prior=(now-timedelta(days=60)).isoformat()
+            rows=many(c,"""SELECT d.id,d.canonical_name,d.country_name,
+                SUM(CASE WHEN ts.created_at>=? THEN 1 ELSE 0 END) AS recent_searches,
+                SUM(CASE WHEN ts.created_at>=? AND ts.created_at<? THEN 1 ELSE 0 END) AS prior_searches
+                FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
+                JOIN trip_search ts ON ts.id=sd.trip_search_id
+                GROUP BY d.id HAVING recent_searches>0 ORDER BY recent_searches DESC LIMIT ?""",(recent,prior,recent,limit))
+            out=[]
+            for r in rows:
+                prev=int(r["prior_searches"] or 0); curr=int(r["recent_searches"] or 0)
+                if prev<2 or curr<=prev: continue
+                out.append({**r,"growth_ratio":round((curr-prev)/prev,2),"signal":"search_interest_growth",
+                    "reason":f"{curr} ARES searches in the last 30 days versus {prev} in the preceding 30 days.",
+                    "confidence":"low" if prev<5 else "medium","source":"ARES trip_search/search_destination records",
+                    "window_days":30})
+            return {"items":out,"status":"signals_available" if out else "insufficient_signal",
+                "note":"This is private ARES search activity, not a global travel trend. Destinations without a minimum prior sample or positive growth are omitted; no discount trend is inferred."}
+
     @app.on_event("shutdown")
     def shutdown_sync_manager():
         app.state.sync_manager.shutdown(wait=True)
