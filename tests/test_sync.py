@@ -64,6 +64,14 @@ class SyncManagerTests(unittest.TestCase):
                 self.assertEqual(logout.status_code,200)
                 self.assertEqual(client.get("/api/sync-status").status_code,401)
 
+    def test_provider_empty_result_warning_is_not_reported_as_clean_success(self):
+        m=SyncManager(self.db,handlers={"flights":lambda db,trip,progress:{"flight_searches":1,"itineraries":0,
+            "provider_warnings":[{"message":"Provider returned no itineraries"}]}})
+        result=self.wait(m,m.enqueue("t1",["flights"]))
+        self.assertEqual(result["status"],"completed_with_warnings")
+        self.assertEqual(result["summary"]["provider_warnings"][0]["message"],"Provider returned no itineraries")
+        m.shutdown()
+
     def test_retry_then_success(self):
         calls={'n':0}
         def flaky(db,trip,progress):
