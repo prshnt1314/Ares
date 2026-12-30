@@ -87,16 +87,25 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 - Live SerpApi verification, live Turso migration/transaction checks, Cloudflare deployment and end-to-end browser testing are not claimed by CI. No production deployment is included.
 - Referral-code resolution is read-only; codes should be treated as bearer links and shared only with intended viewers.
 
-## Roadmap
+## Product delivery status
 
-Phase 0 — data feasibility: completed 29 December 2026.
+The approved PRD v0.3 feature sequence is implemented through Phase 5:
+- Phase 0 — data feasibility: completed.
+- Phase 1 — Fare Radar MVP (F1–F3, F17–F18): delivered.
+- Phase 2 — true-cost and deal intelligence (F4–F7): delivered with documented provider-data limitations.
+- Phase 3 — watchlist and feedback (F8/F16): delivered.
+- Phase 4 — long-weekend finder and itinerary builder (F9/F10): delivered.
+- Phase 5 — enrichment (F11–F15): delivered.
 
-Phase 1 — Fare Radar MVP: implementation complete on the feature branch; backend CI (74 tests on Python 3.11/3.12) and Cloudflare frontend build pass. PR #12 is open for review. Live provider/Turso validation, deployment configuration and browser end-to-end verification remain release gates.
+Feature completion does not mean production release acceptance. Remaining work is release readiness: live provider verification, live Turso migration/transaction validation, production security configuration, deployment, and browser end-to-end testing. No production deployment is claimed by CI.
 
-Phase 2 — complete true-cost and deal intelligence (F4–F7).
+## Release readiness and operating constraints
 
-Phase 3 — watchlist and feedback (F8/F16).
-
-Phase 4 — long-weekend finder and trip planning (F9/F10).
-
-Phase 5 — enrichment (F11–F15).
+- Administrator session tokens and failed-login throttling records are persisted in the configured database. Use Turso for persistence across Render restarts/instances; SQLite remains the local reference.
+- Keep one API worker/instance while the sync executor remains in-process. Persistent sessions do not make sync execution horizontally scalable.
+- Configure ARES_ADMIN_USERNAME, an Argon2id ARES_ADMIN_PASSWORD_HASH, ARES_COOKIE_SECURE=true, appropriate ARES_COOKIE_SAMESITE, exact ARES_CORS_ORIGINS, ARES_DATABASE_URL, and TURSO_AUTH_TOKEN.
+- Legacy HTTP Basic authentication remains a compatibility fallback when ARES_SYNC_PASSWORD is configured; remove that variable after confirming all clients use cookie sessions.
+- Provider integration tests are mocked. Live SerpApi coverage, live Turso behavior, Cloudflare deployment and end-to-end browser behavior require controlled environment verification.
+- Hotel extraction and occupancy may be incomplete. F4 is not an all-in budget; baggage add-ons, meals, local transport, attractions, insurance, taxes and other items may remain unknown.
+- F5/F6 expose evidence and unknowns where provider schedules do not support reliable friction or usable-time calculations. F7 visa evidence must be checked against official government sources.
+- Season scoring is weather-only until crowd/closure sources are integrated. Forex estimates use reference FX plus explicit assumptions, not a card issuer quote. Trending signals are ARES-local search activity, not global demand.
