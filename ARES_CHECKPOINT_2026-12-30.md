@@ -4,7 +4,8 @@
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)  
 **Verified master baseline before this work:** `77904820b32e894e573f5f5d99478617fe234ca7` (PR #11 merge)  
 **Current implementation branch:** `feature/phase1-fare-radar-mvp`  
-**Current branch head at checkpoint:** `38f0480cf54c0ee4ccf45f73883c923b2d8c80b9`.
+**Current branch head at checkpoint:** `27e39516a079ebdb3596449ab2ae1a6267917526`.
+**Pull request:** [#12 — feat: complete Phase 1 Fare Radar MVP](https://github.com/prshnt1314/ares/pull/12) (open; user review/merge pending).
 
 ## 1. Product and architecture
 
@@ -24,7 +25,7 @@ ARES is a personal, single-household travel discovery and fare-intelligence app.
 | Phase | Status | Notes |
 |---|---|---|
 | Phase 0 — data feasibility | **Completed 29 Dec 2026** | Provider behaviour, return-token flight flow, weather and FX tested. Hotel extraction/occupancy limitations remain documented follow-ups only. |
-| Phase 1 — Fare Radar MVP | **Implementation complete on feature branch; PR review pending** | F1, F2, F3, basic F4, F17 and F18 are implemented with a Next.js frontend. Backend CI and Cloudflare frontend build pass. Live provider/Turso/staging validation remains a release gate. |
+| Phase 1 — Fare Radar MVP | **Implementation complete; PR #12 open for review** | F1, F2, F3, basic F4, F17 and F18 are implemented with a Next.js frontend. Backend CI and Cloudflare frontend build pass. Live provider/Turso/staging validation remains a release gate. |
 | Phase 2 — True Cost and Deal Intelligence | Partially implemented ahead of sequence | Initial F4–F7 components exist; full acceptance is not claimed. |
 | Phase 3 — Personal Travel Intelligence | Not started | F8/F16. |
 | Phase 4 — Trip Planning | Not started | F9/F10. |
