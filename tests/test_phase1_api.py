@@ -348,30 +348,27 @@ class Phase1ApiTests(unittest.TestCase):
         r=client.post(f"/api/trips/{self.trip}/sync",headers={"Authorization":"Basic "+token},json={"scopes":["unknown"]})
         self.assertEqual(r.status_code,422,r.text)
 
-    def test_quota_guard_requires_explicit_confirmation(self):
-        import base64, os
-        from unittest.mock import patch
+    def test_sync_estimate_has_no_paid_flight_search_quota_gate(self):
+        import base64
         token=base64.b64encode(b"u:p").decode()
-        with patch.dict(os.environ,{"SERPAPI_KEY":"test-key","SERPAPI_MONTHLY_LIMIT":"0"}):
-            app=create_app(self.db,sync_username="u",sync_password="p",sync_handlers={"destination_discovery":lambda *args:{"ok":True}})
-            with TestClient(app) as client:
-                headers={"Authorization":"Basic "+token}
-                estimate=client.get(f"/api/trips/{self.trip}/sync-estimate?scopes=destination_discovery",headers=headers)
-                self.assertEqual(estimate.status_code,200)
-                self.assertTrue(estimate.json()["would_exceed_limit"])
-                blocked=client.post(f"/api/trips/{self.trip}/sync",headers=headers,json={"scopes":["destination_discovery"]})
-                self.assertEqual(blocked.status_code,409)
-                allowed=client.post(f"/api/trips/{self.trip}/sync",headers=headers,json={"scopes":["destination_discovery"],"confirm_over_quota":True})
-                self.assertEqual(allowed.status_code,202,allowed.text)
-                job_id=allowed.json()["job_id"]
-                import time
-                deadline=time.monotonic()+5
-                while time.monotonic()<deadline:
-                    job=client.get(f"/api/sync-jobs/{job_id}",headers=headers)
-                    if job.json()["status"] not in ("queued","running"):
-                        break
-                    time.sleep(0.02)
-                self.assertIn(job.json()["status"],("completed","completed_with_warnings","completed_with_errors","failed"))
+        app=create_app(self.db,sync_username="u",sync_password="p",sync_handlers={"destination_discovery":lambda *args:{"ok":True}})
+        with TestClient(app) as client:
+            headers={"Authorization":"Basic "+token}
+            estimate=client.get(f"/api/trips/{self.trip}/sync-estimate?scopes=destination_discovery",headers=headers)
+            self.assertEqual(estimate.status_code,200)
+            self.assertEqual(estimate.json()["live_flight_searches"],0)
+            self.assertEqual(estimate.json()["live_hotel_searches"],0)
+            started=client.post(f"/api/trips/{self.trip}/sync",headers=headers,json={"scopes":["destination_discovery"]})
+            self.assertEqual(started.status_code,202,started.text)
+            job_id=started.json()["job_id"]
+            import time
+            deadline=time.monotonic()+5
+            while time.monotonic()<deadline:
+                job=client.get(f"/api/sync-jobs/{job_id}",headers=headers)
+                if job.json()["status"] not in ("queued","running"):
+                    break
+                time.sleep(0.02)
+            self.assertIn(job.json()["status"],("completed","completed_with_warnings","completed_with_errors","failed"))
 
     def test_global_sync_status_requires_admin_and_returns_empty_state(self):
         import base64
@@ -391,7 +388,8 @@ class Phase1ApiTests(unittest.TestCase):
         client=TestClient(create_app(self.db,sync_username="u",sync_password="p"))
         r=client.get('/api/usage/providers',headers={"Authorization":"Basic "+token})
         self.assertEqual(r.status_code,200,r.text)
-        self.assertIn('quota_limit',r.json())
+        self.assertIn('note',r.json())
+        self.assertNotIn('quota_limit',r.json())
 
     def test_percentile_and_deal_confidence(self):
         self.assertEqual(percentile([100,200,300,400,500],.5),300)
