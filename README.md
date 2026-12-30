@@ -1,4 +1,4 @@
-# ARES Data Foundation v1.5.0 — Phase 1 backend foundations
+# ARES Data Foundation v1.6.0 — Phase 1 backend foundations
 
 ARES is a personal, indicative travel opportunity discovery application for trips originating from Bengaluru (BLR). It is not a booking engine. Prices and availability are observations, not guarantees. External synchronization is on demand only; there are no scheduled scans.
 
@@ -12,6 +12,7 @@ This release continues the Python/FastAPI + SQLite/Turso-compatible backend foun
 - Editable application settings and household traveller profile APIs.
 - Fare-history API with comparable trend groups, freshness labels and explainable flight-fare deal classification.
 - Initial F4 trip-cost estimates combining explicitly round-trip flight observations with date-, party- and destination-matched accommodation offers; append-only estimate snapshots.
+- Initial F7 passport-specific visa evidence API: source-attributed, append-only assessments with explicit status, nationality, source URL, confidence and freshness; no visa status is inferred when evidence is missing.
 - Initial F6 usable-time assessment API: reports known outbound/return journey durations and only calculates the destination stay window when both schedules include explicit UTC offsets; missing or naive schedule data remains partial/unknown.
 - Initial F5 flight-friction normalization for provider-reported baggage evidence, layovers and airport changes; unknown baggage remains explicitly unknown.
 - Scoped sync requests, selected-destination refresh and SerpApi monthly-usage preflight/confirmation guardrail.
@@ -87,4 +88,4 @@ python -m unittest discover -s tests -v
 
 ## Roadmap
 
-This release advances Phase 1 backend foundations. Next: F7 visa evidence, F4/F5/F6 acceptance refinement, security hardening and controlled live-provider/Turso verification. The frontend follows backend acceptance.
+Visa evidence is manually/source supplied; no automated government visa-policy feed or live policy verification is included. The 90-day freshness label is an operational review threshold, not proof that a policy remains valid. Next: F4–F7 acceptance refinement, secure admin/viewer sessions, provider/Turso verification, then frontend. The frontend follows backend acceptance.

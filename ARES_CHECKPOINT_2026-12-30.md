@@ -1,7 +1,7 @@
 # ARES — Project Checkpoint
 
 **Checkpoint date:** 30 December 2026  
-**Latest merged baseline:** ARES Data Foundation v1.2.0 plus merged F4/F5; v1.5.0 F6 initial implementation in review  
+**Latest merged baseline:** ARES Data Foundation v1.2.0 plus merged F4/F5; v1.6.0 F7 initial implementation in review  
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)
 
 ## 1. Current state
@@ -18,7 +18,7 @@ ARES is a personal, single-household travel discovery and fare intelligence appl
 
 The approved PRD v0.3 remains the source of truth. The Phase 0 planning example is 12–18 April 2027, six nights.
 
-## 2. Delivered baseline and current v1.5.0 work
+## 2. Delivered baseline and current v1.6.0 work
 
 ### Merged v1.2.0 baseline
 
@@ -60,7 +60,20 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - Added additive migration `004_flight_baggage_and_friction.sql` and mocked normalizer tests.
 - F5 remains an initial evidence-capture layer: API exposure and broader live provider payload validation remain outstanding. PR #5 was merged to its stacked F4 branch; PR #6 subsequently integrated the F5 commits into master.
 
-\n### v1.5.0 feature branch — F6 usable vacation time (initial implementation)\n\n- Added `ares/journey.py` to calculate provider-reported outbound and return journey duration totals.\n- Added `GET /api/trips/{trip_id}/usable-time`, with optional destination filtering and summary counts.\n- Destination stay window is calculated only from outbound arrival and return departure timestamps carrying explicit UTC offsets. Naive local timestamps are not converted.\n- Missing return-leg evidence is reported as partial; no return schedule or timezone is inferred.\n- Includes available F5 stops, layovers, airport changes and baggage status as supporting friction evidence.\n- Added unit and API tests for complete offset-aware windows, naive timestamps, missing return legs and no-leg unknown status.\n- Current sync ingestion generally persists outbound legs only, so real provider results may remain partial until return-leg ingestion is added and validated.\n\n## 3. Validation evidence and caveats
+\n### v1.5.0 F6 usable vacation time — merged via PR #7\n\n- Added `ares/journey.py` to calculate provider-reported outbound and return journey duration totals.\n- Added `GET /api/trips/{trip_id}/usable-time`, with optional destination filtering and summary counts.\n- Destination stay window is calculated only from outbound arrival and return departure timestamps carrying explicit UTC offsets. Naive local timestamps are not converted.\n- Missing return-leg evidence is reported as partial; no return schedule or timezone is inferred.\n- Includes available F5 stops, layovers, airport changes and baggage status as supporting friction evidence.\n- Added unit and API tests for complete offset-aware windows, naive timestamps, missing return legs and no-leg unknown status.\n- Current sync ingestion generally persists outbound legs only, so real provider results may remain partial until return-leg ingestion is added and validated.\n\n
+### v1.6.0 feature branch — F7 passport-specific visa evidence (initial implementation)
+
+- Added append-only `visa_assessment_snapshot` table and additive migration `005_visa_assessment_snapshots.sql`.
+- Added `GET /api/trips/{trip_id}/visa`, using configured passport nationality or an explicit three-letter nationality override.
+- Added administrator-authenticated `POST /api/trips/{trip_id}/visa` to store source-attributed evidence snapshots.
+- Supported statuses: `visa_free`, `evisa`, `visa_on_arrival`, `visa_required`, `transit_visa_may_apply`, and `unknown`.
+- Captures source authority/URL/type, source publication date, checked date, optional validity end, maximum stay, entry conditions, notes and evidence confidence.
+- Freshness is `fresh` only for non-unknown evidence checked within the requested window (default 90 days) and not past its explicit validity date; otherwise `stale`; missing/unknown is `unverified`.
+- Tests cover nationality separation, source URL requirement, admin authentication, stale evidence and destination membership.
+- This is manual/source-supplied evidence management, not an automated visa-policy feed. ARES does not crawl or verify official sources; official government confirmation remains necessary.
+- No live provider calls, Turso verification or deployment.
+
+## 3. Validation evidence and caveats
 
 Last recorded local validation for v1.2.0:
 
@@ -154,4 +167,4 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 
 ---
 
-**Status summary:** v1.2.0 baseline and initial F4/F5 work merged to master; v1.5.0 F6 implementation is in PR review; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
+**Status summary:** v1.2.0 baseline and initial F4/F5 work merged to master; v1.5.0 F6 merged via PR #7; v1.6.0 F7 in PR review; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.

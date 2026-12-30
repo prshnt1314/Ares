@@ -6,7 +6,7 @@ No sync endpoint is exposed here: provider sync requires a separately configured
 worker and must be protected by the application's sync credential gate.
 """
 from __future__ import annotations
-import json, os, secrets, sqlite3, string, hmac, base64
+import json, os, secrets, sqlite3, string, hmac, base64, hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from contextlib import contextmanager
@@ -53,6 +53,23 @@ class SettingsUpdate(BaseModel):
     default_travel_class: str | None = Field(default=None, pattern="^(economy|premium_economy|business|first)$")
     general_preferences: dict[str, Any] | None = None
 
+class VisaAssessmentCreate(BaseModel):
+    destination_id: str = Field(min_length=1, max_length=128)
+    passport_nationality: str = Field(min_length=3, max_length=3)
+    visa_status: str = Field(pattern="^(visa_free|evisa|visa_on_arrival|visa_required|transit_visa_may_apply|unknown)$")
+    travel_purpose: str = Field(default="tourism", min_length=2, max_length=40)
+    max_stay_days: int | None = Field(default=None, ge=1, le=3650)
+    entry_conditions: list[str] = Field(default_factory=list, max_length=30)
+    source_authority: str | None = Field(default=None, max_length=200)
+    source_url: str | None = Field(default=None, max_length=2048)
+    source_type: str = Field(default="other", pattern="^(government|embassy|airline|iata|other)$")
+    source_published_at: str | None = Field(default=None, max_length=40)
+    evidence_checked_at: str | None = Field(default=None, max_length=40)
+    valid_until: str | None = Field(default=None, max_length=40)
+    notes: str | None = Field(default=None, max_length=4000)
+    evidence_confidence: str = Field(default="unverified", pattern="^(high|medium|low|unverified)$")
+
+
 class TravellerProfileUpdate(BaseModel):
     adults: int = Field(ge=1, le=12)
     children: int = Field(default=0, ge=0, le=10)
@@ -69,7 +86,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
-    app = FastAPI(title="ARES Destination Intelligence API", version="1.5.0",
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.6.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
     # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
@@ -158,7 +175,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def health():
         try:
             with connect() as c: c.execute("SELECT 1")
-            return {"status":"ok", "service":"ares-api", "version":"1.5.0", "sync_auth_configured":bool(sync_username and sync_password)}
+            return {"status":"ok", "service":"ares-api", "version":"1.6.0", "sync_auth_configured":bool(sync_username and sync_password)}
         except HTTPException: raise
         except Exception as exc: raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
 
@@ -442,6 +459,92 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id":trip_id,"batch_id":latest["batch_id"],
                     "created_at":latest["created_at"],"items":rows,
                     "note":"Saved partial known-cost estimates only; not an all-in trip budget."}
+
+    @app.get("/api/trips/{trip_id}/visa")
+    def get_trip_visa(trip_id: str, passport_nationality: str | None = None,
+                      freshness_days: int = Query(90, ge=1, le=365)):
+        with connect() as c:
+            trip = one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,))
+            if not trip:
+                raise HTTPException(404, "Trip not found")
+            nationality = (passport_nationality or "").upper()
+            if not nationality:
+                settings = one(c, "SELECT passport_nationality FROM app_settings WHERE id=1")
+                nationality = ((settings or {}).get("passport_nationality") or "").upper()
+            if nationality and (len(nationality) != 3 or not nationality.isalpha()):
+                raise HTTPException(422, "passport_nationality must be a three-letter country code")
+            destinations = many(c, """SELECT DISTINCT d.id AS destination_id,d.canonical_name,d.country_name
+                FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
+                WHERE sd.trip_search_id=? ORDER BY d.canonical_name""", (trip_id,))
+            items = []
+            now = datetime.now(timezone.utc)
+            for dest in destinations:
+                row = None
+                if nationality:
+                    row = one(c, """SELECT * FROM visa_assessment_snapshot
+                        WHERE trip_search_id=? AND destination_id=? AND passport_nationality=? AND travel_purpose='tourism'
+                        ORDER BY recorded_at DESC LIMIT 1""", (trip_id,dest["destination_id"],nationality))
+                if row:
+                    row["entry_conditions"] = _json(row.pop("entry_conditions_json", None), [])
+                freshness = "unverified"
+                if row and row["visa_status"] != "unknown":
+                    try:
+                        checked = datetime.fromisoformat(row["evidence_checked_at"].replace("Z","+00:00"))
+                        if checked.tzinfo is None: checked = checked.replace(tzinfo=timezone.utc)
+                        valid_until = datetime.fromisoformat(row["valid_until"].replace("Z","+00:00")) if row.get("valid_until") else None
+                        if valid_until and valid_until.tzinfo is None: valid_until = valid_until.replace(tzinfo=timezone.utc)
+                        age_days = (now-checked).total_seconds()/86400
+                        freshness = "fresh" if age_days <= freshness_days and (valid_until is None or valid_until >= now) else "stale"
+                    except (ValueError, TypeError):
+                        freshness = "unverified"
+                items.append({**dest,
+                    "passport_nationality": nationality or None,
+                    "assessment": row,
+                    "freshness": freshness,
+                    "freshness_window_days": freshness_days})
+            return {"trip_id":trip_id,"passport_nationality":nationality or None,"items":items,
+                "note":"Visa assessments are source-attributed evidence snapshots, not legal advice or an entry guarantee. Missing, stale or unverified evidence must be checked with the destination government's official immigration authority before travel."}
+
+    @app.post("/api/trips/{trip_id}/visa", status_code=201)
+    def add_trip_visa(trip_id: str, body: VisaAssessmentCreate,
+                      _auth: bool = Depends(require_sync_auth)):
+        nationality = body.passport_nationality.upper()
+        if not nationality.isalpha():
+            raise HTTPException(422, "passport_nationality must be a three-letter country code")
+        if body.source_url and not body.source_url.lower().startswith(("https://","http://")):
+            raise HTTPException(422, "source_url must be an HTTP(S) URL")
+        if body.visa_status != "unknown" and not body.source_url:
+            raise HTTPException(422, "A source_url is required for a non-unknown visa status")
+        if body.visa_status == "unknown" and body.evidence_confidence != "unverified":
+            raise HTTPException(422, "Unknown visa status must have unverified confidence")
+        def parse_optional(value, field):
+            if not value: return None
+            try: parsed = datetime.fromisoformat(value.replace("Z","+00:00"))
+            except ValueError: raise HTTPException(422, f"{field} must be an ISO-8601 date or timestamp")
+            if parsed.tzinfo is None: parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.isoformat()
+        checked_at = parse_optional(body.evidence_checked_at, "evidence_checked_at") or datetime.now(timezone.utc).isoformat()
+        published_at = parse_optional(body.source_published_at, "source_published_at")
+        valid_until = parse_optional(body.valid_until, "valid_until")
+        now = datetime.now(timezone.utc).isoformat()
+        snapshot_id = "visa_" + hashlib.sha256(f"{trip_id}|{body.destination_id}|{nationality}|{now}".encode()).hexdigest()[:24]
+        with connect() as c:
+            trip = one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,))
+            if not trip: raise HTTPException(404, "Trip not found")
+            linked = one(c, "SELECT destination_id FROM search_destination WHERE trip_search_id=? AND destination_id=?",
+                         (trip_id,body.destination_id))
+            if not linked: raise HTTPException(422, "destination_id must belong to this trip")
+            c.execute("""INSERT INTO visa_assessment_snapshot
+                (id,trip_search_id,destination_id,passport_nationality,travel_purpose,visa_status,max_stay_days,
+                 entry_conditions_json,source_authority,source_url,source_type,source_published_at,
+                 evidence_checked_at,recorded_at,valid_until,notes,evidence_confidence)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (snapshot_id,trip_id,body.destination_id,nationality,body.travel_purpose,body.visa_status,
+                 body.max_stay_days,json.dumps(body.entry_conditions),body.source_authority,body.source_url,
+                 body.source_type,published_at,checked_at,now,valid_until,body.notes,body.evidence_confidence))
+        return {"id":snapshot_id,"trip_id":trip_id,"destination_id":body.destination_id,
+            "passport_nationality":nationality,"visa_status":body.visa_status,"recorded_at":now,
+            "note":"Evidence snapshot saved. It does not verify the source or guarantee admission."}
 
     @app.get("/api/trips/{trip_id}/usable-time")
     def trip_usable_time(trip_id: str, destination_id: str | None = None):

@@ -33,6 +33,58 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/traveller-profile').json()['rooms'],1)
         self.assertEqual(self.client.put('/api/traveller-profile',json={'adults':2,'children':1,'child_ages':[8,2],'rooms':1}).status_code,422)
 
+    def test_visa_evidence_is_passport_specific_and_freshness_aware(self):
+        import base64
+        from datetime import datetime, timezone, timedelta
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('visa-d1','Bangkok','Thailand','TH','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('visa-sd1',?,'visa-d1','test')",(self.trip,))
+        admin=create_app(self.db,sync_username="admin",sync_password="secret")
+        with TestClient(admin) as client:
+            token=base64.b64encode(b"admin:secret").decode()
+            headers={"Authorization":"Basic "+token}
+            checked=datetime.now(timezone.utc).isoformat()
+            created=client.post(f"/api/trips/{self.trip}/visa",headers=headers,json={
+                "destination_id":"visa-d1","passport_nationality":"IND","visa_status":"evisa",
+                "max_stay_days":60,"entry_conditions":["Apply before departure"],
+                "source_authority":"Official immigration portal","source_url":"https://immigration.example.gov/visa",
+                "source_type":"government","evidence_checked_at":checked,"evidence_confidence":"high"})
+            self.assertEqual(created.status_code,201,created.text)
+            self.assertEqual(client.get(f"/api/trips/{self.trip}/visa").json()["items"][0]["freshness"],"unverified")
+            fresh=client.get(f"/api/trips/{self.trip}/visa?passport_nationality=IND")
+            self.assertEqual(fresh.status_code,200,fresh.text)
+            self.assertEqual(fresh.json()["items"][0]["assessment"]["visa_status"],"evisa")
+            self.assertEqual(fresh.json()["items"][0]["freshness"],"fresh")
+            other=client.get(f"/api/trips/{self.trip}/visa?passport_nationality=USA")
+            self.assertIsNone(other.json()["items"][0]["assessment"])
+            self.assertEqual(client.post(f"/api/trips/{self.trip}/visa",json={
+                "destination_id":"visa-d1","passport_nationality":"IND","visa_status":"visa_free"}).status_code,401)
+
+    def test_visa_evidence_rejects_unattributed_policy_and_reports_expired(self):
+        import base64
+        from datetime import datetime, timezone, timedelta
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('visa-d2','Test City','Example','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('visa-sd2',?,'visa-d2','test')",(self.trip,))
+        admin=create_app(self.db,sync_username="admin",sync_password="secret")
+        with TestClient(admin) as client:
+            token=base64.b64encode(b"admin:secret").decode()
+            headers={"Authorization":"Basic "+token}
+            payload={"destination_id":"visa-d2","passport_nationality":"IND","visa_status":"visa_free",
+                "source_url":"https://example.gov/immigration","source_type":"government",
+                "evidence_checked_at":(datetime.now(timezone.utc)-timedelta(days=120)).isoformat(),
+                "evidence_confidence":"high"}
+            saved=client.post(f"/api/trips/{self.trip}/visa",headers=headers,json=payload)
+            self.assertEqual(saved.status_code,201,saved.text)
+            result=client.get(f"/api/trips/{self.trip}/visa?passport_nationality=IND")
+            self.assertEqual(result.json()["items"][0]["freshness"],"stale")
+            missing=client.post(f"/api/trips/{self.trip}/visa",headers=headers,json={
+                "destination_id":"visa-d2","passport_nationality":"IND","visa_status":"visa_free"})
+            self.assertEqual(missing.status_code,422)
+            wrong_trip=client.post(f"/api/trips/{self.trip}/visa",headers=headers,json={
+                "destination_id":"not-linked","passport_nationality":"IND","visa_status":"unknown"})
+            self.assertEqual(wrong_trip.status_code,422)
+
     def test_fare_history_and_deal_endpoint_empty(self):
         self.assertEqual(self.client.get(f'/api/trips/{self.trip}/fare-history').status_code,200)
         r=self.client.get(f'/api/trips/{self.trip}/deals')
