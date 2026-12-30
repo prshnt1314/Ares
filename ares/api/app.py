@@ -590,11 +590,22 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     @app.get("/api/trips/{trip_id}/deals")
     def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
         from ares.pricing import duration_days, evaluate_fare
+        from ares.budget import qualify_budget
         with connect() as c:
             trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
             if not trip: raise HTTPException(404, "Trip not found")
+            settings = one(c, "SELECT domestic_budget_inr,international_budget_inr FROM app_settings WHERE id=1") or {}
+            latest_cost_batch = one(c, """SELECT batch_id FROM trip_cost_estimate
+                WHERE trip_search_id=? GROUP BY batch_id ORDER BY MAX(created_at) DESC LIMIT 1""", (trip_id,))
+            cost_by_itinerary = {}
+            if latest_cost_batch:
+                cost_rows = many(c, """SELECT destination_id,flight_itinerary_id,accommodation_offer_id,
+                    currency,flight_cost,accommodation_cost,estimated_total,cost_status,created_at
+                    FROM trip_cost_estimate WHERE batch_id=? AND flight_itinerary_id IS NOT NULL""",
+                    (latest_cost_batch["batch_id"],))
+                cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
             current_duration = duration_days(trip["outbound_date"], trip["return_date"])
-            rows = many(c, """SELECT fs.id AS flight_search_id,d.id AS destination_id,d.canonical_name,d.country_name,fs.destination_airport,fs.outbound_date,fs.return_date,
+            rows = many(c, """SELECT fs.id AS flight_search_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
               fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.searched_at
               FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
               WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
@@ -622,14 +633,24 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     freshness = "fresh" if age_hours <= freshness_hours else "stale"
                 except Exception:
                     age_hours = None; freshness = "unverified"
+                cost_item = cost_by_itinerary.get(row.get("itinerary_id"))
+                budget = settings.get("domestic_budget_inr") if row.get("country_code") == "IN" else settings.get("international_budget_inr")
+                budget_assessment = qualify_budget(cost_item, budget, row["currency"])
                 explanation = list(assessment["reasons"])
                 explanation.append(f"Flight quote was retrieved at {row['searched_at']}.")
                 explanation.append(f"Freshness is {freshness}; threshold is {freshness_hours} hours.")
+                if budget_assessment["status"] == "within_budget":
+                    explanation.append("The saved matched flight-and-stay estimate is within the configured trip budget.")
+                elif budget_assessment["status"] == "over_budget":
+                    explanation.append("The saved matched flight-and-stay estimate exceeds the configured trip budget.")
+                else:
+                    explanation.append("Trip budget qualification is unknown: " + budget_assessment["reason"] + ".")
                 deals.append({**row,"assessment":assessment,"explanation":explanation,"fetched_at":row["searched_at"],
                     "observation_age_hours":round(age_hours,1) if age_hours is not None else None,
-                    "trip_cost_status":"not_calculated","freshness":freshness})
+                    "trip_cost_status":cost_item["cost_status"] if cost_item else "not_available",
+                    "cost_estimate":cost_item,"budget_qualification":budget_assessment,"freshness":freshness})
             deals.sort(key=lambda x: (0 if x["assessment"]["classification"]=="historical_deal" else 1, x["quoted_total"]))
-            return {"trip_id":trip_id,"items":deals[:limit],"note":"Phase 1 deal labels compare stored flight quotes only. Full-trip budget qualification, baggage and accommodation costs are not yet included; no result is a booking guarantee."}
+            return {"trip_id":trip_id,"items":deals[:limit],"note":"Airfare classification and trip-budget qualification are separate signals. Budget qualification uses only the latest saved matched flight-and-stay estimate in INR; missing, partial or non-INR evidence remains unknown. Estimates exclude ancillary expenses and are not all-in budgets or booking guarantees."}
 
     def _sync_estimate(trip_id: str, scopes: list[str], destination_ids: list[str] | None = None):
         destination_ids = list(dict.fromkeys(destination_ids or []))
