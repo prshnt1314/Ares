@@ -4,7 +4,7 @@ Next.js App Router frontend for Phase 1: trip creation/loading, destination disc
 
 ## Local development
 
-Start the FastAPI backend, copy `.dev.vars.example` to `.env.local`, and set `NEXT_PUBLIC_ARES_API_URL`. Then run `npm install` and `npm run dev`. Set backend `ARES_CORS_ORIGINS=http://localhost:3000` and `ARES_COOKIE_SECURE=false` locally.
+Start the FastAPI backend, copy `.env.local.example` to `.env.local`, and set `NEXT_PUBLIC_ARES_API_URL`; copy `.dev.vars.example` to `.dev.vars` for the Cloudflare local runtime. Then run `npm install` and `npm run dev`. Set backend `ARES_CORS_ORIGINS=http://localhost:3000` and `ARES_COOKIE_SECURE=false` locally.
 
 ## Cloudflare
 
