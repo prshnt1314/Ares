@@ -519,6 +519,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         return {"year": year, "region": "Karnataka", "max_leave_days": max_leave_days,
                 "date_flexibility_days": flexibility, "weekend_assumption": "Saturday and Sunday",
                 "holiday_source": calendar["source"], "holiday_source_date": calendar["source_date"],
+                "holiday_source_url": calendar.get("source_url"), "weekend_note": calendar.get("weekend_note"),
                 "holiday_count": len(holidays), "items": candidates[:80]}
 
     @app.post("/api/trips/{trip_id}/itineraries", status_code=201)
