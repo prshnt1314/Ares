@@ -91,6 +91,9 @@ CREATE TABLE IF NOT EXISTS flight_itinerary (
   total_duration_minutes INTEGER,
   airlines_json TEXT NOT NULL DEFAULT '[]',
   price_confidence TEXT NOT NULL DEFAULT 'unverified',
+  baggage_status TEXT NOT NULL DEFAULT 'unknown',
+  baggage_evidence_json TEXT NOT NULL DEFAULT '[]',
+  friction_json TEXT NOT NULL DEFAULT '{}',
   source_observation_id TEXT REFERENCES source_observation(id),
   UNIQUE(flight_search_id, provider_option_key)
 );
