@@ -50,7 +50,8 @@ Last recorded local validation for v1.2.0:
 - A pytest run previously timed out after displaying test progress; it is not counted as a passing run.
 - The local v1.2.0 source files were checked against the Git blob SHAs on GitHub `master`; all 61 tracked source/documentation files matched the packaged release exactly. This verifies the pushed source tree corresponds to the tested v1.2.0 package.
 - A GitHub Actions workflow (`.github/workflows/backend-ci.yml`) has been added on the checkpoint PR branch. It runs compileall and the unittest suite on Python 3.11 and 3.12 for pushes and pull requests.
-- The first hosted CI run compiled successfully on both versions but failed test discovery because test-only packages (`pytest` and `httpx2`) were not declared. `requirements-dev.txt` now declares these packages, and CI installs that file; the corrected hosted run is pending.
+- The first hosted CI run compiled successfully on both versions but failed test discovery because test-only packages (`pytest` and `httpx2`) were not declared. `requirements-dev.txt` now declares these packages, and CI installs that file.
+- The dependency-corrected hosted run passed all 44 tests on Python 3.12. Python 3.11 exposed a teardown race: the quota-guard test submitted an asynchronous sync job and removed its temporary SQLite directory before the worker had finished. Added an explicit `SyncManager.shutdown(wait=True)`, wired it to FastAPI shutdown, and updated the test to wait for the job to reach a terminal state and close the TestClient before cleaning its temporary database. The follow-up CI run is pending.
 - Corrected the API and `/health` version metadata from `1.1.0` to `1.2.0`, with a regression assertion in `tests/test_api.py`.
 
 **No production deployment has been performed.** Live provider credentials and a live Turso database have not been verified.
@@ -121,7 +122,7 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 ## 10. Immediate next actions
 
 1. Source upload is complete and verified against the tested v1.2.0 package.
-2. Keep the checkpoint synchronized with each implementation milestone and record exact validation evidence.
+2. Keep the checkpoint synchronized with each implementation milestone and record exact validation evidence. The current follow-up CI run includes the Python 3.11 async-job teardown fix.
 3. Close remaining Phase 1 gaps, prioritizing controlled live-provider/Turso verification, F4–F7, freshness, security, and sync operational safety.
 4. Fix SQLite connection ResourceWarnings and add regression tests for each new acceptance criterion.
 5. Start the Next.js frontend after backend acceptance; then proceed to Phase 2 true-cost/deal intelligence.
