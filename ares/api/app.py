@@ -689,10 +689,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
             rows=many(c,f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,d.latitude,d.longitude,d.airport_codes_json,d.image_url,
               MIN(sd.discovery_rank) AS discovery_rank, ds.desirability_score,ds.evidence_confidence,ds.score_version,ds.computed_at
-              FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
-              LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=sd.trip_search_id
-              WHERE sd.trip_search_id=? GROUP BY d.id ORDER BY {order} LIMIT ? OFFSET ?""",(trip_id,limit,offset))
-            total=c.execute("SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?",(trip_id,)).fetchone()[0]
+              FROM destination d
+              LEFT JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
+              LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=?
+              GROUP BY d.id ORDER BY {order},d.canonical_name ASC LIMIT ? OFFSET ?""",(trip_id,trip_id,limit,offset))
+            total=c.execute("SELECT COUNT(*) FROM destination").fetchone()[0]
             for r in rows: r["airport_codes"]=_json(r.pop("airport_codes_json"),[])
             return {"trip_id":trip_id,"total":total,"limit":limit,"offset":offset,"sort":sort,"items":rows}
 
@@ -1150,16 +1151,14 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 cf.origin_airport,cf.destination_airport,cf.depart_date,cf.return_date,
                 cf.trip_duration_days,cf.price,cf.currency,cf.stops,cf.provider_agent,
                 cf.found_at,cf.retrieved_at,cf.actual,cf.provider
-                FROM search_destination sd
-                JOIN destination d ON d.id=sd.destination_id
+                FROM destination d
                 LEFT JOIN cached_fare_observation cf ON cf.id=(
                     SELECT c2.id FROM cached_fare_observation c2
                     WHERE c2.destination_id=d.id AND c2.origin_airport=?
                     ORDER BY c2.found_at DESC,c2.price ASC LIMIT 1
                 )
-                WHERE sd.trip_search_id=?
-                ORDER BY sd.discovery_rank ASC,d.canonical_name ASC""",
-                (route_origin, trip_id))
+                ORDER BY d.canonical_name ASC""",
+                (route_origin,))
             return {"trip_id": trip_id, "origin_airport": route_origin,
                     "destinations_total": len(rows), "destinations_with_cached_fare": sum(1 for r in rows if r.get("price") is not None),
                     "items": rows,
