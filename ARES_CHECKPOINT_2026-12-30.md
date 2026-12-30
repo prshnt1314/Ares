@@ -4,7 +4,7 @@
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)  
 **Verified master baseline before this work:** `77904820b32e894e573f5f5d99478617fe234ca7` (PR #11 merge)  
 **Current implementation branch:** `feature/phase1-fare-radar-mvp`  
-**Current branch head at checkpoint:** see branch in GitHub; implementation is still under CI validation and PR review.
+**Current branch head at checkpoint:** `38f0480cf54c0ee4ccf45f73883c923b2d8c80b9`.
 
 ## 1. Product and architecture
 
@@ -24,7 +24,7 @@ ARES is a personal, single-household travel discovery and fare-intelligence app.
 | Phase | Status | Notes |
 |---|---|---|
 | Phase 0 — data feasibility | **Completed 29 Dec 2026** | Provider behaviour, return-token flight flow, weather and FX tested. Hotel extraction/occupancy limitations remain documented follow-ups only. |
-| Phase 1 — Fare Radar MVP | **Implementation in progress on this branch** | Backend foundations existed; this branch fixes fare-history and sync progress gaps and adds the first Next.js UI. Awaiting CI/PR review and live/deployment gates. |
+| Phase 1 — Fare Radar MVP | **Implementation complete on feature branch; PR review pending** | F1, F2, F3, basic F4, F17 and F18 are implemented with a Next.js frontend. Backend CI and Cloudflare frontend build pass. Live provider/Turso/staging validation remains a release gate. |
 | Phase 2 — True Cost and Deal Intelligence | Partially implemented ahead of sequence | Initial F4–F7 components exist; full acceptance is not claimed. |
 | Phase 3 — Personal Travel Intelligence | Not started | F8/F16. |
 | Phase 4 — Trip Planning | Not started | F9/F10. |
@@ -121,7 +121,9 @@ Cloudflare OpenNext config and frontend build workflow added. Local browser test
 - GitHub Actions backend workflow runs compileall and unittest on Python 3.11 and 3.12.
 - New tests cover fare-history route/date-level grouping, sync progress persistence and Argon2id admin-session lifecycle.
 - New frontend workflow runs the OpenNext Cloudflare build.
-- **Do not claim this branch passes until its latest backend and frontend CI runs are verified.**
+- Backend CI run `52713485338`: compile and 74 unit tests passed on Python 3.11 and 3.12.
+- Frontend CI run `52713453023`: Next.js 16.5.3 / OpenNext Cloudflare worker build passed.
+- `npm audit` reports four moderate findings in the OpenNext build-tool dependency tree and no high/critical findings after the Next.js update; do not apply its suggested major downgrade without evaluating the impact.
 - No live SerpApi calls, paid credits, live Turso verification, Cloudflare deployment or production browser E2E test has been performed by this branch.
 - Verify Turso migration 007 and schema compatibility before production.
 - Keep one backend worker/instance because sync executor and admin sessions are in process memory.
