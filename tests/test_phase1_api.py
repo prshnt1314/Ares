@@ -146,6 +146,35 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(r.json()['items'][0]['budget_qualification']['status'],'unknown')
         self.assertEqual(r.json()['items'][0]['budget_qualification']['reason'],'no_saved_cost_estimate')
 
+    def test_deal_comparisons_do_not_count_multiple_date_windows_from_same_fetch_date(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('dedupe-d1','Goa','India','IN','now','now')")
+            c.execute("""INSERT INTO flight_search
+                (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+                 adults,children,travel_class,currency,provider,searched_at)
+                VALUES('dedupe-current',?,'dedupe-d1','BLR','GOI','2027-04-12','2027-04-18',2,2,'economy','INR','test','2026-12-30T10:00:00Z')""",(self.trip,))
+            c.execute("""INSERT INTO flight_itinerary
+                (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
+                VALUES('dedupe-current-fi','dedupe-current','current',50000,'INR','round_trip',0)""")
+            for i,day in enumerate([1,2,3,4,5],start=1):
+                outbound=f"2027-04-{day:02d}"
+                from datetime import date,timedelta
+                ret=(date.fromisoformat(outbound)+timedelta(days=6)).isoformat()
+                fsid=f"dedupe-history-{i}"
+                c.execute("""INSERT INTO flight_search
+                    (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+                     adults,children,travel_class,currency,provider,searched_at)
+                    VALUES(?,?,'dedupe-d1','BLR','GOI',?,?,2,2,'economy','INR','test','2026-12-29T10:00:00Z')""",
+                    (fsid,self.trip,outbound,ret))
+                c.execute("""INSERT INTO flight_itinerary
+                    (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
+                    VALUES(?,?,?,60000,'INR','round_trip',0)""",(fsid,fsid,"history"))
+        response=self.client.get(f"/api/trips/{self.trip}/deals")
+        self.assertEqual(response.status_code,200,response.text)
+        deal=next(x for x in response.json()["items"] if x["itinerary_id"]=="dedupe-current-fi")
+        self.assertEqual(deal["assessment"]["classification"],"insufficient_history")
+        self.assertEqual(deal["evidence"]["comparable_observation_dates"],1)
+
     def test_trip_cost_estimates_match_party_dates_and_persist_snapshot(self):
         c=sqlite3.connect(self.db)
         try:
