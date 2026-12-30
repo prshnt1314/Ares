@@ -190,3 +190,12 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 - Added migration `006_cost_evidence_freshness.sql`, schema fields, GET cost-estimate and deals response fields, and unit/API regression coverage.
 - Existing snapshots without source timestamps remain unverified until regenerated. This is still partial flight-plus-stay evidence, not an all-in trip budget.
 - Post-merge PR #9 CI passed compile and unit tests on Python 3.11 and 3.12.
+
+
+### F5 baggage and journey-friction API — active feature branch
+
+- Branch: `feature/f5-friction-evidence-api`, based on verified master after PR #10 merge commit `c0dcd8e4e3bd482becd1fc336f823dc18b735c0a`.
+- Added `GET /api/trips/{trip_id}/journey-evidence` with optional destination filter.
+- Exposes baggage status and raw provider evidence, layovers, airport changes, overnight-connection uncertainty, source observation IDs and leg/segment evidence.
+- Summary distinguishes reported baggage from unknown baggage and partial/limited friction evidence.
+- Does not infer baggage allowances or overnight status; provider-supplied evidence is not independently verified.
