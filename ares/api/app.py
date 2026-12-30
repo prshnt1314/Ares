@@ -1137,6 +1137,34 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 },
                 "note": "Usable destination windows are calculated only when outbound arrival and return departure timestamps both carry explicit UTC offsets. Current provider records may contain outbound-only or naive local schedules; these are shown as partial/unknown, not guessed."}
 
+
+    @app.get("/api/trips/{trip_id}/cached-fares")
+    def trip_cached_fares(trip_id: str, origin: str | None = None):
+        """Return the latest cached fare observation for every destination in a trip."""
+        with connect() as c:
+            trip = one(c, "SELECT origin_airport FROM trip_search WHERE id=?", (trip_id,))
+            if not trip:
+                raise HTTPException(404, "Trip not found")
+            route_origin = (origin or trip["origin_airport"]).strip().upper()
+            rows = many(c, """SELECT d.id AS destination_id,d.canonical_name,d.country_name,
+                cf.origin_airport,cf.destination_airport,cf.depart_date,cf.return_date,
+                cf.trip_duration_days,cf.price,cf.currency,cf.stops,cf.provider_agent,
+                cf.found_at,cf.retrieved_at,cf.actual,cf.provider
+                FROM search_destination sd
+                JOIN destination d ON d.id=sd.destination_id
+                LEFT JOIN cached_fare_observation cf ON cf.id=(
+                    SELECT c2.id FROM cached_fare_observation c2
+                    WHERE c2.destination_id=d.id AND c2.origin_airport=?
+                    ORDER BY c2.found_at DESC,c2.price ASC LIMIT 1
+                )
+                WHERE sd.trip_search_id=?
+                ORDER BY sd.discovery_rank ASC,d.canonical_name ASC""",
+                (route_origin, trip_id))
+            return {"trip_id": trip_id, "origin_airport": route_origin,
+                    "destinations_total": len(rows), "destinations_with_cached_fare": sum(1 for r in rows if r.get("price") is not None),
+                    "items": rows,
+                    "note": "Cached Aviasales observations only; not live availability or a party-specific quote. Missing observations remain unavailable."}
+
     @app.get("/api/trips/{trip_id}/deals")
     def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
         from ares.pricing import duration_days, evaluate_fare

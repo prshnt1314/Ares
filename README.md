@@ -175,8 +175,11 @@ python scripts/refresh_cached_fares.py --database ares.sqlite
 ```
 
 Defaults are BLR origin, India market, INR currency, economy class and a
-seven-day trip duration. The refresh selects up to 8 India and 10 international
-destinations from the database. Rows are stored in
+seven-day trip duration. The refresh processes **every destination present in
+the destination master table**; there is no domestic or international shortlist
+cap. The Discover screen reads the latest cached observation for each
+destination in the current trip and shows an explicit no-cache state where no
+observation exists. Rows are stored in
 `cached_fare_observation` with provider-found and locally-retrieved timestamps.
 Only rows with a valid route/date/price/found timestamp are imported. Provider
 `actual` status is retained and must be respected by consumers.
