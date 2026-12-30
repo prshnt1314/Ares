@@ -159,3 +159,30 @@ are upserted by date. Re-running the importer updates the calendar without
 creating duplicate destination records. No SerpApi calls are made by either
 script. The curated catalogue is the current repository master, not a claim
 that all global destinations are covered.
+
+## Cached flight fare refresh (Travelpayouts)
+
+ARES can ingest cached Aviasales fare observations without issuing live flight
+searches. Configure `TRAVELPAYOUTS_TOKEN` only in the backend environment or
+local `.env`; never commit the token. The API returns prices found from user
+search activity, not guaranteed availability or a party-specific quote.
+
+Run a manual refresh (the script makes at most one cached-data request per
+selected destination; it does not call SerpApi):
+
+```bash
+python scripts/refresh_cached_fares.py --database ares.sqlite
+```
+
+Defaults are BLR origin, India market, INR currency, economy class and a
+seven-day trip duration. The refresh selects up to 8 India and 10 international
+destinations from the database. Rows are stored in
+`cached_fare_observation` with provider-found and locally-retrieved timestamps.
+Only rows with a valid route/date/price/found timestamp are imported. Provider
+`actual` status is retained and must be respected by consumers.
+
+The Aviasales Data API cache is based on Aviasales user searches and its
+documented retention varies by query (roughly 2–7 days). A successful empty
+response is a cache miss, not a reason to invoke a live-search provider.
+Hotel prices are not included in this integration; ARES must not infer hotel
+prices from flight data or show an unverified stay amount.
