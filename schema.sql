@@ -500,3 +500,19 @@ CREATE TABLE IF NOT EXISTS itinerary_expense (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_itinerary_expense_itinerary ON itinerary_expense(itinerary_id,expense_date);
+
+
+-- v1.10 release hardening: shared admin sessions and login throttling.
+-- Store only a SHA-256 digest of the bearer cookie, never the cookie itself.
+CREATE TABLE IF NOT EXISTS admin_session (
+  session_hash TEXT PRIMARY KEY,
+  expires_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_admin_session_expiry ON admin_session(expires_at);
+CREATE TABLE IF NOT EXISTS admin_login_attempt (
+  id TEXT PRIMARY KEY,
+  ip_hash TEXT NOT NULL,
+  attempted_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_admin_login_attempt_window ON admin_login_attempt(ip_hash,attempted_at);
