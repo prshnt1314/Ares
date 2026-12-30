@@ -11,7 +11,7 @@ All routes are under `/api`. Existing share/read and sync routes remain unchange
 
 - `GET /trips/{trip_id}/destinations` — destinations discovered for the trip.
 - `GET /trips/{trip_id}/fare-history` — append-only fare observations and comparable trend groups.
-- `GET /trips/{trip_id}/deals` — explainable fare-only deal assessment. Historical-deal labels require at least five comparable observation dates. This route does not yet use F4 cost snapshots for budget qualification.
+- `GET /trips/{trip_id}/deals` — explainable airfare classification plus a separate trip-budget qualification signal. Historical-deal labels require at least five comparable observation dates. The budget signal uses the latest saved cost-estimate batch and matches by flight itinerary.
 
 ## F4 — trip cost estimates
 
@@ -27,7 +27,7 @@ The response distinguishes:
 
 Each item includes `estimated_total`, component costs, source record IDs, confidence/occupancy/tax metadata, `estimate_completeness: partial`, and warnings. A hotel offer with unknown tax inclusion or unverified occupancy can be shown as a provisional component but is explicitly flagged. An offer with mismatched occupancy is excluded. Unspecified flight quote scope is excluded rather than assumed to be round-trip.
 
-These are partial known-cost estimates, not all-in holiday budgets. Meals, local transport, activities, baggage add-ons, visa, insurance, shopping and other ancillary costs are not included. The current API does not qualify an estimate against the household budget and does not label a destination as within budget. Currency conversion is not attempted; flight and stay records must already match the trip currency.
+These are partial known-cost estimates, not all-in holiday budgets. Meals, local transport, activities, baggage add-ons, visa, insurance, shopping and other ancillary costs are not included. The `/deals` route joins the latest saved cost-estimate batch to the matching flight itinerary and separately compares a complete flight-and-stay estimate with the configured domestic or international budget. A budget result is `within_budget` or `over_budget` only when both cost components are present, the budget is configured, and the trip currency is INR. Missing estimates, flight-only/stay-only estimates, missing budgets, and non-INR currencies return `unknown` with a reason; no currency conversion is inferred. The estimate remains partial and excludes ancillary expenses.
 
 Snapshots are append-only in `trip_cost_estimate`. Re-running the POST creates a new batch; GET returns the most recently created batch. No provider calls are made by these endpoints.
 
@@ -73,3 +73,8 @@ This is an evidence-management foundation, not an automated visa-policy lookup. 
 ## Schema and migrations
 
 The canonical `schema.sql` includes the append-only visa evidence table. Apply `migrations/005_visa_assessment_snapshots.sql` to an existing database; it is additive and safe to re-run.
+
+
+## F4 / F18 — budget-aware deal explanation (incremental)
+
+The deal response keeps airfare classification (`assessment.classification`) independent from `budget_qualification`. Each fare row may include the matching saved `cost_estimate`, `trip_cost_status`, and a `budget_qualification` object. The cost snapshot is matched using its flight itinerary ID from the latest saved batch. Domestic budget is selected for destination country code `IN`; otherwise the international budget is used. Qualification requires a saved `flight_and_stay` estimate in INR and a configured budget. Possible statuses are `within_budget`, `over_budget`, and `unknown`; `unknown` includes a reason such as no saved estimate, missing budget, partial cost components, or unsupported currency. This is not an all-in budget and does not alter the historical airfare deal label.
