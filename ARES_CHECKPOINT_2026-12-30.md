@@ -48,6 +48,7 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - Added `POST/GET /api/trips/{trip_id}/cost-estimates` and regression tests for matching, persistence and exclusion of unspecified flight quote scope.
 - Bumped API metadata to 1.3.0; added `API_DESIGN_V13.md` and `CHANGELOG_V13.md`.
 - This is an initial F4 baseline, not a complete all-in trip budget or deal qualification feature.
+- Hosted GitHub Actions on the feature branch passed compileall and all 46 unit tests on Python 3.11 and 3.12 (latest verified feature head before this checkpoint-only update).
 
 ## 3. Validation evidence and caveats
 
@@ -143,4 +144,4 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 
 ---
 
-**Status summary:** v1.2.0 backend baseline merged and CI-verified; v1.3.0 F4 initial implementation is in feature-branch review pending hosted CI; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
+**Status summary:** v1.2.0 backend baseline merged and CI-verified; v1.3.0 F4 initial implementation passes hosted CI (46 tests on Python 3.11 and 3.12) and is in PR review; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
