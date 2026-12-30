@@ -475,7 +475,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
             if not trip: raise HTTPException(404, "Trip not found")
             sql = """SELECT fs.id AS flight_search_id,fs.destination_id,d.canonical_name,d.country_name,fs.origin_airport,fs.destination_airport,
-              fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
+              fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fs.currency,fs.provider,fs.searched_at,fi.id AS itinerary_id,fi.quoted_total,
               fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence
               FROM flight_search fs JOIN destination d ON d.id=fs.destination_id JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
               WHERE fs.origin_airport=?"""
@@ -490,11 +490,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 try: duration = duration_days(row["outbound_date"], row["return_date"])
                 except Exception: duration = None
                 key = (row["destination_id"], row["origin_airport"], row["destination_airport"], row["outbound_date"][:7],
-                       duration, row["adults"], row["children"], row["quote_scope"], row["stops"], row["currency"])
+                       duration, row["adults"], row["children"], row["travel_class"] or "unknown", row["quote_scope"], row["stops"], row["currency"])
                 item = grouped.setdefault(key, {"destination_id":key[0],"destination":row["canonical_name"],
                     "origin_airport":key[1],"destination_airport":key[2],"travel_month":key[3],
-                    "trip_duration_days":duration,"adults":key[5],"children":key[6],
-                    "quote_scope":key[7],"stops":key[8],"currency":key[9],
+                    "trip_duration_days":duration,"adults":key[5],"children":key[6],"travel_class":key[7],
+                    "quote_scope":key[8],"stops":key[9],"currency":key[10],
                     "prices_by_date":{},"snapshot_count":0})
                 if row["quoted_total"] is not None:
                     item["snapshot_count"] += 1
@@ -761,24 +761,24 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
             current_duration = duration_days(trip["outbound_date"], trip["return_date"])
             rows = many(c, """SELECT fs.id AS flight_search_id,fi.id AS itinerary_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
-              fs.currency,fs.adults,fs.children,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.provider,fs.source_observation_id,fs.searched_at
+              fs.currency,fs.adults,fs.children,fs.travel_class,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.provider,fs.source_observation_id,fs.searched_at
               FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
               WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
             deals=[]
             for row in rows:
                 if row["quoted_total"] is None: continue
                 month = row["outbound_date"][5:7]
-                history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
+                history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
                   FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
                   WHERE fs.origin_airport=? AND fs.destination_airport=? AND substr(fs.outbound_date,6,2)=?
                     AND fs.currency=? AND fi.quoted_total IS NOT NULL AND fs.id<>?
-                  GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fi.quote_scope,fi.stops""",
+                  GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops""",
                   (trip["origin_airport"], row["destination_airport"], month, row["currency"], row.get("flight_search_id", "")))
                 comparable=[]
                 for h in history_rows:
                     try: days=duration_days(h["outbound_date"],h["return_date"])
                     except Exception: continue
-                    if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
+                    if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and (h["travel_class"] or "unknown")== (row["travel_class"] or "unknown") and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
                         comparable.append(float(h["quoted_total"]))
                 assessment=evaluate_fare(float(row["quoted_total"]),comparable)
                 freshness_hours = max(1, int(os.getenv("ARES_FARE_FRESH_HOURS", "24")))
