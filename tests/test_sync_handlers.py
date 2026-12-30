@@ -121,3 +121,68 @@ class ProviderCallLoggingTests(unittest.TestCase):
                 row=c.execute("SELECT provider,operation,status,error_message FROM api_call_log").fetchone()
             self.assertEqual(row[0:3], ("SerpApi","google_flights","failed"))
             self.assertIn("provider unavailable", row[3])
+
+
+class EmptyExploreSerp(FakeSerp):
+    def __init__(self, error=True):
+        super().__init__()
+        self.error=error
+    def search(self,params):
+        if params["engine"]=="google_travel_explore":
+            self.calls.append(params)
+            if self.error:
+                from ares.providers.serpapi import SerpApiError
+                raise SerpApiError('SerpApi error (HTTP 200): Empty results for departure_id: "BLR".')
+            return Result({"search_parameters":params,"destinations":[]})
+        return super().search(params)
+
+
+def test_empty_explore_error_uses_curated_catalog_without_failing_discovery():
+    with tempfile.TemporaryDirectory() as tmp:
+        db=db_with_trip(tmp); serp=EmptyExploreSerp(error=True)
+        h=ProviderSyncHandlers(serpapi=serp)
+        result=h.destination_discovery(db,"t1",lambda _:None)
+        assert result["fallback_used"] is True
+        assert result["destinations_linked"] == 18
+        assert result["discovery_source"] == "ares_curated_catalog_v1"
+        assert result["provider_warnings"][0]["code"] == "curated_fallback_used"
+        c=connect_database(db)
+        try:
+            assert c.execute("SELECT COUNT(*) FROM search_destination WHERE trip_search_id='t1'").fetchone()[0] == 18
+            assert c.execute("SELECT COUNT(*) FROM source_observation WHERE provider='ARES Curated Destination Catalog'").fetchone()[0] == 1
+            failed=c.execute("SELECT status,error_message FROM api_call_log WHERE operation='google_travel_explore'").fetchone()
+            assert failed["status"] == "failed"
+            assert "Empty results" in failed["error_message"]
+        finally: c.close()
+
+
+def test_curated_suggestions_do_not_trigger_paid_flight_or_hotel_calls_until_selected():
+    with tempfile.TemporaryDirectory() as tmp:
+        db=db_with_trip(tmp); serp=EmptyExploreSerp(error=True)
+        h=ProviderSyncHandlers(serpapi=serp)
+        h.destination_discovery(db,"t1",lambda _:None)
+        h.flights(db,"t1",lambda _:None)
+        h.stays(db,"t1",lambda _:None)
+        assert not any(x["engine"] in {"google_flights","google_hotels"} for x in serp.calls)
+        c=connect_database(db)
+        try:
+            did=c.execute("SELECT destination_id FROM search_destination WHERE trip_search_id='t1' ORDER BY discovery_rank LIMIT 1").fetchone()[0]
+        finally: c.close()
+        h.flights(db,"t1",lambda _:None,context={"destination_ids":[did]})
+        assert any(x["engine"]=="google_flights" for x in serp.calls)
+
+
+def test_empty_explore_payload_uses_same_curated_fallback():
+    with tempfile.TemporaryDirectory() as tmp:
+        db=db_with_trip(tmp); h=ProviderSyncHandlers(serpapi=EmptyExploreSerp(error=False))
+        result=h.destination_discovery(db,"t1",lambda _:None)
+        assert result["fallback_used"] is True
+        assert result["destinations_linked"] == 18
+
+
+def test_non_empty_explore_payload_does_not_use_curated_fallback():
+    with tempfile.TemporaryDirectory() as tmp:
+        db=db_with_trip(tmp); h=ProviderSyncHandlers(serpapi=FakeSerp())
+        result=h.destination_discovery(db,"t1",lambda _:None)
+        assert result["fallback_used"] is False
+        assert result["destinations_linked"] == 1
