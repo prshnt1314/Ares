@@ -121,7 +121,8 @@ def normalize_flights(payload, flight_search_id, source_observation_id, leg_type
             baggage_status = "provider_reported_extra_or_excluded"
         elif any(("included" in x.lower() or "allowance" in x.lower()) for x in baggage_evidence):
             baggage_status = "provider_reported_included"
-        layovers = [s.get("layover") for s in segs[:-1] if isinstance(s.get("layover"), dict)]
+        # Providers may attach the layover descriptor to either adjacent segment.
+        layovers = [s.get("layover") for s in segs if isinstance(s.get("layover"), dict)]
         airport_changes = []
         for previous, following in zip(segs, segs[1:]):
             arrival = (previous.get("arrival_airport") or {}).get("id")
