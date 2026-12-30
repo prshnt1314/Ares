@@ -484,6 +484,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     row = one(c, """SELECT * FROM visa_assessment_snapshot
                         WHERE trip_search_id=? AND destination_id=? AND passport_nationality=? AND travel_purpose='tourism'
                         ORDER BY recorded_at DESC LIMIT 1""", (trip_id,dest["destination_id"],nationality))
+                if row:
+                    row["entry_conditions"] = _json(row.pop("entry_conditions_json", None), [])
                 freshness = "unverified"
                 if row and row["visa_status"] != "unknown":
                     try:
