@@ -84,16 +84,26 @@ class SyncApiTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.db=Path(self.tmp.name)/'api.sqlite'
         c=sqlite3.connect(self.db); c.executescript((ROOT/'schema.sql').read_text()); c.close()
         self.client=TestClient(create_app(self.db,sync_username='syncuser',sync_password='syncpass',sync_handlers={'destination_discovery':lambda *args:{'found':2},'attractions':lambda *args:{'weather_forecast_rows':0}}))
+        self.client.__enter__()
         self.trip=self.client.post('/api/trips',json={'origin_airport':'BLR','outbound_date':'2027-04-12','return_date':'2027-04-18'}).json()['trip_id']
-    def tearDown(self): self.tmp.cleanup()
+    def tearDown(self):
+        self.client.__exit__(None,None,None)
+        self.tmp.cleanup()
     def test_sync_requires_auth_and_returns_job(self):
         self.assertEqual(self.client.post(f'/api/trips/{self.trip}/sync').status_code,401)
         token=base64.b64encode(b'syncuser:syncpass').decode()
         r=self.client.post(f'/api/trips/{self.trip}/sync',headers={'Authorization':'Basic '+token})
         self.assertEqual(r.status_code,202,r.text)
-        job=self.client.get(r.json()['status_url'],headers={'Authorization':'Basic '+token})
-        self.assertEqual(job.status_code,200)
-        self.assertIn(job.json()['status'],('queued','running','completed','completed_with_warnings','completed_with_errors'))
+        import time
+        deadline=time.monotonic()+5
+        job=None
+        while time.monotonic()<deadline:
+            job=self.client.get(r.json()['status_url'],headers={'Authorization':'Basic '+token})
+            self.assertEqual(job.status_code,200)
+            if job.json()['status'] not in ('queued','running'):
+                break
+            time.sleep(.02)
+        self.assertIn(job.json()['status'],('completed','completed_with_warnings','completed_with_errors','failed'))
     def test_sync_not_found(self):
         token=base64.b64encode(b'syncuser:syncpass').decode()
         self.assertEqual(self.client.post('/api/trips/missing/sync',headers={'Authorization':'Basic '+token}).status_code,404)
