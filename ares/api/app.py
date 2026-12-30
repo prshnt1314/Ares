@@ -69,7 +69,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
-    app = FastAPI(title="ARES Destination Intelligence API", version="1.1.0",
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.2.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
     # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
@@ -158,7 +158,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def health():
         try:
             with connect() as c: c.execute("SELECT 1")
-            return {"status":"ok", "service":"ares-api", "version":"1.1.0", "sync_auth_configured":bool(sync_username and sync_password)}
+            return {"status":"ok", "service":"ares-api", "version":"1.2.0", "sync_auth_configured":bool(sync_username and sync_password)}
         except HTTPException: raise
         except Exception as exc: raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
 
@@ -546,6 +546,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if latest: latest["summary"]=_json(latest.pop("summary_json"),{})
             return {"active_job":active,"latest_job":latest,"last_successful_sync_at":completed.get("finished_at") if completed else None,
                     "latest_failure":failed,"sync_mode":"on_demand_only"}
+
+    @app.on_event("shutdown")
+    def shutdown_sync_manager():
+        app.state.sync_manager.shutdown(wait=True)
 
     return app
 

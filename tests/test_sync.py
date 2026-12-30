@@ -48,13 +48,21 @@ class SyncManagerTests(unittest.TestCase):
 
     def test_legacy_sync_job_schema_is_upgraded_for_scope_metadata(self):
         legacy=str(Path(self.tmp.name)/"legacy.sqlite")
-        with sqlite3.connect(legacy) as c:
+        c=sqlite3.connect(legacy)
+        try:
             c.execute("CREATE TABLE trip_search(id TEXT PRIMARY KEY)")
             c.execute("CREATE TABLE sync_job(id TEXT PRIMARY KEY,trip_search_id TEXT,status TEXT,requested_at TEXT,started_at TEXT,finished_at TEXT,current_stage TEXT,progress_percent INTEGER,attempt INTEGER,error_message TEXT,summary_json TEXT)")
             c.execute("CREATE TABLE sync_job_task(id TEXT PRIMARY KEY,job_id TEXT,stage TEXT,status TEXT,started_at TEXT,finished_at TEXT,attempt INTEGER,error_message TEXT,result_json TEXT)")
-        SyncManager(legacy,handlers={})
-        with sqlite3.connect(legacy) as c:
+            c.commit()
+        finally:
+            c.close()
+        manager=SyncManager(legacy,handlers={})
+        manager.shutdown()
+        c=sqlite3.connect(legacy)
+        try:
             columns={row[1] for row in c.execute("PRAGMA table_info(sync_job)")}
+        finally:
+            c.close()
         self.assertIn("scope_json",columns); self.assertIn("destination_ids_json",columns)
 
     def test_prevent_duplicate_active_job(self):
