@@ -26,7 +26,7 @@ def test_database_mode_rejects_unknown_value(monkeypatch):
         database_target_from_env()
 
 
-def test_turso_connection_wraps_tuple_rows_as_named_rows(monkeypatch):
+def test_turso_serverless_connection_adapts_tuple_rows(monkeypatch):
     import sys
     import types
     from ares.database import connect_database
@@ -47,6 +47,8 @@ def test_turso_connection_wraps_tuple_rows_as_named_rows(monkeypatch):
     class FakeConnection:
         def __init__(self):
             self.closed = False
+            self.committed = False
+            self.rolled_back = False
         def execute(self, sql, parameters=()):
             return FakeCursor()
         def executemany(self, sql, parameters):
@@ -54,21 +56,17 @@ def test_turso_connection_wraps_tuple_rows_as_named_rows(monkeypatch):
         def cursor(self):
             return FakeCursor()
         def commit(self):
-            pass
+            self.committed = True
         def rollback(self):
-            pass
+            self.rolled_back = True
         def close(self):
             self.closed = True
-        def __enter__(self):
-            return self
-        def __exit__(self, *args):
-            return False
 
     fake_connection = FakeConnection()
-    fake_libsql = types.SimpleNamespace(
-        connect=lambda **kwargs: fake_connection
+    fake_module = types.SimpleNamespace(
+        connect=lambda *args, **kwargs: fake_connection
     )
-    monkeypatch.setitem(sys.modules, "libsql", fake_libsql)
+    monkeypatch.setitem(sys.modules, "turso_serverless", fake_module)
     monkeypatch.setenv("TURSO_AUTH_TOKEN", "test-token")
 
     conn = connect_database("libsql://example.turso.io")
@@ -80,5 +78,9 @@ def test_turso_connection_wraps_tuple_rows_as_named_rows(monkeypatch):
     assert row.keys() == ["id", "Name"]
     assert dict(row) == {"id": 7, "Name": "ARES"}
     assert conn.execute("SELECT id, name").fetchmany(1)[0]["name"] == "ARES"
+
+    with conn:
+        pass
+    assert fake_connection.committed
     conn.close()
     assert fake_connection.closed
