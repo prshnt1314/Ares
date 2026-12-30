@@ -25,6 +25,31 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(result["offers"][0]["occupancy_status"],"provider_unspecified")
         self.assertEqual(result["offers"][0]["price_state"],"occupancy_unverified")
 
+    def test_flight_baggage_and_journey_friction_are_evidence_based(self):
+        payload = {"search_parameters":{"currency":"INR"},
+            "best_flights":[{"price":50000,"type":"Round trip","flights":[
+                {"departure_airport":{"id":"BLR","time":"2027-04-12 08:00"},
+                 "arrival_airport":{"id":"DEL","time":"2027-04-12 10:30"},
+                 "duration":150,"extensions":["1 carry-on bag included","Checked baggage included"]},
+                {"departure_airport":{"id":"DEL","time":"2027-04-12 12:00"},
+                 "arrival_airport":{"id":"BKK","time":"2027-04-12 17:00"},
+                 "duration":240,"layover":{"duration":90,"name":"New Delhi"}}]}]}
+        result = normalize_flights(payload,"fs2","obs2")
+        itinerary = result["itineraries"][0]
+        self.assertEqual(itinerary["baggage_status"],"provider_reported_included")
+        self.assertIn("Checked baggage included",json.loads(itinerary["baggage_evidence_json"]))
+        friction = json.loads(itinerary["friction_json"])
+        self.assertEqual(friction["stops"],1)
+        self.assertEqual(friction["layovers"][0]["duration"],90)
+        self.assertEqual(friction["airport_changes"],[])
+        self.assertEqual(friction["overnight_connection"],"unknown")
+
+    def test_flight_baggage_defaults_to_unknown_without_evidence(self):
+        result = normalize_flights({"best_flights":[{"flights":[
+            {"departure_airport":{"id":"BLR"},"arrival_airport":{"id":"DXB"}}]}]},"fs3","obs3")
+        self.assertEqual(result["itineraries"][0]["baggage_status"],"unknown")
+        self.assertEqual(json.loads(result["itineraries"][0]["baggage_evidence_json"]),[])
+
     def test_weather_daily_arrays(self):
         payload={"daily":{"time":["2023-04-12"],"temperature_2m_mean":[28.5],
             "temperature_2m_min":[24.8],"temperature_2m_max":[31.6],"precipitation_sum":[0]}}
