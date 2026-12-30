@@ -50,6 +50,70 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(r.json()['items'][0]['assessment']['classification'],'insufficient_history')
         self.assertEqual(r.json()['items'][0]['trip_cost_status'],'not_calculated')
 
+    def test_trip_cost_estimates_match_party_dates_and_persist_snapshot(self):
+        c=sqlite3.connect(self.db)
+        try:
+            party_id=c.execute("SELECT id FROM travel_party WHERE trip_search_id=?",(self.trip,)).fetchone()[0]
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('cost-d1','Goa','India','IN','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('cost-sd1',?,'cost-d1','test')",(self.trip,))
+            c.execute("""INSERT INTO flight_search
+              (id,trip_search_id,destination_id,party_id,origin_airport,destination_airport,outbound_date,return_date,
+               adults,children,child_ages_json,currency,provider,searched_at)
+              VALUES('cost-fs1',?,'cost-d1',?,'BLR','GOI','2027-04-12','2027-04-18',2,2,'[8, 2]','INR','test','2026-12-29T10:00:00Z')""",
+              (self.trip,party_id))
+            c.execute("""INSERT INTO flight_itinerary
+              (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops,price_confidence)
+              VALUES('cost-fi1','cost-fs1','roundtrip',50000,'INR','round_trip',0,'provider_reported_unverified')""")
+            c.execute("""INSERT INTO accommodation_property
+              (id,canonical_name,provider,provider_property_id,created_at,updated_at)
+              VALUES('cost-p1','Family Stay','test','hotel-1','now','now')""")
+            c.execute("""INSERT INTO accommodation_destination
+              (property_id,destination_id,association_method,confidence,created_at)
+              VALUES('cost-p1','cost-d1','provider_search',0.95,'now')""")
+            c.execute("""INSERT INTO accommodation_offer
+              (id,property_id,trip_search_id,party_id,check_in,check_out,adults,children,child_ages_json,
+               total_price,currency,tax_status,occupancy_status,price_state,retrieved_at)
+              VALUES('cost-o1','cost-p1',?,?,'2027-04-12','2027-04-18',2,2,'[8, 2]',
+               30000,'INR','unknown','confirmed','observed','2026-12-29T10:00:00Z')""",
+              (self.trip,party_id))
+            c.commit()
+        finally:
+            c.close()
+        created=self.client.post(f"/api/trips/{self.trip}/cost-estimates")
+        self.assertEqual(created.status_code,201,created.text)
+        body=created.json()
+        self.assertEqual(body["snapshot_count"],1)
+        self.assertEqual(body["items"][0]["cost_status"],"flight_and_stay")
+        self.assertEqual(body["items"][0]["estimated_total"],80000)
+        self.assertEqual(body["items"][0]["estimate_completeness"],"partial")
+        self.assertTrue(any("tax inclusion is not confirmed" in x for x in body["items"][0]["warnings"]))
+        saved=self.client.get(f"/api/trips/{self.trip}/cost-estimates")
+        self.assertEqual(saved.status_code,200,saved.text)
+        self.assertEqual(saved.json()["batch_id"],body["batch_id"])
+        self.assertEqual(saved.json()["items"][0]["estimated_total"],80000)
+
+    def test_trip_cost_estimate_excludes_unspecified_flight_scope(self):
+        c=sqlite3.connect(self.db)
+        try:
+            party_id=c.execute("SELECT id FROM travel_party WHERE trip_search_id=?",(self.trip,)).fetchone()[0]
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('cost-d2','Unknown Route','India','now','now')")
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('cost-sd2',?,'cost-d2','test')",(self.trip,))
+            c.execute("""INSERT INTO flight_search
+              (id,trip_search_id,destination_id,party_id,origin_airport,destination_airport,outbound_date,return_date,
+               adults,children,child_ages_json,currency,provider,searched_at)
+              VALUES('cost-fs2',?,'cost-d2',?,'BLR','XYZ','2027-04-12','2027-04-18',2,2,'[8, 2]','INR','test','2026-12-29T10:00:00Z')""",
+              (self.trip,party_id))
+            c.execute("""INSERT INTO flight_itinerary
+              (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope)
+              VALUES('cost-fi2','cost-fs2','unknown',12000,'INR','provider_unspecified')""")
+            c.commit()
+        finally:
+            c.close()
+        result=self.client.post(f"/api/trips/{self.trip}/cost-estimates")
+        self.assertEqual(result.status_code,201,result.text)
+        self.assertEqual(result.json()["items"],[])
+        self.assertEqual(result.json()["unpriced_destinations"][0]["destination"],"Unknown Route")
+
     def test_invalid_sync_scope_rejected(self):
         import base64
         token=base64.b64encode(b"u:p").decode()
