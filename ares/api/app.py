@@ -774,12 +774,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     AND fs.currency=? AND fi.quoted_total IS NOT NULL AND fs.id<>?
                   GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops""",
                   (trip["origin_airport"], row["destination_airport"], month, row["currency"], row.get("flight_search_id", "")))
-                comparable=[]
+                comparable_by_date={}
                 for h in history_rows:
                     try: days=duration_days(h["outbound_date"],h["return_date"])
                     except Exception: continue
                     if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and (h["travel_class"] or "unknown")== (row["travel_class"] or "unknown") and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
-                        comparable.append(float(h["quoted_total"]))
+                        observation_date=h["observation_date"]
+                        price=float(h["quoted_total"])
+                        comparable_by_date[observation_date]=min(comparable_by_date.get(observation_date,price),price)
+                comparable=list(comparable_by_date.values())
                 assessment=evaluate_fare(float(row["quoted_total"]),comparable)
                 freshness_hours = max(1, int(os.getenv("ARES_FARE_FRESH_HOURS", "24")))
                 try:
