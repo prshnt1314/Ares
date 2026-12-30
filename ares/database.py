@@ -39,7 +39,7 @@ def connect_database(database: str | Path, timeout: int = 30):
         try:
             import libsql
         except ImportError as exc:
-            raise RuntimeError("Turso backend requires libsql-py. Install the optional 'turso' requirements.") from exc
+            raise RuntimeError("Turso is selected but the libsql-py driver is missing. Install runtime dependencies with: python -m pip install -r requirements.txt (using the same Python environment that runs Uvicorn).") from exc
         token = os.getenv("TURSO_AUTH_TOKEN", "").strip()
         if not token:
             raise RuntimeError("TURSO_AUTH_TOKEN is required when ARES_DATABASE_URL is a remote URL")
