@@ -18,9 +18,9 @@ Important limitation: this is flight-fare deal intelligence, not the full trip-c
 
 ## Scoped sync and provider usage
 
-- `GET /trips/{trip_id}/sync-estimate?scopes=destination_discovery,flights,stays` — administrator-authenticated preflight estimate for SerpApi calls.
+- `GET /trips/{trip_id}/sync-estimate?scopes=destination_discovery,flights,stays` — administrator-authenticated sync scope and destination-count preflight.
 - `POST /trips/{trip_id}/sync` — accepts optional JSON `{"scopes":[...],"destination_ids":[...],"confirm_over_quota":false}`. Omitted body retains the all-stage behavior. Supported scopes: `destination_discovery`, `flights`, `stays`, `attractions`, `scoring`. Selected destination refresh is supported for flights, stays, enrichment and scoring; destination discovery remains a full scan and cannot be combined with a selected-destination list.
-- If estimated SerpApi usage would exceed `SERPAPI_MONTHLY_LIMIT` (default 250), the API returns 409 unless `confirm_over_quota=true` is supplied.
+- The legacy paid-search quota gate has been retired; cached fare refreshes do not issue live flight searches.
 - `GET /usage/providers?month=YYYY-MM` — administrator-authenticated provider request usage, split into successful and failed requests.
 - `GET /sync-status?trip_id=` — administrator-authenticated global or trip-scoped current job, latest job, last successful sync and latest failure for the global sync indicator.
 

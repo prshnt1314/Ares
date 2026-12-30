@@ -41,7 +41,6 @@ class ShareCreate(BaseModel):
 class SyncRequest(BaseModel):
     scopes: list[str] = Field(default_factory=lambda: ["destination_discovery", "flights", "stays", "attractions", "scoring"], min_length=1)
     destination_ids: list[str] = Field(default_factory=list, max_length=100)
-    confirm_over_quota: bool = False
 
 class WatchlistCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
@@ -401,12 +400,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             item=one(c,"SELECT trip_search_id,destination_id FROM watchlist_item WHERE id=? AND active=1",(item_id,))
             if not item: raise HTTPException(404,"Watchlist item not found")
         try:
-            job_id=app.state.sync_manager.enqueue(item["trip_search_id"],["flights","stays","scoring"],[item["destination_id"]])
+            job_id=app.state.sync_manager.enqueue(item["trip_search_id"],["flights","scoring"],[item["destination_id"]])
         except RuntimeError as exc:
             raise HTTPException(409,"A sync is already queued or running for this trip") from exc
         except ValueError as exc:
             raise HTTPException(422,str(exc))
-        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh is on demand; alerts are evaluated when the completed sync is next read."}
+        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh checks cached fare observations only; no live flight or hotel searches are performed."}
 
     @app.get("/api/watchlist/alerts")
     def list_watchlist_alerts(trip_id: str | None = None, limit: int = Query(50,ge=1,le=200), _auth: bool = Depends(require_sync_auth)):
@@ -1252,24 +1251,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 placeholders = ",".join("?" for _ in destination_ids)
                 base_sql += f" AND destination_id IN ({placeholders})"; base_args.extend(destination_ids)
             destinations = c.execute(base_sql, base_args).fetchone()[0]
-            if destination_ids and destinations != len(destination_ids): raise HTTPException(422, "destination_ids must belong to this trip")
-            airport_sql = """SELECT COUNT(DISTINCT sd.destination_id) FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
-              WHERE sd.trip_search_id=? AND d.airport_codes_json<>'[]'"""
-            airport_args = [trip_id]
-            if destination_ids:
-                placeholders = ",".join("?" for _ in destination_ids)
-                airport_sql += f" AND sd.destination_id IN ({placeholders})"; airport_args.extend(destination_ids)
-            with_airports = c.execute(airport_sql, airport_args).fetchone()[0]
-            current_month = datetime.now(timezone.utc).strftime("%Y-%m")
-            used = c.execute("SELECT COALESCE(SUM(estimated_units),0) FROM api_call_log WHERE provider='SerpApi' AND substr(requested_at,1,7)=?", (current_month,)).fetchone()[0]
-        estimated = 0
-        if "destination_discovery" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += 1
-        if "flights" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += with_airports
-        if "stays" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += destinations
-        limit = int(os.getenv("SERPAPI_MONTHLY_LIMIT", "250"))
-        return {"month":current_month,"scopes":scopes,"destination_ids":destination_ids,"destinations_found":destinations,"flight_destinations":with_airports,
-                "estimated_serpapi_calls":estimated,"used_estimated_calls":int(used),"monthly_limit":limit,
-                "projected_usage":int(used)+estimated,"would_exceed_limit":int(used)+estimated>limit}
+            if destination_ids and destinations != len(destination_ids):
+                raise HTTPException(422, "destination_ids must belong to this trip")
+        return {"scopes":scopes,"destination_ids":destination_ids,"destinations_found":int(destinations),
+                "live_flight_searches":0,"live_hotel_searches":0,
+                "note":"ARES uses cached flight observations only. Hotel prices are unavailable until a supported cached source is added."}
 
     @app.get("/api/trips/{trip_id}/sync-estimate")
     def sync_estimate(trip_id: str, scopes: str = Query("destination_discovery,flights,stays,attractions,scoring"), destination_ids: str | None = None, _auth: bool = Depends(require_sync_auth)):
@@ -1291,8 +1277,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
               SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) AS failed_calls,
               SUM(estimated_units) AS estimated_units
               FROM api_call_log WHERE substr(requested_at,1,7)=? GROUP BY provider ORDER BY provider""", (month,))
-            return {"month":month,"providers":rows,"quota_limit":int(os.getenv("SERPAPI_MONTHLY_LIMIT","250")),
-                    "quota_note":"Usage includes recorded successful and failed provider requests. Provider integrations not yet instrumented may still be undercounted."}
+            return {"month":month,"providers":rows,
+                    "note":"Historical provider-call records are retained for auditability; new flight and hotel syncs do not issue live searches."}
 
     @app.post("/api/trips/{trip_id}/sync", status_code=202)
     def start_sync(trip_id: str, body: SyncRequest = SyncRequest(), _auth: bool = Depends(require_sync_auth)):
@@ -1302,8 +1288,6 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         if len(set(body.destination_ids)) != len(body.destination_ids): raise HTTPException(422, "destination_ids must be unique")
         if body.destination_ids and "destination_discovery" in body.scopes: raise HTTPException(422, "Destination discovery is a full scan; omit it when refreshing selected destinations")
         estimate = _sync_estimate(trip_id, body.scopes, body.destination_ids)
-        if estimate["would_exceed_limit"] and not body.confirm_over_quota:
-            raise HTTPException(409, "Estimated sync would exceed the configured monthly SerpApi limit; review the estimate and retry with confirm_over_quota=true if you want to proceed", headers={"X-Estimated-SerpApi-Calls":str(estimate["estimated_serpapi_calls"])})
         try:
             job_id = app.state.sync_manager.enqueue(trip_id, body.scopes, body.destination_ids)
         except KeyError:

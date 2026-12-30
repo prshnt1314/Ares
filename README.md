@@ -8,13 +8,14 @@ ARES is a personal, single-household travel discovery and fare-intelligence appl
 - Database: Turso/libSQL primary, SQLite local/reference.
 - Frontend: Next.js + TypeScript, deployed through OpenNext to Cloudflare.
 - Optional object storage: Cloudflare R2.
-- Provider adapters: SerpApi Google Travel Explore / Google Flights / Google Hotels, Open-Meteo, Frankfurter and optional Overpass.
+- Data sources: ARES curated destination catalogue, cached Travelpayouts/Aviasales fare observations, Open-Meteo, Frankfurter and optional Overpass.
 
 ## Phase 1 functionality
 
 - Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences and household traveller profile.
-- On-demand destination discovery with a maintained curated fallback when Google Travel Explore returns empty results; curated suggestions are explicitly labelled and are not live provider recommendations.
-- Paid Google Flights/Hotels searches are not automatically run for curated fallback suggestions; they run only after the user explicitly selects a destination. Flight searches use the configured default cabin.
+- On-demand destination discovery from the maintained ARES curated catalogue; suggestions are explicitly labelled and are not live provider recommendations.
+- Cached flight fare observations are imported separately from the Travelpayouts/Aviasales Data API. A cache miss remains unavailable; no live flight search is performed.
+- Hotel prices are unavailable until a supported cached source is integrated; no live hotel search or inferred price is used.
 - Append-only flight observations and route/month/duration/party-comparable fare history.
 - Explainable airfare classification, evidence timestamps, source observation IDs and freshness.
 - Partial flight-plus-accommodation estimates and budget qualification remain clearly labelled; they are not all-in trip budgets.
@@ -85,7 +86,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 - F5 baggage/friction and F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
 - F7 visa evidence is manually/source supplied and must be checked against official government sources.
 - Admin sessions and login rate limiting are in process memory. Run one backend worker/instance; use a shared session store and distributed rate limiting before horizontal scaling.
-- Live SerpApi verification, live Turso migration/transaction checks, Cloudflare deployment and end-to-end browser testing are not claimed by CI. No production deployment is included.
+- Live cached-fare coverage, live Turso migration/transaction checks, Cloudflare deployment and end-to-end browser testing are not claimed by CI. No production deployment is included.
 - When Google Travel Explore returns empty results, ARES displays suggestions from `data/destinations/curated_fallback_v1.json`. This catalog is maintained in-repository, origin-agnostic and not a live ranking; destination airport mappings are used only for a subsequent user-selected exact-date fare search.
 - Referral-code resolution is read-only; codes should be treated as bearer links and shared only with intended viewers.
 
@@ -107,7 +108,7 @@ Feature completion does not mean production release acceptance. Remaining work i
 - Keep one API worker/instance while the sync executor remains in-process. Persistent sessions do not make sync execution horizontally scalable.
 - Configure ARES_ADMIN_USERNAME, an Argon2id ARES_ADMIN_PASSWORD_HASH, ARES_COOKIE_SECURE=true, appropriate ARES_COOKIE_SAMESITE, exact ARES_CORS_ORIGINS, ARES_DATABASE_URL, and TURSO_AUTH_TOKEN.
 - Legacy HTTP Basic authentication remains a compatibility fallback when ARES_SYNC_PASSWORD is configured; remove that variable after confirming all clients use cookie sessions.
-- Provider integration tests are mocked. Live SerpApi coverage, live Turso behavior, Cloudflare deployment and end-to-end browser behavior require controlled environment verification.
+- Provider integration tests are mocked. Live cached-fare coverage, live Turso behavior, Cloudflare deployment and end-to-end browser behavior require controlled environment verification.
 - Hotel extraction and occupancy may be incomplete. F4 is not an all-in budget; baggage add-ons, meals, local transport, attractions, insurance, taxes and other items may remain unknown.
 - F5/F6 expose evidence and unknowns where provider schedules do not support reliable friction or usable-time calculations. F7 visa evidence must be checked against official government sources.
 - Season scoring is weather-only until crowd/closure sources are integrated. Forex estimates use reference FX plus explicit assumptions, not a card issuer quote. Trending signals are ARES-local search activity, not global demand.
@@ -156,7 +157,7 @@ python scripts/import_master_data.py
 The importer is idempotent: destination identity is resolved through the same
 resolver used by live discovery (IATA codes are stable keys), and calendar rows
 are upserted by date. Re-running the importer updates the calendar without
-creating duplicate destination records. No SerpApi calls are made by either
+creating duplicate destination records. No external fare or hotel searches are made by either
 script. The curated catalogue is the current repository master, not a claim
 that all global destinations are covered.
 
@@ -168,7 +169,7 @@ local `.env`; never commit the token. The API returns prices found from user
 search activity, not guaranteed availability or a party-specific quote.
 
 Run a manual refresh (the script makes at most one cached-data request per
-selected destination; it does not call SerpApi):
+selected destination; it does not issue a live flight or hotel search):
 
 ```bash
 python scripts/refresh_cached_fares.py --database ares.sqlite

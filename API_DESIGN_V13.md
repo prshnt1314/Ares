@@ -42,7 +42,7 @@ The destination window is elapsed stay time, not sightseeing time. Flight durati
 
 ## Sync and provider usage
 
-- `GET /trips/{trip_id}/sync-estimate` — administrator-authenticated SerpApi usage preflight.
+- `GET /trips/{trip_id}/sync-estimate` — administrator-authenticated sync scope and destination-count preflight.
 - `POST /trips/{trip_id}/sync` — on-demand sync with optional stage scopes and explicit over-quota confirmation.
 - `GET /usage/providers` and `GET /sync-status` — administrator-authenticated provider usage and sync status.
 
