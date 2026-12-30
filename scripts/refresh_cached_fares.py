@@ -26,7 +26,7 @@ def select_destinations(destinations: list[dict]) -> list[dict]:
 
 
 def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
-            trip_duration: int = 7, market: str = "in", currency: str = "inr") -> dict:
+            trip_duration: int = 7, market: str = "in", currency: str = "inr", progress=None) -> dict:
     conn = connect_database(database)
     try:
         execute_script(conn, SCHEMA.read_text(encoding="utf-8"))
@@ -38,7 +38,7 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
 
     domestic = [d for d in destinations if (d.get("country_name") or "").strip().casefold() == "india"]
     international = [d for d in destinations if (d.get("country_name") or "").strip().casefold() != "india"]
-    selected = domestic[:8] + international[:10]
+    selected = select_destinations(destinations)
     retrieved_at = utc_now()
     route_count = 0
     inserted = 0
@@ -47,10 +47,11 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
 
     conn = connect_database(database)
     try:
-        for destination in selected:
+        for index, destination in enumerate(selected, start=1):
             codes = json.loads(destination.get("airport_codes_json") or "[]")
             if not codes:
                 empty.append(destination["canonical_name"])
+                if progress: progress(f"Cached fares: {index}/{len(selected)} — no airport mapping for {destination['canonical_name']}")
                 continue
             code = str(codes[0]).strip().upper()
             try:
@@ -91,6 +92,8 @@ def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
                 conn.commit()
             except Exception as exc:
                 errors.append({"destination": destination["canonical_name"], "error": f"{type(exc).__name__}: {exc}"})
+            if progress:
+                progress(f"Cached fares: {index}/{len(selected)} — {destination['canonical_name']}")
         return {"destinations_selected": len(selected), "routes_fetched": route_count,
                 "observations_inserted": inserted, "destinations_without_airport": empty,
                 "errors": errors, "retrieved_at": retrieved_at,
