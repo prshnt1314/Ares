@@ -1188,6 +1188,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             deals=[]
             for row in rows:
                 if row["quoted_total"] is None: continue
+                # Preserve legacy records in storage, but do not surface the retired
+                # provider brand in current UI/API responses.
+                if str(row.get("provider") or "").casefold() == "serpapi":
+                    row["provider"] = "Legacy historical source"
                 month = row["outbound_date"][5:7]
                 history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
                   FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
