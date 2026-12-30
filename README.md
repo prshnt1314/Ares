@@ -5,7 +5,7 @@ ARES is a personal, single-household travel discovery and fare-intelligence appl
 ## Architecture
 
 - Backend: Python + FastAPI, intended for Render.
-- Database: Turso/libSQL primary, SQLite local/reference.
+- Database: Turso Cloud primary (official `turso_serverless` Python driver), SQLite local/reference.
 - Frontend: Next.js + TypeScript, deployed through OpenNext to Cloudflare.
 - Optional object storage: Cloudflare R2.
 - Data sources: ARES curated destination catalogue, cached Travelpayouts/Aviasales fare observations, Open-Meteo, Frankfurter and optional Overpass.
@@ -36,7 +36,7 @@ python -c "from ares.database import connect_database, execute_script; c=connect
 uvicorn ares.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-The runtime requirements include the Turso/libSQL driver, so the same dependency install supports both SQLite development and the production database backend. To use Turso locally, set `ARES_DATABASE_MODE=turso`, `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Keep all provider and database credentials in the backend deployment secret store.
+The runtime requirements include Turso's official Python remote driver (`turso_serverless`), so the same dependency install supports SQLite development and direct Turso Cloud access. To use Turso locally, set `ARES_DATABASE_MODE=turso`, `ARES_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Keep all provider and database credentials in the backend deployment secret store.
 
 ### Production backend deployment (Render)
 
@@ -48,7 +48,7 @@ The runtime requirements include the Turso/libSQL driver, so the same dependency
 - Keep one backend worker while the sync executor is in-process. Persistent database sessions do not make sync execution horizontally scalable.
 - Leave `ARES_DB_PATH` unset in production; it is only for local SQLite mode.
 
-The backend validates the selected database mode and required Turso settings at startup. If the Turso driver is missing, the error points to the exact runtime install command and reminds you to use the same Python environment as Uvicorn.
+The backend validates the selected database mode and required Turso settings at startup. Production connects directly to Turso Cloud through the official `turso_serverless` Python DB-API driver over HTTPS; local development remains on Python's built-in SQLite driver. A small row adapter preserves ARES's existing named-column access without relying on `libsql-py`'s unimplemented `row_factory`.
 
 Generate an Argon2id admin password hash:
 
@@ -150,7 +150,7 @@ python scripts/import_master_data.py --dry-run
 python scripts/import_master_data.py --database ares.sqlite
 ```
 
-Load the same CSVs into Turso (install `requirements-turso.txt` first):
+Load the same CSVs into Turso (install `requirements.txt` first):
 
 ```bash
 # PowerShell
