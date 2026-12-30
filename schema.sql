@@ -366,6 +366,8 @@ CREATE TABLE IF NOT EXISTS trip_cost_estimate (
   estimated_total REAL NOT NULL,
   cost_status TEXT NOT NULL,
   assumptions_json TEXT NOT NULL DEFAULT '[]',
+  flight_observed_at TEXT,
+  accommodation_observed_at TEXT,
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_trip_cost_estimate_batch ON trip_cost_estimate(batch_id);
