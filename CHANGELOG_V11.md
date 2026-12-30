@@ -1,7 +1,7 @@
 # ARES v1.1.0 — Provider-to-database sync handlers
 
 ## What changed
-- Wired SerpApi Google Travel Explore, Google Flights and Google Hotels to the existing five-stage sync pipeline when `SERPAPI_KEY` is configured.
+- Previously wired paid travel-search stages; these adapters have since been retired in favour of curated destination discovery and cached flight fare ingestion.
 - Added a provider sync handler module that resolves destinations, stores source observations, normalizes and persists flights/hotel offers, and preserves unknown tax/occupancy states.
 - Added Open-Meteo forecast and Frankfurter reference FX persistence to destination enrichment.
 - Added opt-in Overpass attraction enrichment (`ARES_OVERPASS_ENABLED=true`) with cache/rate limiting inherited from the existing client.
@@ -9,7 +9,7 @@
 - Added mocked integration tests for discovery, flight, hotel, weather and FX persistence/idempotency.
 
 ## Configuration
-- `SERPAPI_KEY`: enables destination discovery, flights and hotel stages. No key means those stages are visibly skipped.
+- The legacy paid-search credential is no longer required or read by ARES.
 - `ARES_OVERPASS_ENABLED`: defaults to false; enable only after setting a descriptive `ARES_OVERPASS_USER_AGENT` and considering public service capacity.
 - `ARES_OVERPASS_USER_AGENT`: identify the application and provide a real contact address.
 - `ARES_DATABASE_URL` + `TURSO_AUTH_TOKEN`: optional Turso/libSQL backend from v1.0.

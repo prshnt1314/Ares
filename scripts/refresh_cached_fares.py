@@ -20,6 +20,11 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def select_destinations(destinations: list[dict]) -> list[dict]:
+    """Return the full destination master without domestic/international caps."""
+    return list(destinations)
+
+
 def refresh(database: str, client: TravelpayoutsClient, origin: str = "BLR",
             trip_duration: int = 7, market: str = "in", currency: str = "inr") -> dict:
     conn = connect_database(database)

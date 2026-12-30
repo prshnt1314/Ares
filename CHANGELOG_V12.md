@@ -7,7 +7,7 @@
 - Explainable fare deal assessment endpoint with historical percentile/median comparisons, sample-size confidence, explicit `insufficient_history` classification and freshness state.
 - Scoped sync jobs: request only destination discovery, flights, stays, enrichment or scoring stages; optionally restrict flight/stay/enrichment/scoring stages to selected destinations.
 - Global sync status endpoint for current job, latest job, last successful sync and latest failure.
-- Sync preflight estimate for SerpApi calls, configurable monthly limit and explicit confirmation when projected usage exceeds the limit.
+- Former paid-search quota preflight; retired when ARES moved to cached flight observations.
 - Provider request usage ledger for successful and failed provider calls; monthly usage endpoint.
 - Additive schema and migration for settings, household profile and provider usage.
 

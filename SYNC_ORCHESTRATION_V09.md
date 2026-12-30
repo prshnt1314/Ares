@@ -50,7 +50,7 @@ handler(database_path: str, trip_id: str, progress_callback: Callable) -> dict
 
 Supported keys: `destination_discovery`, `flights`, `stays`, `attractions`, `scoring`.
 
-The scoring handler is built in. External provider adapters are intentionally not faked: if an adapter is absent, its stage is skipped with reason `provider_or_stage_handler_not_configured`. This release therefore provides the orchestration framework, not a claim that live SerpApi/Overpass refreshes are fully wired end-to-end.
+The scoring handler is built in. External provider adapters are intentionally not faked: if an adapter is absent, its stage is skipped with reason `provider_or_stage_handler_not_configured`. The current release uses the curated ARES catalogue and cached fare ingestion; live flight and hotel searches are not part of the sync workflow.
 
 ## Deployment boundaries / production hardening
 

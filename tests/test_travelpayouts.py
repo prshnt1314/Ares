@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from ares.providers.travelpayouts import TravelpayoutsClient, TravelpayoutsError
+from scripts.refresh_cached_fares import select_destinations
 
 
 class FakeResponse:
@@ -18,6 +19,14 @@ class FakeResponse:
 
 
 class TravelpayoutsClientTests(unittest.TestCase):
+    def test_refresh_selection_includes_every_destination(self):
+        destinations = [
+            {"id": str(i), "country_name": "India" if i < 9 else "Japan"}
+            for i in range(18)
+        ]
+        selected = select_destinations(destinations)
+        self.assertEqual([d["id"] for d in selected], [str(i) for i in range(18)])
+
     def test_cached_latest_prices_request_and_rows(self):
         captured = {}
         def opener(request, timeout):

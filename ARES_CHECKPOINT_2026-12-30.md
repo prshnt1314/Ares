@@ -33,7 +33,7 @@ ARES is a personal, single-household travel discovery and fare-intelligence app.
 
 Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 completed with these caveats:
 
-- SerpApi return-token flights succeeded in 4/4 tested cases (BLR–Goa, Jaipur, Bangkok and Kuala Lumpur).
+- Earlier live-flight provider validation covered 4/4 test routes; these live-search integrations have since been retired.
 - Passenger comparison was tested.
 - Open-Meteo historical weather was tested for four destinations; it is historical weather, not a 2027 forecast.
 - Frankfurter reference FX was tested; historical date may shift to the prior business day.
@@ -45,7 +45,7 @@ Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 complete
 - v0.1–v0.8: data foundation, normalization, persistence, identity, enrichment, scoring and API.
 - v0.9: durable on-demand sync orchestration.
 - v1.0: Turso/libSQL support (not live-verified).
-- v1.1: SerpApi/Open-Meteo/Frankfurter/optional Overpass provider adapters (mocked automated tests).
+- v1.1: Earlier travel-search adapters; current active sources are cached Travelpayouts fares, Open-Meteo, Frankfurter and optional Overpass.
 - v1.2: settings, household profile, fare history, deal assessment, scoped sync, quota preflight, sync status, append-only fare snapshots and migrations.
 - PR #3: backend CI and cleanup.
 - PR #4: initial partial F4 trip-cost estimates.
@@ -125,7 +125,7 @@ Cloudflare OpenNext config and frontend build workflow added. Local browser test
 - Backend CI run `52713485338`: compile and 74 unit tests passed on Python 3.11 and 3.12.
 - Frontend CI run `52713453023`: Next.js 16.5.3 / OpenNext Cloudflare worker build passed.
 - `npm audit` reports four moderate findings in the OpenNext build-tool dependency tree and no high/critical findings after the Next.js update; do not apply its suggested major downgrade without evaluating the impact.
-- No live SerpApi calls, paid credits, live Turso verification, Cloudflare deployment or production browser E2E test has been performed by this branch.
+- No live cached-fare coverage, live Turso verification, Cloudflare deployment or production browser E2E test has been performed by this branch.
 - Verify Turso migration 007 and schema compatibility before production.
 - Keep one backend worker/instance because sync executor and admin sessions are in process memory.
 - Use exact CORS origins and HTTPS Secure cookies. A custom same-site frontend/API domain is preferable; cross-site cookies may be blocked by browser privacy controls.

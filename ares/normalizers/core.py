@@ -1,4 +1,4 @@
-"""Pure-Python normalizers for the ARES Phase 0 SerpApi/Open-Meteo/Frankfurter payloads.
+"""Pure-Python normalizers for retained travel observations and public data providers.
 
 No network access and no database writes occur here. Functions return normalized
 records so callers can persist them transactionally and retain raw JSON separately.
@@ -144,7 +144,7 @@ def normalize_flights(payload, flight_search_id, source_observation_id, leg_type
             "friction_json": json.dumps(friction, ensure_ascii=False),
             "provider_option_key": f"{group}:{idx}",
             "quoted_total": price, "currency": currency,
-            # SerpApi labels these options "Round trip"; preserve the provider's
+            # Legacy flight payloads label these options "Round trip"; preserve the provider's
             # stated scope, but don't infer taxes or add prices from return-token calls.
             "quote_scope": "provider_round_trip_label" if opt.get("type") == "Round trip" else "provider_unspecified",
             "stops": as_int(stops),
@@ -192,7 +192,7 @@ def normalize_hotels(payload, trip_search_id, destination_id, party_id,
             "rating": as_float(p.get("overall_rating") or p.get("rating")),
             "image_url": ((p.get("images") or [{}])[0].get("thumbnail")),
             "provider_property_id": prop_id,
-            "provider": "SerpApi Google Hotels", "created_at": now, "updated_at": now
+            "provider": "Legacy hotel provider", "created_at": now, "updated_at": now
         })
         offers.append({
             "id": uid("offer"), "property_id": properties[-1]["id"], "provider_property_key": prop_id,

@@ -1,19 +1,17 @@
-"""Default provider-to-database handlers for ARES on-demand trip sync.
+"""Default provider-to-database handlers for ARES on-demand sync.
 
-The handlers deliberately retain raw provider payload hashes and normalize into the
-existing schema. They make no claims about taxes, occupancy, live availability, or
-forecast reliability beyond what each provider actually returns.
+Destination discovery uses the maintained ARES catalogue. Flight observations are
+hydrated separately from the cached Travelpayouts data API by the manual refresh
+script; this sync pipeline never issues live flight or hotel searches.
 """
 from __future__ import annotations
 import hashlib, json, os
 from datetime import datetime, timezone
 from pathlib import Path
-from ares.database import connect_database, execute_script, is_remote_database
+from ares.database import connect_database
 from ares.repositories.sqlite_repository import SQLiteRepository
 from ares.identity import DestinationResolver
-from ares.normalizers.core import (make_observation, normalize_explore, normalize_flights,
-    normalize_hotels, normalize_weather, normalize_fx)
-from ares.providers.serpapi import SerpApiClient, SerpApiError
+from ares.normalizers.core import make_observation, normalize_explore, normalize_weather, normalize_fx
 from ares.providers.open_meteo import OpenMeteoClient
 from ares.providers.frankfurter import FrankfurterClient
 from ares.providers.overpass import OverpassClient
@@ -36,12 +34,11 @@ def _observation(repo, provider, kind, payload, request_key, elapsed=None, trip_
     details=dict(metadata or {})
     if elapsed is not None: details["elapsed_seconds"]=elapsed
     obs["metadata_json"]=json.dumps(details)
-    with repo.transaction() as c:
-        repo.insert_observation(c,obs)
+    with repo.transaction() as c: repo.insert_observation(c,obs)
     return obs["id"]
 
 def _tracked_call(db, trip_id, provider, operation, fn):
-    """Record both successful and failed provider requests for quota accounting."""
+    """Record successful and failed calls to remaining non-flight providers."""
     call_id = "call_" + hashlib.sha256(f"{trip_id}|{provider}|{operation}|{_now()}".encode()).hexdigest()[:20]
     requested_at = _now()
     try:
@@ -62,16 +59,6 @@ def _tracked_call(db, trip_id, provider, operation, fn):
         finally: c.close()
         raise
 
-def _fare_search_destinations(destinations, destination_ids=None):
-    """Keep automatic fare searches within the product's 5 international / 3 India cap."""
-    if destination_ids:
-        requested=set(destination_ids)
-        destinations=[d for d in destinations if d["id"] in requested]
-    domestic=[d for d in destinations if (d.get("country_name") or "").strip().casefold()=="india"]
-    international=[d for d in destinations if (d.get("country_name") or "").strip().casefold()!="india"]
-    return domestic[:3] + international[:5]
-
-
 def _destination_rows(db, trip_id, destination_ids=None):
     c=connect_database(db)
     try:
@@ -85,9 +72,8 @@ def _destination_rows(db, trip_id, destination_ids=None):
     finally: c.close()
 
 class ProviderSyncHandlers:
-    def __init__(self, serpapi=None, open_meteo=None, frankfurter=None, overpass=None,
+    def __init__(self, open_meteo=None, frankfurter=None, overpass=None,
                  overpass_enabled=False, raw_payloads_enabled=False):
-        self.serpapi=serpapi or SerpApiClient()
         self.open_meteo=open_meteo or OpenMeteoClient()
         self.frankfurter=frankfurter or FrankfurterClient()
         self.overpass=overpass or OverpassClient(endpoint=os.getenv("OVERPASS_ENDPOINT","https://overpass-api.de/api/interpreter"),
@@ -96,127 +82,50 @@ class ProviderSyncHandlers:
         self.raw_payloads_enabled=raw_payloads_enabled
 
     def destination_discovery(self, db, trip_id, progress):
-        trip,party=_trip_and_party(db,trip_id); repo=_repo(db); resolver=DestinationResolver(repo)
-        params={"engine":"google_travel_explore","departure_id":trip["origin_airport"],
-          "outbound_date":trip["outbound_date"],"return_date":trip["return_date"],
-          "currency":trip["currency"],"hl":"en","gl":"in"}
-        progress("Searching destination candidates from " + trip["origin_airport"])
-        provider_error=None
-        response=None
-        try:
-            response=_tracked_call(db,trip_id,"SerpApi","google_travel_explore",lambda:self.serpapi.search(params))
-            payload=response.payload
-        except SerpApiError as exc:
-            # Fall back only for the known empty-results response. Authentication,
-            # quota and transport failures must remain visible as hard failures.
-            if "Empty results for departure_id" not in str(exc):
-                raise
-            provider_error=str(exc)
-            payload={"destinations":[]}
-        provider_rows=normalize_explore(payload,trip_id,"pending","serpapi_google_travel_explore")
-        used_fallback=not provider_rows
-        if used_fallback:
-            if response is not None:
-                _observation(repo,"SerpApi","google_travel_explore",payload,"sync:explore",response.elapsed_seconds,trip_id=trip_id)
-            catalog=json.loads((ROOT/"data"/"destinations"/"curated_fallback_v1.json").read_text(encoding="utf-8"))
-            payload={"destinations":catalog["destinations"]}
-            source_name="ares_curated_catalog_v1"
-            oid=_observation(repo,"ARES Curated Destination Catalog","curated_destination_catalog",payload,
-                "sync:curated-destinations:v1",metadata={"catalog_version":catalog["version"],
-                "catalog_updated_at":catalog["updated_at"],"provider_error":provider_error})
-            rows=normalize_explore(payload,trip_id,oid,source_name)
-        else:
-            source_name="serpapi_google_travel_explore"
-            oid=_observation(repo,"SerpApi","google_travel_explore",payload,"sync:explore",response.elapsed_seconds,trip_id=trip_id)
-            rows=normalize_explore(payload,trip_id,oid,source_name)
+        _trip, _party = _trip_and_party(db,trip_id)
+        repo=_repo(db); resolver=DestinationResolver(repo)
+        catalog=json.loads((ROOT/"data"/"destinations"/"curated_fallback_v1.json").read_text(encoding="utf-8"))
+        payload={"destinations":catalog["destinations"]}
+        oid=_observation(repo,"ARES Curated Destination Catalog","curated_destination_catalog",payload,
+            "sync:curated-destinations:v1",metadata={"catalog_version":catalog["version"],"catalog_updated_at":catalog["updated_at"]})
+        rows=normalize_explore(payload,trip_id,oid,"ares_curated_catalog_v1")
         created=0; ambiguous=0
         for row in rows:
-            # Preserve provider's canonical destination ID as an external identity.
             resolved=resolver.resolve(row.get("canonical_name"),row.get("country_name"),
-              provider=None if used_fallback else "serpapi_google_travel_explore",
-              external_id=None if used_fallback else row.get("provider_destination_id"),
-              airport_code=row.get("airport_code"),latitude=row.get("latitude"),longitude=row.get("longitude"),
-              image_url=row.get("image_url"),source=source_name)
+                airport_code=row.get("airport_code"),latitude=row.get("latitude"),longitude=row.get("longitude"),
+                image_url=row.get("image_url"),source="ares_curated_catalog_v1")
             did=resolved["destination_id"]
             if not did: ambiguous+=1; continue
             row["destination_id"]=did
             with repo.transaction() as c: repo.upsert_search_destination(c,row)
             created+=1
-        progress(f"Destination scan complete: {created} linked, {ambiguous} ambiguous")
+        progress(f"Loaded curated destination catalogue: {created} linked, {ambiguous} ambiguous")
         warnings=[]
-        if used_fallback:
-            reason=provider_error or "SerpApi returned no destination candidates"
-            warnings.append({"code":"curated_fallback_used","message":f"{reason}. Showing curated destination suggestions; these are not live provider recommendations or fare quotes.","discovery_source":source_name,"catalog_version":catalog["version"]})
         if ambiguous: warnings.append({"message":f"{ambiguous} destination candidates could not be resolved"})
-        return {"provider":"SerpApi","discovery_source":source_name,"fallback_used":used_fallback,
+        return {"provider":"ARES Curated Destination Catalog","discovery_source":"ares_curated_catalog_v1",
             "destinations_returned":len(rows),"destinations_linked":created,"identity_ambiguous":ambiguous,
             "observation_id":oid,"provider_warnings":warnings}
 
     def flights(self, db, trip_id, progress, context=None):
-        trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
-        destinations=_fare_search_destinations(destinations,(context or {}).get("destination_ids"))
-        settings_conn=connect_database(db)
+        """Report cached observation availability; never invoke a live flight search."""
+        _trip, _party = _trip_and_party(db,trip_id)
+        c=connect_database(db)
         try:
-            settings_row=settings_conn.execute("SELECT default_travel_class FROM app_settings WHERE id=1").fetchone()
-            travel_class=(dict(settings_row).get("default_travel_class") if settings_row else None) or "economy"
-        finally:
-            settings_conn.close()
-        provider_travel_class={"economy":1,"premium_economy":2,"business":3,"first":4}.get(travel_class,1)
-        searched=0; itineraries=0; skipped=[]
-        for index,d in enumerate(destinations):
-            codes=json.loads(d.get("airport_codes_json") or "[]")
-            if not codes:
-                skipped.append(d["id"]); continue
-            code=str(codes[0]).upper()
-            params={"engine":"google_flights","departure_id":trip["origin_airport"],"arrival_id":code,
-              "outbound_date":trip["outbound_date"],"return_date":trip["return_date"],"adults":party["adults"],
-              "children":party["children"],"currency":trip["currency"],"travel_class":provider_travel_class,"hl":"en","gl":"in"}
-            progress(f"Searching flights for {d['canonical_name']} ({index+1}/{len(destinations)})")
-            response=_tracked_call(db,trip_id,"SerpApi","google_flights",lambda:self.serpapi.search(params)); payload=response.payload
-            oid=_observation(repo,"SerpApi","google_flights",payload,f"sync:flights:{d['id']}",response.elapsed_seconds,trip_id=trip_id)
-            fsid="fs_"+hashlib.sha256(f"{trip_id}|{d['id']}|{code}|{oid}".encode()).hexdigest()[:24]
-            fs={"id":fsid,"trip_search_id":trip_id,"destination_id":d["id"],"party_id":party["id"],
-              "origin_airport":trip["origin_airport"],"destination_airport":code,"outbound_date":trip["outbound_date"],
-              "return_date":trip["return_date"],"adults":party["adults"],"children":party["children"],
-              "child_ages_json":party.get("child_ages_json") or "[]","travel_class":travel_class,"currency":trip["currency"],
-              "provider":"SerpApi","searched_at":_now(),"source_observation_id":oid}
-            with repo.transaction() as c: repo.insert_flight_search(c,fs)
-            normalized=normalize_flights(payload,fsid,oid,"outbound")
-            with repo.transaction() as c: repo.insert_flight_results(c,normalized)
-            searched+=1; itineraries+=len(normalized["itineraries"])
-            progress(f"Flights searched: {searched}/{len(destinations)}")
-        warnings = ([{"message":f"{len(skipped)} destinations skipped because no airport code was mapped"}] if skipped else [])
-        if not destinations:
-            warnings.append({"code":"no_destinations_within_search_cap","message":"No destinations were eligible for automatic flight searches."})
-        if searched and itineraries == 0: warnings.append({"message":"Flight searches completed but the provider returned no itineraries"})
-        return {"flight_searches":searched,"itineraries":itineraries,"destinations_without_airport_code":len(skipped),"provider_warnings":warnings}
+            rows=c.execute("""SELECT COUNT(DISTINCT d.id) AS total,
+                COUNT(DISTINCT CASE WHEN cf.id IS NOT NULL THEN d.id END) AS with_fares
+                FROM destination d
+                JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
+                LEFT JOIN cached_fare_observation cf ON cf.destination_id=d.id AND cf.origin_airport=?""",
+                (trip_id,_trip["origin_airport"])).fetchone()
+            return {"destinations":int(rows["total"] or 0),"destinations_with_cached_fares":int(rows["with_fares"] or 0),
+                "source":"Travelpayouts cached observations","note":"Cached fares are hydrated by scripts/refresh_cached_fares.py; no live flight search is performed."}
+        finally: c.close()
 
     def stays(self, db, trip_id, progress, context=None):
-        trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
-        destinations=_fare_search_destinations(destinations,(context or {}).get("destination_ids"))
-        searched=0; properties=0; offers=0
-        for d in destinations:
-            params={"engine":"google_hotels","q":f"Hotels in {d['canonical_name']}, {d.get('country_name') or ''}".strip(" ,"),
-              "check_in_date":trip["outbound_date"],"check_out_date":trip["return_date"],"adults":party["adults"],
-              "children":party["children"],"currency":trip["currency"],"hl":"en","gl":"in"}
-            ages=json.loads(party.get("child_ages_json") or "[]")
-            if ages: params["children_ages"]=",".join(str(x) for x in ages)
-            progress(f"Searching stays for {d['canonical_name']} ({searched+1}/{len(destinations)})")
-            response=_tracked_call(db,trip_id,"SerpApi","google_hotels",lambda:self.serpapi.search(params)); payload=response.payload
-            oid=_observation(repo,"SerpApi","google_hotels",payload,f"sync:hotels:{d['id']}",response.elapsed_seconds,trip_id=trip_id)
-            normalized=normalize_hotels(payload,trip_id,d["id"],party["id"],oid)
-            with repo.transaction() as c:
-                for prop,offer in zip(normalized["properties"],normalized["offers"]):
-                    prop_id=repo.upsert_property(c,prop); offer["property_id"]=prop_id
-                    offer["id"]="offer_"+hashlib.sha256(f"{trip_id}|{d['id']}|{offer.get('provider_property_key')}|{offer.get('check_in')}|{oid}".encode()).hexdigest()[:24]
-                    repo.upsert_offer(c,offer)
-            searched+=1; properties+=len(normalized["properties"]); offers+=len(normalized["offers"])
-            progress(f"Hotel searches: {searched}/{len(destinations)}")
-        warnings = ([{"message":"Hotel provider returned no properties"}] if searched and properties == 0 else [])
-        if not destinations:
-            warnings.append({"code":"no_destinations_within_search_cap","message":"No destinations were eligible for automatic hotel searches."})
-        return {"hotel_searches":searched,"properties":properties,"offers":offers,"provider_warnings":warnings,
-                "price_caveat":"Provider tax inclusion and occupancy are retained as unknown unless explicitly returned."}
+        """Hotel price search is intentionally disabled until a valid cached source exists."""
+        return {"hotel_searches":0,"properties":0,"offers":0,
+            "provider_warnings":[{"code":"cached_hotel_source_unavailable","message":"No supported cached hotel-price source is configured. No live hotel search was performed."}],
+            "price_caveat":"Hotel prices and availability are unavailable; no estimates are inferred."}
 
     def attractions(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
@@ -266,10 +175,8 @@ class ProviderSyncHandlers:
           "fx_note":"Frankfurter rates are reference rates, not bank/card rates."}
 
 def build_default_sync_handlers():
-    """Return only stages whose required providers are configured/usable."""
+    """Return stages backed by maintained catalogue or non-flight data providers."""
     handlers={}; client=ProviderSyncHandlers(overpass_enabled=os.getenv("ARES_OVERPASS_ENABLED","false").lower() in {"1","true","yes"})
-    if os.getenv("SERPAPI_KEY","").strip():
-        handlers.update({"destination_discovery":client.destination_discovery,"flights":client.flights,"stays":client.stays})
-    # No API key is needed for Open-Meteo/Frankfurter. Overpass remains opt-in.
+    handlers.update({"destination_discovery":client.destination_discovery,"flights":client.flights,"stays":client.stays})
     handlers["attractions"]=client.attractions
     return handlers

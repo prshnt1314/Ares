@@ -41,7 +41,6 @@ class ShareCreate(BaseModel):
 class SyncRequest(BaseModel):
     scopes: list[str] = Field(default_factory=lambda: ["destination_discovery", "flights", "stays", "attractions", "scoring"], min_length=1)
     destination_ids: list[str] = Field(default_factory=list, max_length=100)
-    confirm_over_quota: bool = False
 
 class WatchlistCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
@@ -401,12 +400,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             item=one(c,"SELECT trip_search_id,destination_id FROM watchlist_item WHERE id=? AND active=1",(item_id,))
             if not item: raise HTTPException(404,"Watchlist item not found")
         try:
-            job_id=app.state.sync_manager.enqueue(item["trip_search_id"],["flights","stays","scoring"],[item["destination_id"]])
+            job_id=app.state.sync_manager.enqueue(item["trip_search_id"],["flights","scoring"],[item["destination_id"]])
         except RuntimeError as exc:
             raise HTTPException(409,"A sync is already queued or running for this trip") from exc
         except ValueError as exc:
             raise HTTPException(422,str(exc))
-        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh is on demand; alerts are evaluated when the completed sync is next read."}
+        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh checks cached fare observations only; no live flight or hotel searches are performed."}
 
     @app.get("/api/watchlist/alerts")
     def list_watchlist_alerts(trip_id: str | None = None, limit: int = Query(50,ge=1,le=200), _auth: bool = Depends(require_sync_auth)):
@@ -689,10 +688,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
             rows=many(c,f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,d.latitude,d.longitude,d.airport_codes_json,d.image_url,
               MIN(sd.discovery_rank) AS discovery_rank, ds.desirability_score,ds.evidence_confidence,ds.score_version,ds.computed_at
-              FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
-              LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=sd.trip_search_id
-              WHERE sd.trip_search_id=? GROUP BY d.id ORDER BY {order} LIMIT ? OFFSET ?""",(trip_id,limit,offset))
-            total=c.execute("SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?",(trip_id,)).fetchone()[0]
+              FROM destination d
+              LEFT JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
+              LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=?
+              GROUP BY d.id ORDER BY {order},d.canonical_name ASC LIMIT ? OFFSET ?""",(trip_id,trip_id,limit,offset))
+            total=c.execute("SELECT COUNT(*) FROM destination").fetchone()[0]
             for r in rows: r["airport_codes"]=_json(r.pop("airport_codes_json"),[])
             return {"trip_id":trip_id,"total":total,"limit":limit,"offset":offset,"sort":sort,"items":rows}
 
@@ -1137,6 +1137,32 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 },
                 "note": "Usable destination windows are calculated only when outbound arrival and return departure timestamps both carry explicit UTC offsets. Current provider records may contain outbound-only or naive local schedules; these are shown as partial/unknown, not guessed."}
 
+
+    @app.get("/api/trips/{trip_id}/cached-fares")
+    def trip_cached_fares(trip_id: str, origin: str | None = None):
+        """Return the latest cached fare observation for every destination in a trip."""
+        with connect() as c:
+            trip = one(c, "SELECT origin_airport FROM trip_search WHERE id=?", (trip_id,))
+            if not trip:
+                raise HTTPException(404, "Trip not found")
+            route_origin = (origin or trip["origin_airport"]).strip().upper()
+            rows = many(c, """SELECT d.id AS destination_id,d.canonical_name,d.country_name,
+                cf.origin_airport,cf.destination_airport,cf.depart_date,cf.return_date,
+                cf.trip_duration_days,cf.price,cf.currency,cf.stops,cf.provider_agent,
+                cf.found_at,cf.retrieved_at,cf.actual,cf.provider
+                FROM destination d
+                LEFT JOIN cached_fare_observation cf ON cf.id=(
+                    SELECT c2.id FROM cached_fare_observation c2
+                    WHERE c2.destination_id=d.id AND c2.origin_airport=?
+                    ORDER BY c2.found_at DESC,c2.price ASC LIMIT 1
+                )
+                ORDER BY d.canonical_name ASC""",
+                (route_origin,))
+            return {"trip_id": trip_id, "origin_airport": route_origin,
+                    "destinations_total": len(rows), "destinations_with_cached_fare": sum(1 for r in rows if r.get("price") is not None),
+                    "items": rows,
+                    "note": "Cached Aviasales observations only; not live availability or a party-specific quote. Missing observations remain unavailable."}
+
     @app.get("/api/trips/{trip_id}/deals")
     def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
         from ares.pricing import duration_days, evaluate_fare
@@ -1162,6 +1188,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             deals=[]
             for row in rows:
                 if row["quoted_total"] is None: continue
+                # Preserve legacy records in storage, but do not surface the retired
+                # provider brand in current UI/API responses.
+                if str(row.get("provider") or "").casefold() == "serpapi":
+                    row["provider"] = "Legacy historical source"
                 month = row["outbound_date"][5:7]
                 history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
                   FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
@@ -1225,24 +1255,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 placeholders = ",".join("?" for _ in destination_ids)
                 base_sql += f" AND destination_id IN ({placeholders})"; base_args.extend(destination_ids)
             destinations = c.execute(base_sql, base_args).fetchone()[0]
-            if destination_ids and destinations != len(destination_ids): raise HTTPException(422, "destination_ids must belong to this trip")
-            airport_sql = """SELECT COUNT(DISTINCT sd.destination_id) FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
-              WHERE sd.trip_search_id=? AND d.airport_codes_json<>'[]'"""
-            airport_args = [trip_id]
-            if destination_ids:
-                placeholders = ",".join("?" for _ in destination_ids)
-                airport_sql += f" AND sd.destination_id IN ({placeholders})"; airport_args.extend(destination_ids)
-            with_airports = c.execute(airport_sql, airport_args).fetchone()[0]
-            current_month = datetime.now(timezone.utc).strftime("%Y-%m")
-            used = c.execute("SELECT COALESCE(SUM(estimated_units),0) FROM api_call_log WHERE provider='SerpApi' AND substr(requested_at,1,7)=?", (current_month,)).fetchone()[0]
-        estimated = 0
-        if "destination_discovery" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += 1
-        if "flights" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += with_airports
-        if "stays" in scopes and os.getenv("SERPAPI_KEY", "").strip(): estimated += destinations
-        limit = int(os.getenv("SERPAPI_MONTHLY_LIMIT", "250"))
-        return {"month":current_month,"scopes":scopes,"destination_ids":destination_ids,"destinations_found":destinations,"flight_destinations":with_airports,
-                "estimated_serpapi_calls":estimated,"used_estimated_calls":int(used),"monthly_limit":limit,
-                "projected_usage":int(used)+estimated,"would_exceed_limit":int(used)+estimated>limit}
+            if destination_ids and destinations != len(destination_ids):
+                raise HTTPException(422, "destination_ids must belong to this trip")
+        return {"scopes":scopes,"destination_ids":destination_ids,"destinations_found":int(destinations),
+                "live_flight_searches":0,"live_hotel_searches":0,
+                "note":"ARES uses cached flight observations only. Hotel prices are unavailable until a supported cached source is added."}
 
     @app.get("/api/trips/{trip_id}/sync-estimate")
     def sync_estimate(trip_id: str, scopes: str = Query("destination_discovery,flights,stays,attractions,scoring"), destination_ids: str | None = None, _auth: bool = Depends(require_sync_auth)):
@@ -1264,8 +1281,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
               SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) AS failed_calls,
               SUM(estimated_units) AS estimated_units
               FROM api_call_log WHERE substr(requested_at,1,7)=? GROUP BY provider ORDER BY provider""", (month,))
-            return {"month":month,"providers":rows,"quota_limit":int(os.getenv("SERPAPI_MONTHLY_LIMIT","250")),
-                    "quota_note":"Usage includes recorded successful and failed provider requests. Provider integrations not yet instrumented may still be undercounted."}
+            return {"month":month,"providers":rows,
+                    "note":"Historical provider-call records are retained for auditability; new flight and hotel syncs do not issue live searches."}
 
     @app.post("/api/trips/{trip_id}/sync", status_code=202)
     def start_sync(trip_id: str, body: SyncRequest = SyncRequest(), _auth: bool = Depends(require_sync_auth)):
@@ -1275,8 +1292,6 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         if len(set(body.destination_ids)) != len(body.destination_ids): raise HTTPException(422, "destination_ids must be unique")
         if body.destination_ids and "destination_discovery" in body.scopes: raise HTTPException(422, "Destination discovery is a full scan; omit it when refreshing selected destinations")
         estimate = _sync_estimate(trip_id, body.scopes, body.destination_ids)
-        if estimate["would_exceed_limit"] and not body.confirm_over_quota:
-            raise HTTPException(409, "Estimated sync would exceed the configured monthly SerpApi limit; review the estimate and retry with confirm_over_quota=true if you want to proceed", headers={"X-Estimated-SerpApi-Calls":str(estimate["estimated_serpapi_calls"])})
         try:
             job_id = app.state.sync_manager.enqueue(trip_id, body.scopes, body.destination_ids)
         except KeyError:
