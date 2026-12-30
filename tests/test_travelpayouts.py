@@ -3,7 +3,8 @@ import unittest
 from unittest.mock import patch
 
 from ares.providers.travelpayouts import TravelpayoutsClient, TravelpayoutsError
-from scripts.refresh_cached_fares import select_destinations
+from ares.destination_catalog import load_destination_catalog
+from scripts.refresh_cached_fares import normalize_cached_fare_row, select_destinations
 
 
 class FakeResponse:
@@ -19,13 +20,41 @@ class FakeResponse:
 
 
 class TravelpayoutsClientTests(unittest.TestCase):
-    def test_refresh_selection_includes_every_destination(self):
+    def test_refresh_selection_uses_fixed_top_50_in_catalogue_order(self):
         destinations = [
-            {"id": str(i), "country_name": "India" if i < 9 else "Japan"}
-            for i in range(18)
+            {"id": item["name"], "canonical_name": item["name"]}
+            for item in reversed(load_destination_catalog())
         ]
         selected = select_destinations(destinations)
-        self.assertEqual([d["id"] for d in selected], [str(i) for i in range(18)])
+        self.assertEqual(len(selected), 50)
+        self.assertEqual(selected[0]["canonical_name"], load_destination_catalog()[0]["name"])
+        self.assertEqual(selected[-1]["canonical_name"], load_destination_catalog()[-1]["name"])
+
+    def test_normalizes_provider_field_variants(self):
+        normalized, reason = normalize_cached_fare_row({
+            "departure_date": "2027-04-12T09:00:00+05:30",
+            "return_departure_at": "2027-04-19T10:00:00+05:30",
+            "price": "4200",
+            "created_at": "2026-12-30T10:00:00Z",
+            "transfers": "1",
+            "airline_name": "Example Air",
+            "actual": "true",
+            "currency": "inr",
+        }, currency="inr", trip_class=0, retrieved_at="2026-12-30T10:05:00+00:00")
+        self.assertIsNone(reason)
+        self.assertEqual(normalized["depart_date"], "2027-04-12")
+        self.assertEqual(normalized["return_date"], "2027-04-19")
+        self.assertEqual(normalized["price"], 4200.0)
+        self.assertEqual(normalized["stops"], 1)
+        self.assertEqual(normalized["provider_agent"], "Example Air")
+        self.assertEqual(normalized["actual"], 1)
+
+    def test_rejects_rows_without_required_observation_metadata(self):
+        normalized, reason = normalize_cached_fare_row(
+            {"value": 4200, "depart_date": "2027-04-12"},
+            currency="inr", trip_class=0, retrieved_at="2026-12-30T10:05:00+00:00")
+        self.assertIsNone(normalized)
+        self.assertEqual(reason, "missing_or_invalid_found_at")
 
     def test_cached_latest_prices_request_and_rows(self):
         captured = {}
