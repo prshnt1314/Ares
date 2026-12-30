@@ -74,7 +74,7 @@ Do not reopen Phase 0 because hotel extraction is inconsistent. Phase 0 complete
 ### F3 — append-only fare history
 
 - Fixed missing `adults` and `children` columns in the fare-history query.
-- Trend groups now separate destination and route, travel month, trip duration, party size, quote scope, stops and currency.
+- Trend groups now separate destination and route, travel month, trip duration, party size, cabin class, quote scope, stops and currency. Deal-history comparisons also require matching cabin class.
 - Percentiles use the lowest fare per distinct observation date; raw snapshot count and distinct-date count are both exposed.
 - Added regression coverage for multiple same-day snapshots.
 
