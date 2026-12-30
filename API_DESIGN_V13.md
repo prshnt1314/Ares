@@ -31,6 +31,15 @@ These are partial known-cost estimates, not all-in holiday budgets. Meals, local
 
 Snapshots are append-only in `trip_cost_estimate`. Re-running the POST creates a new batch; GET returns the most recently created batch. No provider calls are made by these endpoints.
 
+## F6 — usable vacation time
+
+- `GET /trips/{trip_id}/usable-time` — assess saved itinerary journey burden and the destination stay window; optional `destination_id` filters the result.
+
+The API reports provider-observed outbound and return journey durations separately, their known sum, and the elapsed destination window from outbound arrival to return departure. A complete destination window is returned only when both outbound arrival and return departure timestamps are present with explicit UTC offsets. Naive local timestamps are not timezone-converted. Missing return-leg data remains partial; no return schedule is fabricated.
+
+The destination window is elapsed stay time, not sightseeing time. Flight durations are provider-reported and unverified. The current sync normalizer commonly persists only the outbound leg, so live results may remain partial until the provider response supplies and the ingestion path stores a corresponding return leg. Layovers, airport changes, stops and baggage status are included as supporting friction evidence when available.
+
+
 ## Sync and provider usage
 
 - `GET /trips/{trip_id}/sync-estimate` — administrator-authenticated SerpApi usage preflight.

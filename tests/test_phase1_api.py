@@ -114,6 +114,58 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(result.json()["items"],[])
         self.assertEqual(result.json()["unpriced_destinations"][0]["destination"],"Unknown Route")
 
+    def test_usable_time_api_requires_complete_timezone_aware_legs(self):
+        c=sqlite3.connect(self.db)
+        try:
+            c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('time-d1','Bangkok','Thailand','now','now')")
+            c.execute("""INSERT INTO flight_search
+              (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+               adults,children,currency,provider,searched_at)
+              VALUES('time-fs1',?,'time-d1','BLR','BKK','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-30T10:00:00Z')""",
+              (self.trip,))
+            c.execute("""INSERT INTO flight_itinerary
+              (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
+              VALUES('time-fi1','time-fs1','roundtrip',50000,'INR','round_trip',1)""")
+            c.executemany("""INSERT INTO flight_leg
+              (id,itinerary_id,leg_type,leg_order,departure_airport,arrival_airport,departure_at,arrival_at,duration_minutes)
+              VALUES(?,?,?,?,?,?,?,?,?)""", [
+                ('time-out','time-fi1','outbound',1,'BLR','BKK','2027-04-12T08:00:00+05:30','2027-04-12T16:00:00+07:00',330),
+                ('time-ret','time-fi1','return',1,'BKK','BLR','2027-04-18T15:00:00+07:00','2027-04-18T20:00:00+05:30',300)
+              ])
+            c.commit()
+        finally:
+            c.close()
+        result=self.client.get(f"/api/trips/{self.trip}/usable-time")
+        self.assertEqual(result.status_code,200,result.text)
+        body=result.json()
+        self.assertEqual(body["summary"]["complete"],1)
+        self.assertEqual(body["items"][0]["journey_time_status"],"complete")
+        self.assertEqual(body["items"][0]["known_total_journey_minutes"],630)
+        self.assertEqual(body["items"][0]["usable_destination_window_hours"],143.0)
+
+    def test_usable_time_api_reports_outbound_only_as_partial(self):
+        c=sqlite3.connect(self.db)
+        try:
+            c.execute("INSERT INTO destination(id,canonical_name,created_at,updated_at) VALUES('time-d2','Sample','now','now')")
+            c.execute("""INSERT INTO flight_search
+              (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+               adults,children,currency,provider,searched_at)
+              VALUES('time-fs2',?,'time-d2','BLR','XYZ','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-30T10:00:00Z')""",
+              (self.trip,))
+            c.execute("""INSERT INTO flight_itinerary
+              (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope)
+              VALUES('time-fi2','time-fs2','outbound',20000,'INR','provider_unspecified')""")
+            c.execute("""INSERT INTO flight_leg
+              (id,itinerary_id,leg_type,leg_order,duration_minutes)
+              VALUES('time-out2','time-fi2','outbound',1,300)""")
+            c.commit()
+        finally:
+            c.close()
+        result=self.client.get(f"/api/trips/{self.trip}/usable-time?destination_id=time-d2")
+        self.assertEqual(result.status_code,200,result.text)
+        self.assertEqual(result.json()["items"][0]["journey_time_status"],"partial")
+        self.assertIsNone(result.json()["items"][0]["usable_destination_window_hours"])
+
     def test_invalid_sync_scope_rejected(self):
         import base64
         token=base64.b64encode(b"u:p").decode()

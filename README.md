@@ -1,4 +1,4 @@
-# ARES Data Foundation v1.3.0 — Phase 1 backend foundations
+# ARES Data Foundation v1.5.0 — Phase 1 backend foundations
 
 ARES is a personal, indicative travel opportunity discovery application for trips originating from Bengaluru (BLR). It is not a booking engine. Prices and availability are observations, not guarantees. External synchronization is on demand only; there are no scheduled scans.
 
@@ -12,6 +12,7 @@ This release continues the Python/FastAPI + SQLite/Turso-compatible backend foun
 - Editable application settings and household traveller profile APIs.
 - Fare-history API with comparable trend groups, freshness labels and explainable flight-fare deal classification.
 - Initial F4 trip-cost estimates combining explicitly round-trip flight observations with date-, party- and destination-matched accommodation offers; append-only estimate snapshots.
+- Initial F6 usable-time assessment API: reports known outbound/return journey durations and only calculates the destination stay window when both schedules include explicit UTC offsets; missing or naive schedule data remains partial/unknown.
 - Initial F5 flight-friction normalization for provider-reported baggage evidence, layovers and airport changes; unknown baggage remains explicitly unknown.
 - Scoped sync requests, selected-destination refresh and SerpApi monthly-usage preflight/confirmation guardrail.
 - Provider request usage ledger, including instrumented successful and failed calls.
@@ -36,7 +37,9 @@ For Turso, install `requirements-turso.txt`, set `ARES_DATABASE_URL=libsql://...
 
 ## Main API additions
 
-See `API_DESIGN_V13.md` for request/response details.
+See `API_DESIGN_V15.md` for request/response details.
+
+- `GET /api/trips/{trip_id}/usable-time` (evidence-based journey burden and destination-window assessment)
 
 - `GET/PUT /api/settings`
 - `GET/PUT /api/traveller-profile`
@@ -84,4 +87,4 @@ python -m unittest discover -s tests -v
 
 ## Roadmap
 
-This release advances Phase 1 backend foundations. Next: finish F4 acceptance and integrate cost evidence into deal explanations, then F5 baggage/journey friction, F6 usable vacation time, F7 visa evidence, security hardening and controlled live-provider/Turso verification. The frontend follows backend acceptance.
+This release advances Phase 1 backend foundations. Next: F7 visa evidence, F4/F5/F6 acceptance refinement, security hardening and controlled live-provider/Turso verification. The frontend follows backend acceptance.

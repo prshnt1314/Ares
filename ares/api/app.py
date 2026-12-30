@@ -69,7 +69,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
-    app = FastAPI(title="ARES Destination Intelligence API", version="1.3.0",
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.5.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
     # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
@@ -158,7 +158,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def health():
         try:
             with connect() as c: c.execute("SELECT 1")
-            return {"status":"ok", "service":"ares-api", "version":"1.3.0", "sync_auth_configured":bool(sync_username and sync_password)}
+            return {"status":"ok", "service":"ares-api", "version":"1.5.0", "sync_auth_configured":bool(sync_username and sync_password)}
         except HTTPException: raise
         except Exception as exc: raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
 
@@ -442,6 +442,47 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id":trip_id,"batch_id":latest["batch_id"],
                     "created_at":latest["created_at"],"items":rows,
                     "note":"Saved partial known-cost estimates only; not an all-in trip budget."}
+
+    @app.get("/api/trips/{trip_id}/usable-time")
+    def trip_usable_time(trip_id: str, destination_id: str | None = None):
+        from ares.journey import assess_usable_time
+        with connect() as c:
+            trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
+            if not trip:
+                raise HTTPException(404, "Trip not found")
+            sql = """SELECT fs.id AS flight_search_id,fs.destination_id,d.canonical_name AS destination,
+              fs.outbound_date,fs.return_date,fi.id AS itinerary_id,fi.stops,fi.total_duration_minutes,
+              fi.baggage_status,fi.friction_json,fi.quoted_total,fi.currency
+              FROM flight_search fs JOIN destination d ON d.id=fs.destination_id
+              JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
+              WHERE fs.trip_search_id=?"""
+            args = [trip_id]
+            if destination_id:
+                sql += " AND fs.destination_id=?"
+                args.append(destination_id)
+            sql += " ORDER BY d.canonical_name,fi.quoted_total ASC"
+            candidates = many(c, sql, args)
+            items = []
+            for candidate in candidates:
+                legs = many(c, """SELECT leg_type,leg_order,departure_at,arrival_at,duration_minutes,
+                  departure_airport,arrival_airport,segments_json FROM flight_leg
+                  WHERE itinerary_id=? ORDER BY leg_type,leg_order""", (candidate["itinerary_id"],))
+                assessment = assess_usable_time(legs, trip["outbound_date"], trip["return_date"])
+                friction = _json(candidate.pop("friction_json", None), {})
+                items.append({**candidate, **assessment,
+                    "stops": candidate.get("stops"),
+                    "baggage_status": candidate.get("baggage_status") or "unknown",
+                    "airport_changes": friction.get("airport_changes", []),
+                    "layovers": friction.get("layovers", []),
+                    "legs_observed": len(legs)})
+            return {"trip_id": trip_id, "items": items,
+                "summary": {
+                    "itineraries_assessed": len(items),
+                    "complete": sum(1 for x in items if x["journey_time_status"] == "complete"),
+                    "partial": sum(1 for x in items if x["journey_time_status"] == "partial"),
+                    "unknown": sum(1 for x in items if x["journey_time_status"] == "unknown")
+                },
+                "note": "Usable destination windows are calculated only when outbound arrival and return departure timestamps both carry explicit UTC offsets. Current provider records may contain outbound-only or naive local schedules; these are shown as partial/unknown, not guessed."}
 
     @app.get("/api/trips/{trip_id}/deals")
     def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
