@@ -12,6 +12,7 @@ This release continues the Python/FastAPI + SQLite/Turso-compatible backend foun
 - Editable application settings and household traveller profile APIs.
 - Fare-history API with comparable trend groups, freshness labels and explainable flight-fare deal classification.
 - Initial F4 trip-cost estimates combining explicitly round-trip flight observations with date-, party- and destination-matched accommodation offers; append-only estimate snapshots.
+- Initial F5 flight-friction normalization for provider-reported baggage evidence, layovers and airport changes; unknown baggage remains explicitly unknown.
 - Scoped sync requests, selected-destination refresh and SerpApi monthly-usage preflight/confirmation guardrail.
 - Provider request usage ledger, including instrumented successful and failed calls.
 - Existing share-code read endpoints and protected sync endpoints.
@@ -72,6 +73,7 @@ python -m unittest discover -s tests -v
 - F4 currently estimates only matched flight and accommodation components. It excludes meals, local transport, activities, baggage add-ons, visa, insurance and other trip expenses; all outputs remain explicitly partial and are not all-in budgets.
 - Only explicit round-trip flight quote scopes and matching party/date/currency records are eligible. Accommodation must have a high-confidence destination association and matching stay dates/party; occupancy and tax uncertainty are surfaced as warnings.
 - Flight-only and stay-only estimates may be returned when the other component is unavailable; unknown quote scope and mismatched occupancy are not silently treated as valid complete costs.
+- F5 is an initial evidence-capture layer: baggage is not inferred when provider extensions omit it; layover objects and airport changes are retained only when present in the provider segments. Overnight-connection classification remains unknown until reliable timezone-aware schedule evidence is available.
 - Deal labels still evaluate flight fares only. Budget qualification and integration of the new cost snapshots into F18 deal intelligence remain outstanding.
 - Historical deal classification requires at least five comparable stored observation dates. Limited samples are labelled `limited_history_signal`; insufficient samples are `insufficient_history`.
 - Fare comparisons filter on route, travel month, currency, approximate duration, party size, quote scope and stops. They are indicative and should not be treated as guaranteed availability.
