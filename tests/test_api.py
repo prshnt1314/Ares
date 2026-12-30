@@ -1,4 +1,4 @@
-import tempfile, unittest
+import base64, tempfile, unittest
 from pathlib import Path
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -11,7 +11,7 @@ class ApiTests(unittest.TestCase):
         # Initialize the complete schema using the API's SQLite-compatible schema.
         import sqlite3
         c=sqlite3.connect(self.db); c.executescript((ROOT/'schema.sql').read_text()); c.close()
-        self.client=TestClient(create_app(self.db))
+        self.client=TestClient(create_app(self.db,sync_username="admin",sync_password="test-admin-secret")); self.client.headers.update({"Authorization":"Basic "+base64.b64encode(b"admin:test-admin-secret").decode("ascii")})
 
     def tearDown(self): self.tmp.cleanup()
 
