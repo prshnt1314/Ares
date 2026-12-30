@@ -50,6 +50,13 @@ class SQLiteRepository:
         image_url=COALESCE(excluded.image_url,destination.image_url),updated_at=excluded.updated_at""", r)
 
     def upsert_search_destination(self, c, r):
+        # Normalizers may attach enrichment-only fields. Bind only the columns
+        # owned by search_destination; strict DB-API drivers reject extra keys.
+        params = {key: r[key] for key in (
+            "id", "trip_search_id", "destination_id", "discovery_source",
+            "provider_destination_id", "discovered_start_date", "discovered_end_date",
+            "discovery_rank", "source_observation_id",
+        )}
         c.execute("""INSERT INTO search_destination
         (id,trip_search_id,destination_id,discovery_source,provider_destination_id,discovered_start_date,
          discovered_end_date,discovery_rank,source_observation_id)
@@ -58,7 +65,7 @@ class SQLiteRepository:
         ON CONFLICT(trip_search_id,destination_id,discovery_source) DO UPDATE SET
         provider_destination_id=excluded.provider_destination_id,discovered_start_date=excluded.discovered_start_date,
         discovered_end_date=excluded.discovered_end_date,discovery_rank=excluded.discovery_rank,
-        source_observation_id=excluded.source_observation_id""", r)
+        source_observation_id=excluded.source_observation_id""", params)
 
     def insert_flight_search(self, c, r):
         c.execute("""INSERT INTO flight_search
@@ -106,6 +113,14 @@ class SQLiteRepository:
                          (r["provider"], r["provider_property_id"])).fetchone()["id"]
 
     def upsert_offer(self, c, r):
+        # Hotel normalization also carries provider metadata not stored in this
+        # table (for example provider_property_key and property_name).
+        params = {key: r[key] for key in (
+            "id", "property_id", "trip_search_id", "party_id", "check_in", "check_out",
+            "adults", "children", "child_ages_json", "total_price", "nightly_price",
+            "currency", "tax_status", "occupancy_status", "price_state",
+            "cancellation_status", "provider_offer_name", "source_observation_id", "retrieved_at",
+        )}
         c.execute("""INSERT INTO accommodation_offer
         (id,property_id,trip_search_id,party_id,check_in,check_out,adults,children,child_ages_json,total_price,
          nightly_price,currency,tax_status,occupancy_status,price_state,cancellation_status,provider_offer_name,
@@ -116,7 +131,7 @@ class SQLiteRepository:
         ON CONFLICT(id) DO UPDATE SET total_price=excluded.total_price,nightly_price=excluded.nightly_price,
         tax_status=excluded.tax_status,occupancy_status=excluded.occupancy_status,price_state=excluded.price_state,
         cancellation_status=excluded.cancellation_status,provider_offer_name=excluded.provider_offer_name,
-        source_observation_id=excluded.source_observation_id,retrieved_at=excluded.retrieved_at""", r)
+        source_observation_id=excluded.source_observation_id,retrieved_at=excluded.retrieved_at""", params)
 
     def upsert_weather(self, c, r):
         c.execute("""INSERT INTO weather_observation
