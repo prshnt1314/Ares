@@ -155,8 +155,9 @@ class SyncManager:
                         value=value if isinstance(value,dict) else {"result":value}
                         self._task(job_id,stage,"completed",finished_at=utcnow(),attempt=attempt,result_json=json.dumps(value,default=str),error_message=None)
                         results[stage]={"status":"completed",**value}
-                        if value.get("provider_errors"):
-                            provider_warnings.extend([{"stage":stage,**item} for item in value["provider_errors"]])
+                        for warning in (value.get("provider_errors") or []) + (value.get("provider_warnings") or []):
+                            detail = warning if isinstance(warning, dict) else {"message": str(warning)}
+                            provider_warnings.append({"stage":stage,**detail})
                         last_error=None; break
                     except Exception as exc: # bounded retry; failure remains visible
                         last_error=f"{type(exc).__name__}: {exc}"
