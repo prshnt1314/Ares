@@ -287,7 +287,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         if not row: return None
         payload = {"quoted_total":row["quoted_total"],"currency":row["currency"],
                    "searched_at":row["searched_at"],"destination_airport":row["destination_airport"]}
-        fingerprint = hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+        fingerprint_payload = {"quoted_total":payload["quoted_total"],"currency":payload["currency"],"destination_airport":payload["destination_airport"]}
+        fingerprint = hashlib.sha256(json.dumps(fingerprint_payload,sort_keys=True).encode()).hexdigest()
         return {**payload,"fingerprint":fingerprint}
 
     def _evaluate_watchlist_item(c, item):
