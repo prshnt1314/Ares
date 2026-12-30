@@ -111,6 +111,13 @@ class ProviderSyncHandlers:
 
     def flights(self, db, trip_id, progress, context=None):
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
+        settings_conn=connect_database(db)
+        try:
+            settings_row=settings_conn.execute("SELECT default_travel_class FROM app_settings WHERE id=1").fetchone()
+            travel_class=(dict(settings_row).get("default_travel_class") if settings_row else None) or "economy"
+        finally:
+            settings_conn.close()
+        provider_travel_class={"economy":1,"premium_economy":2,"business":3,"first":4}.get(travel_class,1)
         searched=0; itineraries=0; skipped=[]
         for index,d in enumerate(destinations):
             codes=json.loads(d.get("airport_codes_json") or "[]")
@@ -119,7 +126,7 @@ class ProviderSyncHandlers:
             code=str(codes[0]).upper()
             params={"engine":"google_flights","departure_id":trip["origin_airport"],"arrival_id":code,
               "outbound_date":trip["outbound_date"],"return_date":trip["return_date"],"adults":party["adults"],
-              "children":party["children"],"currency":trip["currency"],"travel_class":1,"hl":"en","gl":"in"}
+              "children":party["children"],"currency":trip["currency"],"travel_class":provider_travel_class,"hl":"en","gl":"in"}
             progress(f"Searching flights for {d['canonical_name']} ({index+1}/{len(destinations)})")
             response=_tracked_call(db,trip_id,"SerpApi","google_flights",lambda:self.serpapi.search(params)); payload=response.payload
             oid=_observation(repo,"SerpApi","google_flights",payload,f"sync:flights:{d['id']}",response.elapsed_seconds,trip_id=trip_id)
@@ -127,7 +134,7 @@ class ProviderSyncHandlers:
             fs={"id":fsid,"trip_search_id":trip_id,"destination_id":d["id"],"party_id":party["id"],
               "origin_airport":trip["origin_airport"],"destination_airport":code,"outbound_date":trip["outbound_date"],
               "return_date":trip["return_date"],"adults":party["adults"],"children":party["children"],
-              "child_ages_json":party.get("child_ages_json") or "[]","travel_class":"economy","currency":trip["currency"],
+              "child_ages_json":party.get("child_ages_json") or "[]","travel_class":travel_class,"currency":trip["currency"],
               "provider":"SerpApi","searched_at":_now(),"source_observation_id":oid}
             with repo.transaction() as c: repo.insert_flight_search(c,fs)
             normalized=normalize_flights(payload,fsid,oid,"outbound")
