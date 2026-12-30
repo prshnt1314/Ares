@@ -69,7 +69,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
-    app = FastAPI(title="ARES Destination Intelligence API", version="1.3.0",
+    app = FastAPI(title="ARES Destination Intelligence API", version="1.5.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
     # Apply additive, idempotent schema definitions on startup for both local SQLite and Turso.
