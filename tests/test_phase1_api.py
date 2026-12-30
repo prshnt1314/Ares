@@ -100,7 +100,9 @@ class Phase1ApiTests(unittest.TestCase):
         r=self.client.get(f"/api/trips/{self.trip}/deals")
         self.assertEqual(r.status_code,200,r.text)
         self.assertEqual(r.json()['items'][0]['assessment']['classification'],'insufficient_history')
-        self.assertEqual(r.json()['items'][0]['trip_cost_status'],'not_calculated')
+        self.assertEqual(r.json()['items'][0]['trip_cost_status'],'not_available')
+        self.assertEqual(r.json()['items'][0]['budget_qualification']['status'],'unknown')
+        self.assertEqual(r.json()['items'][0]['budget_qualification']['reason'],'no_saved_cost_estimate')
 
     def test_trip_cost_estimates_match_party_dates_and_persist_snapshot(self):
         c=sqlite3.connect(self.db)
@@ -143,6 +145,13 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(saved.status_code,200,saved.text)
         self.assertEqual(saved.json()["batch_id"],body["batch_id"])
         self.assertEqual(saved.json()["items"][0]["estimated_total"],80000)
+        self.client.put("/api/settings",json={"domestic_budget_inr":100000})
+        deals=self.client.get(f"/api/trips/{self.trip}/deals")
+        self.assertEqual(deals.status_code,200,deals.text)
+        deal=next(x for x in deals.json()["items"] if x["destination_id"]=="cost-d1")
+        self.assertEqual(deal["budget_qualification"]["status"],"within_budget")
+        self.assertEqual(deal["budget_qualification"]["estimated_total"],80000)
+        self.assertEqual(deal["trip_cost_status"],"flight_and_stay")
 
     def test_trip_cost_estimate_excludes_unspecified_flight_scope(self):
         c=sqlite3.connect(self.db)

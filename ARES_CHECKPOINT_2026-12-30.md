@@ -1,7 +1,7 @@
 # ARES — Project Checkpoint
 
 **Checkpoint date:** 30 December 2026  
-**Latest merged baseline:** ARES Data Foundation v1.2.0 plus merged F4/F5; v1.6.0 F7 initial implementation in review  
+**Latest merged baseline:** ARES API v1.6.0 with F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence merged  
 **Approved product baseline:** Personal Travel Fare Radar PRD v0.3 (29 December 2026)
 
 ## 1. Current state
@@ -61,6 +61,18 @@ The latest packaged backend baseline is ARES Data Foundation v1.2.0.
 - F5 remains an initial evidence-capture layer: API exposure and broader live provider payload validation remain outstanding. PR #5 was merged to its stacked F4 branch; PR #6 subsequently integrated the F5 commits into master.
 
 \n### v1.5.0 F6 usable vacation time — merged via PR #7\n\n- Added `ares/journey.py` to calculate provider-reported outbound and return journey duration totals.\n- Added `GET /api/trips/{trip_id}/usable-time`, with optional destination filtering and summary counts.\n- Destination stay window is calculated only from outbound arrival and return departure timestamps carrying explicit UTC offsets. Naive local timestamps are not converted.\n- Missing return-leg evidence is reported as partial; no return schedule or timezone is inferred.\n- Includes available F5 stops, layovers, airport changes and baggage status as supporting friction evidence.\n- Added unit and API tests for complete offset-aware windows, naive timestamps, missing return legs and no-leg unknown status.\n- Current sync ingestion generally persists outbound legs only, so real provider results may remain partial until return-leg ingestion is added and validated.\n\n
+### v1.6.0 F7 passport-specific visa evidence — merged via PR #8
+
+- PR #8 is merged to `master` at `c46ea5f2d3a42b04af23b8f10f73cce7aace78c0`; latest CI passed 57 tests on Python 3.11 and 3.12.
+
+### F4/F18 cost-aware deal qualification — current feature branch
+
+- Branch: `feature/f4-cost-aware-deal-qualification`, based on verified `master` after PR #8.
+- Added `ares/budget.py` with conservative budget qualification: only matched flight-and-stay estimates in INR and a configured budget can be classified within/over budget; all partial, missing or non-INR evidence remains unknown with an explicit reason.
+- `/api/trips/{trip_id}/deals` now joins the latest saved cost-estimate batch by flight itinerary ID and returns budget qualification separately from the airfare historical-deal assessment.
+- Added unit tests for within-budget, over-budget, partial evidence, missing budget, unsupported currency and missing estimate, plus API coverage for saved cost-to-deal matching.
+- No ancillary costs are inferred; this remains a partial estimate and is not an all-in holiday budget.
+
 ### v1.6.0 feature branch — F7 passport-specific visa evidence (initial implementation)
 
 - Added append-only `visa_assessment_snapshot` table and additive migration `005_visa_assessment_snapshots.sql`.
@@ -102,7 +114,7 @@ Last recorded local validation for v1.2.0:
 3. **F5 — Baggage and journey friction:** normalize baggage inclusion, stops, airport changes, layovers, and other supported friction signals.
 4. **F6 — Usable vacation time:** derive journey burden and usable destination time from available schedules; show unknowns rather than inventing them.
 5. **F7 — Visa:** passport-nationality-aware visa requirements with source and freshness metadata.
-6. **F18 — Deal explanation and freshness:** extend beyond flight-only evidence to total-cost qualification, evidence strength, and freshness.
+6. **F18 — Deal explanation and freshness:** airfare classification is now separate from F4 budget qualification; continue improving total-cost evidence strength, ancillary assumptions, and freshness.
 7. Add explicit freshness rules for hotels, visa, weather, and FX; v1.2.0 freshness labels currently cover flight quotes only.
 8. Audit provider usage instrumentation for complete success/failure coverage.
 
@@ -167,4 +179,4 @@ Implement estimated total trip cost and budget qualification; comparable airfare
 
 ---
 
-**Status summary:** v1.2.0 baseline and initial F4/F5 work merged to master; v1.5.0 F6 merged via PR #7; v1.6.0 F7 in PR review; Phase 1 remains in progress; frontend and Phase 2 not started; no live integrations verified; no production deployment.
+**Status summary:** F4 initial cost estimates, F5 friction evidence, F6 usable-time API and F7 visa evidence are merged to master. F4/F18 budget-aware deal qualification is in progress on `feature/f4-cost-aware-deal-qualification`; Phase 1 remains in progress; frontend and broader Phase 2 are not started; no live integrations verified; no production deployment.
