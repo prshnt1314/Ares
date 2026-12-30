@@ -83,3 +83,8 @@ The deal response keeps airfare classification (`assessment.classification`) ind
 ## F18 — source-based cost evidence freshness
 
 Cost estimate snapshots now retain the original flight-search and accommodation-offer observation timestamps separately from the time the estimate was generated. Both source timestamps must be valid timezone-aware values to classify combined cost evidence as fresh. The oldest component controls the result. The default threshold is 72 hours and can be configured with `ARES_COST_FRESH_HOURS`. Missing or naive timestamps are `unverified`; older source observations are `stale`. The GET cost-estimate and deals responses expose component ages and the freshness reason. Snapshot generation time alone is never treated as evidence freshness. Existing rows created before migration 006 have no source timestamps and therefore remain unverified.
+
+
+## F5 — baggage and journey-friction evidence API
+
+Added `GET /api/trips/{trip_id}/journey-evidence`, optionally filtered by destination. It exposes provider-reported baggage status and raw evidence, connection layovers, airport changes, overnight-connection uncertainty, source observation IDs, and normalized leg/segment evidence. Summary counts distinguish reported baggage from unknown baggage and partial/limited friction evidence. Missing evidence remains unknown; no baggage allowance or overnight status is inferred. These provider fields are not independently verified.
