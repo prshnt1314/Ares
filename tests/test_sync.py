@@ -1,4 +1,6 @@
-import base64, sqlite3, tempfile, time, unittest, threading
+import base64, os, sqlite3, tempfile, time, unittest, threading
+from unittest.mock import patch
+from argon2 import PasswordHasher
 from pathlib import Path
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -41,6 +43,26 @@ class SyncManagerTests(unittest.TestCase):
         self.assertEqual(final["status"],"completed")
         self.assertEqual(final["progress_message"],"Sync finished")
         m.shutdown()
+
+    def test_argon2_admin_session_protects_sync_and_logout_revokes_it(self):
+        password_hash=PasswordHasher().hash("correct-horse-battery-staple")
+        env={"ARES_ADMIN_USERNAME":"admin","ARES_ADMIN_PASSWORD_HASH":password_hash,
+             "ARES_SYNC_USERNAME":"","ARES_SYNC_PASSWORD":"","ARES_COOKIE_SECURE":"false"}
+        with patch.dict(os.environ,env,clear=False):
+            app=create_app(self.db)
+            with TestClient(app) as client:
+                self.assertEqual(client.get("/api/sync-status").status_code,401)
+                bad=client.post("/api/admin/session",json={"username":"admin","password":"wrong"})
+                self.assertEqual(bad.status_code,401)
+                login=client.post("/api/admin/session",json={"username":"admin","password":"correct-horse-battery-staple"})
+                self.assertEqual(login.status_code,200,login.text)
+                self.assertTrue(login.json()["authenticated"])
+                self.assertTrue(client.cookies.get("ares_admin_session"))
+                self.assertEqual(client.get("/api/sync-status").status_code,200)
+                self.assertEqual(client.get("/api/admin/session").json()["authenticated"],True)
+                logout=client.delete("/api/admin/session")
+                self.assertEqual(logout.status_code,200)
+                self.assertEqual(client.get("/api/sync-status").status_code,401)
 
     def test_retry_then_success(self):
         calls={'n':0}
