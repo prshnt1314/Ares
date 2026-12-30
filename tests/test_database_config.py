@@ -24,3 +24,61 @@ def test_database_mode_rejects_unknown_value(monkeypatch):
     monkeypatch.setenv("ARES_DATABASE_MODE", "cloud")
     with pytest.raises(ValueError, match="ARES_DATABASE_MODE"):
         database_target_from_env()
+
+
+def test_turso_connection_wraps_tuple_rows_as_named_rows(monkeypatch):
+    import sys
+    import types
+    from ares.database import connect_database
+
+    class FakeCursor:
+        description = (("id",), ("Name",))
+        def __init__(self):
+            self.rows = [(7, "ARES"), (8, "Turso")]
+        def fetchone(self):
+            return self.rows.pop(0) if self.rows else None
+        def fetchall(self):
+            rows, self.rows = self.rows, []
+            return rows
+        def fetchmany(self, size=1):
+            rows, self.rows = self.rows[:size], self.rows[size:]
+            return rows
+
+    class FakeConnection:
+        def __init__(self):
+            self.closed = False
+        def execute(self, sql, parameters=()):
+            return FakeCursor()
+        def executemany(self, sql, parameters):
+            return FakeCursor()
+        def cursor(self):
+            return FakeCursor()
+        def commit(self):
+            pass
+        def rollback(self):
+            pass
+        def close(self):
+            self.closed = True
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    fake_connection = FakeConnection()
+    fake_libsql = types.SimpleNamespace(
+        connect=lambda **kwargs: fake_connection
+    )
+    monkeypatch.setitem(sys.modules, "libsql", fake_libsql)
+    monkeypatch.setenv("TURSO_AUTH_TOKEN", "test-token")
+
+    conn = connect_database("libsql://example.turso.io")
+    row = conn.execute("SELECT id, name").fetchone()
+
+    assert row[0] == 7
+    assert row["id"] == 7
+    assert row["NAME"] == "ARES"
+    assert row.keys() == ["id", "Name"]
+    assert dict(row) == {"id": 7, "Name": "ARES"}
+    assert conn.execute("SELECT id, name").fetchmany(1)[0]["name"] == "ARES"
+    conn.close()
+    assert fake_connection.closed
