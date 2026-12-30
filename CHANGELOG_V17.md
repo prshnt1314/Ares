@@ -1,7 +1,7 @@
 # Changelog — ARES Phase 1 Fare Radar MVP (v1.9.0)
 
 - Fixed fare-history trend query to select party-size columns and group by destination/route as well as month, duration, party, quote scope, stops and currency.
-- Use one lowest quote per observation date for comparable percentile statistics; expose raw snapshot and distinct-date counts separately.
+- Use one lowest quote per observation date for comparable percentile statistics; expose raw snapshot and distinct-date counts separately. Cabin class is part of both trend grouping and deal comparability.
 - Persist human-readable sync progress messages and expose them through job and history APIs.
 - Add destination, flight and hotel progress messages and warnings for empty provider responses or unmapped destination airports.
 - Include provider and source-observation metadata in deal evidence.
