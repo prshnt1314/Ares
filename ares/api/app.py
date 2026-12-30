@@ -804,7 +804,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def list_sync_jobs(trip_id: str, limit: int = Query(10,ge=1,le=50), _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            rows=many(c,"SELECT id,status,requested_at,started_at,finished_at,current_stage,progress_percent,error_message,scope_json,destination_ids_json FROM sync_job WHERE trip_search_id=? ORDER BY requested_at DESC LIMIT ?",(trip_id,limit))
+            rows=many(c,"SELECT id,status,requested_at,started_at,finished_at,current_stage,progress_percent,progress_message,error_message,scope_json,destination_ids_json FROM sync_job WHERE trip_search_id=? ORDER BY requested_at DESC LIMIT ?",(trip_id,limit))
             for row in rows:
                 row["scopes"]=_json(row.pop("scope_json",None),[])
                 row["destination_ids"]=_json(row.pop("destination_ids_json",None),[])
@@ -816,7 +816,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             where = " WHERE trip_search_id=?" if trip_id else ""
             args = (trip_id,) if trip_id else ()
             if trip_id and not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            active = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,current_stage,progress_percent,scope_json,destination_ids_json FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('queued','running') ORDER BY requested_at DESC LIMIT 1",args)
+            active = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,current_stage,progress_percent,progress_message,scope_json,destination_ids_json FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('queued','running') ORDER BY requested_at DESC LIMIT 1",args)
             latest = one(c,"SELECT id,trip_search_id,status,requested_at,started_at,finished_at,error_message,summary_json FROM sync_job"+where+" ORDER BY requested_at DESC LIMIT 1",args)
             completed = one(c,"SELECT MAX(finished_at) AS finished_at FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('completed','completed_with_warnings')",args)
             failed = one(c,"SELECT id,status,finished_at,error_message FROM sync_job"+where+(" AND" if where else " WHERE")+" status IN ('failed','completed_with_errors') ORDER BY finished_at DESC LIMIT 1",args)
