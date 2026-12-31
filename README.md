@@ -202,6 +202,44 @@ ARES performs a trip-independent global refresh from the maintained destination 
 
 Configure `TRAVELPAYOUTS_TOKEN` only in the backend environment or local `.env`; never commit the token. The provider endpoint returns cached Aviasales observations, not live flight searches. Empty results are cache misses, and missing dates are unobserved—not proof that flights are unavailable. See the route-level coverage and fare-calendar sections below for the status semantics and freshness model.
 
+## On-demand live flight search (fast-flights)
+
+ARES includes an optional Google Flights search adapter using the MIT-licensed `fast-flights==3.1.0` package. It is separate from Travelpayouts: Travelpayouts remains the cached global fare radar, while fast-flights performs an explicit, trip-specific round-trip search.
+
+Enable it only when you intend to use live scraping:
+
+```bash
+ARES_FAST_FLIGHTS_ENABLED=true
+```
+
+An optional outbound proxy can be configured with `ARES_FAST_FLIGHTS_PROXY`. Keep proxy credentials in the backend's secret environment; never put them in frontend variables or commit them. The provider is disabled by default and is not part of scheduled/global fare refresh.
+
+The protected endpoint searches one destination at a time using the trip's saved origin, dates, party and currency:
+
+```http
+POST /api/trips/{trip_id}/live-flights
+Content-Type: application/json
+
+{
+  "destination_id": "destination-id",
+  "travel_class": "economy",
+  "max_results": 10
+}
+```
+
+The caller must have an administrator session. A destination must belong to the trip and have a mapped primary airport. The package supports at most nine passengers; ARES rejects larger parties rather than silently changing the passenger mix. A destination can be searched once per minute, and only one live Google Flights request is allowed at a time per backend process. Search calls and failures are recorded in `api_call_log`; successful responses are retained in `source_observation`, `flight_search`, `flight_itinerary` and `flight_leg`.
+
+Important data limitations:
+- This is scraped Google Flights data, not an official Google or airline API. Requests can be blocked, challenged, rate-limited or broken by upstream page changes. A provider error is not evidence that no flights exist.
+- A successful empty result means only that this provider returned no options for that request; it is not a universal availability conclusion.
+- The package returns airport-local date/time values without UTC offsets. ARES stores those timestamps as naive local wall-clock values; F6 elapsed-time and destination-window calculations remain unknown until a separately verified airport-timezone enrichment is available.
+- The provider's returned price scope is not independently established as a per-person or full-party total. ARES marks it `provider_unspecified` and `unverified`; do not use it as a verified full-party F4 cost without further fare validation.
+- Baggage allowance, self-transfer status, terminal changes and overnight-connection status are not inferred from the search result. They remain unknown unless separately evidenced.
+- Return-leg segments are stored only when the provider actually returns them. A missing return leg is not synthesized.
+- This endpoint is an on-demand operator action, not a background refresh. Review airline booking conditions and the final checkout price before purchase.
+
+A mock-based test suite covers query construction, segment grouping, validation, persistence, disabled mode, empty results and request throttling. CI does not make live Google requests. For a controlled live smoke test, enable the setting on a non-production deployment and submit one request for a destination with a known airport mapping.
+
 ## Route-level fare coverage (v1.13)
 
 Global fare refresh now scans the full destination master rather than the fixed 50-card shortlist. It requests each destination's primary mapped airport route and persists request coverage in `fare_route_coverage`, independently of fare rows.
