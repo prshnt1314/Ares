@@ -25,11 +25,9 @@ def build_cost_rollup(base: dict, components: list[dict]) -> dict:
 
     def category_resolved(category: str, required_scope: str | None = None) -> bool:
         rows = grouped.get(category, [])
-        return bool(rows) and all(
-            row["evidence_status"] != "unknown"
-            and (required_scope is None or row["scope"] == required_scope)
-            for row in rows
-        )
+        if required_scope is not None:
+            rows = [row for row in rows if row["scope"] == required_scope]
+        return bool(rows) and all(row["evidence_status"] != "unknown" for row in rows)
 
     def component_sum(scope: str) -> float:
         return sum(float(row["amount"]) for row in components
