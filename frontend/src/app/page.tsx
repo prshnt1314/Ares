@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import FareCalendar from "./FareCalendar";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
@@ -74,6 +75,7 @@ export default function Home() {
   const [adminError, setAdminError] = useState("");
   const [refreshJob, setRefreshJob] = useState<RefreshJob | null>(null);
   const [refreshBusy, setRefreshBusy] = useState(false);
+  const [calendarDestination, setCalendarDestination] = useState<string | null>(null);
 
   const load = useCallback(async (selectedSort: string) => {
     setLoading(true);
@@ -251,6 +253,8 @@ export default function Home() {
                 ) : (
                   <><div className="fare unavailable">No fare observed yet</div><p className="muted">ARES has no qualifying cached fare for this destination from BLR. This does not mean flights are unavailable.</p></>
                 )}
+                <button className="calendar-toggle" onClick={() => setCalendarDestination(calendarDestination === destination.id ? null : destination.id)}>{calendarDestination === destination.id ? "Hide fare calendar" : "View fare calendar"}</button>
+                {calendarDestination === destination.id && <FareCalendar destinationId={destination.id} destinationName={destination.canonical_name} />}
               </article>
             ))}
           </div>
