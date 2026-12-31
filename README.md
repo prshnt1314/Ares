@@ -229,3 +229,14 @@ The coverage ledger is route-level and records provider row counts, inserted obs
 The destination fare calendar endpoint, `GET /api/destinations/{destination_id}/fare-calendar`, groups stored BLR cached fare observations by departure date. It supports a date range (up to 366 days), currency, cabin class and trip duration filters. The default calendar spans 91 days from today.
 
 Days with qualifying stored observations are marked `observed` and show the lowest stored fare for that date and the associated return date. Days without a qualifying observation are marked `unobserved`, not sold out or unavailable. The provider's yearly cached-data response is sparse and does not certify that every date was checked, so ARES does not create synthetic daily prices or treat gaps as negative availability evidence.
+
+
+## Turso release verification
+
+Use a **dedicated disposable Turso database**, never the production database, for the opt-in remote-driver checks. Configure `ARES_TURSO_TEST_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run:
+
+```bash
+python -m unittest discover -s tests -p 'test_turso_live.py' -v
+```
+
+The test verifies that each remote connection enables foreign-key enforcement and that multi-statement transactions commit and roll back as expected. It creates uniquely named temporary tables and drops them on completion. The normal CI suite skips this test when the dedicated test URL is not configured; a passing mocked-driver test is not a substitute for this live check.
