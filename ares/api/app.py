@@ -829,7 +829,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 WHERE cf.origin_airport=? AND cf.destination_airport=?
                   AND cf.depart_date>=? AND cf.depart_date<=?
                   AND cf.currency=? AND cf.trip_class=?
-                  AND (cf.trip_duration_days=? OR cf.trip_duration_days IS NULL)
+                  AND cf.trip_duration_days=?
                   AND (cf.destination_id=? OR EXISTS (
                     SELECT 1 FROM cached_fare_destination_map fm
                     WHERE fm.fare_observation_id=cf.id AND fm.destination_id=?
