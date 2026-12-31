@@ -1,0 +1,312 @@
+{
+  "place": "New York",
+  "currency": "USD",
+  "checked_at": "2026-12-31",
+  "summary": "Endless things to do and strong for children, but expensive, loud and hard with a stroller on the subway.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Museums, parks, views and food from everywhere. Prices are high.",
+      "sources": [
+        "st",
+        "cost"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Zoos, museums, playgrounds and a free ferry ride.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Buses and parks are fine. Most subway stations have only stairs.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Dosa and vegetarian counters such as Madras Dosa Co and Punjabi Deli. Places change, so check first.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Times Square hustles, pedicab bills and fake ferry tickets.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Dumbo, Top of the Rock and the Brooklyn Bridge.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.82,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 6.75,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 26,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 60,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 3.03,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 14,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "AirTrain from JFK airport",
+      "amount": 8.75,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Free under age 5. The subway fare is extra.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One paid sight and one free walk a day.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Central Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Easy with a stroller.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Statue of Liberty ferry",
+      "cost": 33,
+      "cost_note": "lowest price, free up to age 3",
+      "tip": "Buy only from the official seller.",
+      "kids": true,
+      "sources": [
+        "st",
+        "sc"
+      ]
+    },
+    {
+      "name": "Natural History Museum",
+      "cost": 37,
+      "cost_note": "lowest adult price, 22 for ages 3 to 12",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Central Park Zoo",
+      "cost": 22.95,
+      "cost_note": "per adult, 16.95 for ages 3 to 12",
+      "tip": "Small, so it suits young children.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Staten Island Ferry",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "A free ride on the harbour.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "The High Line",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Use the lifts at Gansevoort, 14th, 23rd or 30th Street.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Dumbo, Water and Washington Streets",
+      "tip": "The Empire State Building between the legs of the Manhattan Bridge.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Top of the Rock",
+      "tip": "From the third level.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Brooklyn Bridge",
+      "tip": "From Pebble Beach at sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "The Oculus",
+      "tip": "From the upper level, for the white ribs.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Fake Statue of Liberty tickets",
+      "what": "60 dollars for a boat that never docks at the island.",
+      "do": "Buy only from the official ferry site.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Pedicabs without a price",
+      "what": "A 180 dollar bill in the middle of the ride.",
+      "do": "Get the price in writing, or take a taxi.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Costumed characters in Times Square",
+      "what": "About 20 dollars asked by each character for a photo.",
+      "do": "Walk past, or agree the price first.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Free\" CDs",
+      "what": "Then a demand for 20 to 50 dollars.",
+      "do": "Take nothing handed to you.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Restaurant menus on the street",
+      "what": "The menu inside costs much more, plus a service charge.",
+      "do": "See the inside menu before you sit.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Emergency: 911. City help line: 311.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/new-york-ny/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/new-york-city-united-states/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/new-york-city/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Freia, Indian food in New York (2023)",
+      "url": "https://freia.substack.com/p/freias-guide-to-indian-food-in-ny",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Lonely Planet, photo spots",
+      "url": "https://www.lonelyplanet.com/articles/10-iconic-nyc-instagram-spots-and-how-to-get-the-best-shot",
+      "kind": "travel site"
+    }
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "place": "Sydney",
+  "currency": "AUD",
+  "checked_at": "2026-12-31",
+  "summary": "Harbour, beaches and wildlife parks with plenty for children. Expensive, and the sun is fierce in January.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Harbour walks, ferries and beaches. In January, skin can burn in about 15 minutes.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Taronga Zoo, a free museum, playgrounds and beaches.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "Most train stations are step-free and ferries work well. The zoo and some coast walks are steep.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Harris Park is the Indian area. Chatkazz serves mostly vegetarian street food.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Airport cab top-ups, fake tickets and beach theft are the main worries.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Mrs Macquarie's Chair, Bondi Icebergs and Barrenjoey Lighthouse.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.08,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 5.67,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 25,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 64,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 4.36,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 18,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport station fee",
+      "amount": 18.61,
+      "amount_to": null,
+      "per_person": true,
+      "note": "16.64 for children, free under age 4. The train takes 13 minutes to the city.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One big sight and one beach or park a day.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Taronga Zoo",
+      "cost": 51.3,
+      "cost_note": "bundle price, free under age 4",
+      "tip": "Steep paths.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Featherdale Wildlife Park",
+      "cost": 49,
+      "cost_note": "per adult, 29 for ages 3 to 15",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Royal Botanic Garden",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Harbour views and shade.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Australian Museum",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Good for a hot or wet day.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Bondi Beach",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "The walk to Coogee has stairs, so no strollers.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Scenic World, Blue Mountains",
+      "cost": 64,
+      "cost_note": "lowest price, free under age 3",
+      "tip": "Trains are limited on 16 and 17 January 2027.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Mrs Macquarie's Chair",
+      "tip": "A side view of the Opera House and bridge.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Bondi Icebergs Pool",
+      "tip": "When waves break over the edge. Closed on Thursdays for cleaning.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Barrenjoey Lighthouse",
+      "tip": "A 20 minute climb to the view.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "The Strand Arcade",
+      "tip": "For the stained glass and old balconies.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport cab \"extras\"",
+      "what": "A 48 dollar fare became 85 on arrival.",
+      "do": "Book in an app, or take the train.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Flats paid by bank transfer",
+      "what": "The listing does not exist.",
+      "do": "Pay only on the booking site.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Strong sun",
+      "what": "UV reaches 11 or more in January, also on cloudy days.",
+      "do": "Use hats and sunscreen, and stay in the shade at midday.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Bags on Bondi and Manly beach",
+      "what": "Taken while you swim.",
+      "do": "Use a locker, or take turns.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake tickets",
+      "what": "Cheap offers for the bridge climb or Opera House.",
+      "do": "Buy only on the official sites.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Emergency: 000. Police, not urgent: 131 444.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/compare/sydney-vs-toronto/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/sydney-australia/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/sydney/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Time Out, Harris Park restaurants",
+      "url": "https://www.timeout.com/sydney/restaurants/the-best-restaurants-in-harris-park",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Time Out, photo spots",
+      "url": "https://www.timeout.com/sydney/things-to-do/the-10-most-instagrammable-places-in-sydney",
+      "kind": "travel site"
+    }
+  }
+}
