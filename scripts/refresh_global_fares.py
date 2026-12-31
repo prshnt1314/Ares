@@ -139,6 +139,23 @@ def refresh_global_fares(database: str, client: TravelpayoutsClient, origin: str
                          json.dumps(row, separators=(",", ":"), ensure_ascii=False)),
                     )
                     route_inserted += max(c.execute("SELECT changes()").fetchone()[0], 0)
+                    # A route observation can be relevant to multiple catalogue
+                    # destinations sharing the same primary gateway airport.
+                    fare_row = c.execute(
+                        """SELECT id FROM cached_fare_observation
+                           WHERE provider=? AND origin_airport=? AND destination_airport=?
+                             AND depart_date=? AND return_date IS ? AND price=? AND found_at=?
+                           ORDER BY retrieved_at DESC LIMIT 1""",
+                        (PROVIDER, origin, airport, normalized["depart_date"],
+                         normalized["return_date"], normalized["price"], normalized["found_at"]),
+                    ).fetchone()
+                    if fare_row:
+                        for mapped_destination in destinations:
+                            c.execute(
+                                """INSERT OR IGNORE INTO cached_fare_destination_map
+                                   (fare_observation_id,destination_id) VALUES(?,?)""",
+                                (fare_row["id"], mapped_destination["id"]),
+                            )
                 status = "success_with_rows" if response.rows else "success_empty"
                 c.execute(
                     """INSERT INTO fare_route_coverage
