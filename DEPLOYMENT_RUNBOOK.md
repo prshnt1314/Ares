@@ -78,6 +78,19 @@ Do not use `npm run build` as the Workers Build command (it only runs `next buil
 - Set the exact deployed frontend origin in backend `ARES_CORS_ORIGINS`.
 - Deploy the backend first, verify its health endpoint, then build/deploy the frontend. If the frontend hostname changes, update CORS and redeploy/restart the backend.
 
+### F7 live visa-source capture (optional)
+
+If operators will use the Phase 2 F7 live source capture control, set
+`ARES_VISA_OFFICIAL_HOSTS` on the Render backend to a comma-separated list of
+exact official hostnames independently confirmed by the operator. Do not add
+generic domains or wildcard public suffixes. The application accepts each
+configured hostname and its subdomains, but does not trust any host by default.
+This setting is backend-only; it is not a frontend build variable.
+
+The fetch is operator-triggered and stores an immutable page capture. It does
+not update visa assessments. Confirm the host's official ownership and review
+captured content before recording a passport-specific visa rule.
+
 ## 4. Smoke verification
 
 Replace the example hostnames below with staging hostnames.
