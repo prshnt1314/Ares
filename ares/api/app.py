@@ -103,6 +103,20 @@ class SettingsUpdate(BaseModel):
     default_travel_class: str | None = Field(default=None, pattern="^(economy|premium_economy|business|first)$")
     general_preferences: dict[str, Any] | None = None
 
+class TripCostComponentCreate(BaseModel):
+    destination_id: str = Field(min_length=1, max_length=128)
+    category: str = Field(pattern="^(meals|local_transport|transfers|activities|baggage|visa|insurance|taxes_fees|forex_fees|other)$")
+    scope: str = Field(pattern="^(mandatory|discretionary)$")
+    label: str = Field(min_length=1, max_length=160)
+    amount: float | None = Field(default=None, ge=0)
+    currency: str = Field(min_length=3, max_length=3)
+    evidence_status: str = Field(pattern="^(user_estimate|provider_observed|official_source|unknown|not_applicable)$")
+    source_name: str | None = Field(default=None, max_length=200)
+    source_url: str | None = Field(default=None, max_length=2048)
+    observed_at: str | None = Field(default=None, max_length=40)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
 class VisaAssessmentCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
     passport_nationality: str = Field(min_length=3, max_length=3)
@@ -1197,6 +1211,82 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id":trip_id,"batch_id":latest["batch_id"],
                     "created_at":latest["created_at"],"items":rows,
                     "note":"Saved partial known-cost estimates only; not an all-in trip budget."}
+
+    @app.post("/api/trips/{trip_id}/cost-components", status_code=201)
+    def add_trip_cost_component(trip_id: str, body: TripCostComponentCreate,
+                                _auth: bool = Depends(require_sync_auth)):
+        now = datetime.now(timezone.utc).isoformat()
+        if body.evidence_status == "unknown" and body.amount is not None:
+            raise HTTPException(422, "Unknown cost components must have a null amount")
+        if body.evidence_status == "not_applicable" and body.amount != 0:
+            raise HTTPException(422, "Not-applicable cost components must have amount 0")
+        if body.evidence_status in {"user_estimate", "provider_observed", "official_source"} and body.amount is None:
+            raise HTTPException(422, "A known cost component requires an amount")
+        if body.evidence_status == "official_source" and not body.source_url:
+            raise HTTPException(422, "Official-source cost components require source_url")
+        with connect() as c:
+            trip = one(c, "SELECT currency FROM trip_search WHERE id=?", (trip_id,))
+            if not trip:
+                raise HTTPException(404, "Trip not found")
+            if body.currency.upper() != str(trip["currency"]).upper():
+                raise HTTPException(422, "Cost component currency must match the trip currency")
+            linked = one(c, "SELECT id FROM search_destination WHERE trip_search_id=? AND destination_id=?",
+                         (trip_id, body.destination_id))
+            if not linked:
+                raise HTTPException(422, "destination_id must belong to this trip")
+            component_id = "tcc_" + secrets.token_hex(12)
+            c.execute("""INSERT INTO trip_cost_component
+                (id,trip_search_id,destination_id,category,scope,label,amount,currency,evidence_status,
+                 source_name,source_url,observed_at,notes,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (component_id,trip_id,body.destination_id,body.category,body.scope,body.label,
+                 body.amount,body.currency.upper(),body.evidence_status,body.source_name,body.source_url,
+                 body.observed_at,body.notes,now,now))
+            return {"id":component_id,"trip_id":trip_id,**body.model_dump(),
+                    "created_at":now,"updated_at":now,"amount_basis":"full_party_trip_total"}
+
+    @app.get("/api/trips/{trip_id}/cost-components")
+    def list_trip_cost_components(trip_id: str, _auth: bool = Depends(require_sync_auth)):
+        from ares.cost_components import build_cost_rollup
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
+                raise HTTPException(404, "Trip not found")
+            components = many(c, """SELECT id,destination_id,category,scope,label,amount,currency,
+                evidence_status,source_name,source_url,observed_at,notes,created_at,updated_at
+                FROM trip_cost_component WHERE trip_search_id=?
+                ORDER BY destination_id,scope,category,label,created_at""", (trip_id,))
+            latest = one(c, """SELECT batch_id FROM trip_cost_estimate
+                WHERE trip_search_id=? ORDER BY created_at DESC LIMIT 1""", (trip_id,))
+            base_rows = many(c, """SELECT destination_id,currency,flight_cost,accommodation_cost,
+                cost_status FROM trip_cost_estimate WHERE batch_id=? ORDER BY destination_id,estimated_total""",
+                (latest["batch_id"],)) if latest else []
+            base_by_destination = {}
+            for row in base_rows:
+                base_by_destination.setdefault(row["destination_id"], row)
+            grouped = {}
+            for item in components:
+                grouped.setdefault(item["destination_id"], []).append(item)
+            destination_ids = sorted(set(base_by_destination) | set(grouped))
+            rollups = []
+            for destination_id in destination_ids:
+                base = base_by_destination.get(destination_id) or {"currency":None}
+                rollup = build_cost_rollup(base, grouped.get(destination_id, []))
+                rollups.append({"destination_id":destination_id,"cost_rollup":rollup,
+                                "components":grouped.get(destination_id,[])})
+            return {"trip_id":trip_id,"items":components,"destination_rollups":rollups,
+                    "note":"Component amounts are full-party trip totals. Missing and unknown categories are not treated as zero."}
+
+    @app.delete("/api/trips/{trip_id}/cost-components/{component_id}")
+    def delete_trip_cost_component(trip_id: str, component_id: str,
+                                   _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            existing = one(c, "SELECT id FROM trip_cost_component WHERE id=? AND trip_search_id=?",
+                           (component_id,trip_id))
+            if not existing:
+                raise HTTPException(404, "Cost component not found")
+            c.execute("DELETE FROM trip_cost_component WHERE id=? AND trip_search_id=?",
+                      (component_id,trip_id))
+            return {"deleted":True,"id":component_id}
 
     @app.get("/api/trips/{trip_id}/visa")
     def get_trip_visa(trip_id: str, passport_nationality: str | None = None,

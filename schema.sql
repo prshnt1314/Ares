@@ -609,3 +609,36 @@ CREATE TABLE IF NOT EXISTS cached_fare_destination_map (
 );
 CREATE INDEX IF NOT EXISTS idx_cached_fare_destination_map_destination
   ON cached_fare_destination_map(destination_id,fare_observation_id);
+
+
+-- v1.14 Phase 2 F4: explicit ancillary full-party trip cost components.
+-- Amounts are total trip amounts in the parent trip currency. Unknown values
+-- are stored as NULL; not_applicable is an explicit zero-cost assertion.
+CREATE TABLE IF NOT EXISTS trip_cost_component (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  category TEXT NOT NULL CHECK(category IN (
+    'meals','local_transport','transfers','activities','baggage',
+    'visa','insurance','taxes_fees','forex_fees','other'
+  )),
+  scope TEXT NOT NULL CHECK(scope IN ('mandatory','discretionary')),
+  label TEXT NOT NULL,
+  amount REAL,
+  currency TEXT NOT NULL,
+  evidence_status TEXT NOT NULL CHECK(evidence_status IN (
+    'user_estimate','provider_observed','official_source','unknown','not_applicable'
+  )),
+  source_name TEXT,
+  source_url TEXT,
+  observed_at TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  CHECK(amount IS NULL OR amount >= 0),
+  CHECK((evidence_status='unknown' AND amount IS NULL) OR
+        (evidence_status='not_applicable' AND amount=0) OR
+        (evidence_status IN ('user_estimate','provider_observed','official_source') AND amount IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_trip_cost_component_trip_destination
+  ON trip_cost_component(trip_search_id,destination_id,category,scope);
