@@ -62,10 +62,18 @@ The live test requires `ARES_TURSO_TEST_DATABASE_URL` and `TURSO_AUTH_TOKEN` in 
 
 ## 3. Frontend service (Cloudflare)
 
-Build/deploy the Next.js frontend using the existing OpenNext/Wrangler configuration in `frontend/`.
+Deploy as a **Cloudflare Worker using Workers Builds**, not as a static Pages build. In Cloudflare dashboard → Workers & Pages → Worker → Settings → Build, configure:
+
+| Setting | Value |
+|---|---|
+| Root directory | `frontend` |
+| Build command | `npx @opennextjs/cloudflare build` |
+| Deploy command | `npx @opennextjs/cloudflare deploy` |
+
+Do not use `npm run build` as the Workers Build command (it only runs `next build`, not the OpenNext adapter build), and do not use plain `wrangler deploy` as the Deploy command. The OpenNext build generates `.open-next/worker.js`, which the deployment expects.
 
 - Set `NEXT_PUBLIC_ARES_API_URL` at build time to the staging backend HTTPS origin (no trailing path).
-- Configure the Cloudflare Worker/Pages deployment using the existing `frontend/wrangler.jsonc`.
+- Use the existing `frontend/wrangler.jsonc` and `frontend/open-next.config.ts`.
 - Do not put provider tokens or Turso credentials in frontend build variables or Cloudflare browser-visible bindings.
 - Set the exact deployed frontend origin in backend `ARES_CORS_ORIGINS`.
 - Deploy the backend first, verify its health endpoint, then build/deploy the frontend. If the frontend hostname changes, update CORS and redeploy/restart the backend.
