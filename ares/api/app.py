@@ -717,6 +717,70 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 r["catalogue_segment"]=segments.get(key)
             return {"trip_id":trip_id,"total":len(catalog),"available":len(rows),"limit":limit,"offset":offset,"sort":sort,"items":rows}
 
+    @app.get("/api/discover")
+    def global_discover(limit: int = Query(default=500, ge=1, le=1000),
+                        offset: int = Query(default=0, ge=0),
+                        sort: str = Query(default="price", pattern="^(price|name|freshness)$")):
+        """Return the global BLR-origin destination fare snapshot; no trip context required."""
+        origin_airport = "BLR"
+        with connect() as c:
+            total = one(c, "SELECT COUNT(*) AS n FROM destination")["n"]
+            priced = one(c, """SELECT COUNT(DISTINCT destination_id) AS n
+                FROM cached_fare_observation
+                WHERE origin_airport=? AND price>0""", (origin_airport,))["n"]
+            order_by = {
+                "price": "CASE WHEN lowest_observed_price IS NULL THEN 1 ELSE 0 END, lowest_observed_price ASC, canonical_name COLLATE NOCASE ASC",
+                "name": "canonical_name COLLATE NOCASE ASC",
+                "freshness": "CASE WHEN latest_retrieved_at IS NULL THEN 1 ELSE 0 END, latest_retrieved_at DESC, canonical_name COLLATE NOCASE ASC",
+            }[sort]
+            rows = many(c, f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,
+                d.latitude,d.longitude,d.image_url,d.airport_codes_json,
+                (SELECT cf.destination_airport FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS destination_airport,
+                (SELECT cf.price FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS lowest_observed_price,
+                (SELECT cf.currency FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_currency,
+                (SELECT cf.depart_date FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_departure_date,
+                (SELECT cf.return_date FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_return_date,
+                (SELECT cf.found_at FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_found_at,
+                (SELECT cf.provider FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_provider,
+                (SELECT COUNT(*) FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0) AS observation_count,
+                (SELECT MAX(cf.retrieved_at) FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=?) AS latest_retrieved_at
+                FROM destination d ORDER BY {order_by} LIMIT ? OFFSET ?""",
+                (origin_airport,)*8 + (origin_airport, limit, offset))
+            for row in rows:
+                row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
+                row["has_observed_fare"] = row["lowest_observed_price"] is not None
+            latest_refresh = one(c, """SELECT MAX(retrieved_at) AS refreshed_at
+                FROM cached_fare_observation WHERE origin_airport=?""", (origin_airport,))
+            return {
+                "origin_airport": origin_airport,
+                "currency_default": "INR",
+                "total_destinations": total,
+                "destinations_with_fares": priced,
+                "destinations_without_fares": max(0, total - priced),
+                "last_refresh_at": latest_refresh["refreshed_at"] if latest_refresh else None,
+                "sort": sort,
+                "limit": limit,
+                "offset": offset,
+                "price_semantics": "Lowest positive cached fare observed for this route; not a live quote or guaranteed availability. Departure and return dates are the dates attached to that observation.",
+                "items": rows,
+            }
+
     @app.get("/api/destinations/{destination_id}")
     def destination_detail(destination_id: str):
         with connect() as c:
