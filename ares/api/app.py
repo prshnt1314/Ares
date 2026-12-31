@@ -117,6 +117,22 @@ class TripCostComponentCreate(BaseModel):
     notes: str | None = Field(default=None, max_length=2000)
 
 
+class FlightLegEvidence(BaseModel):
+    leg_type: str = Field(pattern="^(outbound|return)$")
+    leg_order: int = Field(default=1, ge=1, le=20)
+    departure_airport: str | None = Field(default=None, min_length=3, max_length=3)
+    arrival_airport: str | None = Field(default=None, min_length=3, max_length=3)
+    departure_at: str | None = Field(default=None, max_length=40)
+    arrival_at: str | None = Field(default=None, max_length=40)
+    duration_minutes: int | None = Field(default=None, ge=0, le=100000)
+    segments: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    source_observation_id: str | None = Field(default=None, max_length=128)
+
+
+class FlightLegEvidenceReplace(BaseModel):
+    legs: list[FlightLegEvidence] = Field(min_length=1, max_length=40)
+
+
 class VisaAssessmentCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
     passport_nationality: str = Field(min_length=3, max_length=3)
@@ -1373,6 +1389,62 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         return {"id":snapshot_id,"trip_id":trip_id,"destination_id":body.destination_id,
             "passport_nationality":nationality,"visa_status":body.visa_status,"recorded_at":now,
             "note":"Evidence snapshot saved. It does not verify the source or guarantee admission."}
+
+    @app.put("/api/trips/{trip_id}/itineraries/{itinerary_id}/legs")
+    def replace_itinerary_legs(trip_id: str, itinerary_id: str, body: FlightLegEvidenceReplace,
+                               _auth: bool = Depends(require_sync_auth)):
+        """Persist provider-returned outbound/return leg evidence for an itinerary.
+
+        The caller must supply the complete currently known leg set. Timestamps are
+        retained verbatim; naive local timestamps are not assigned an invented zone.
+        """
+        seen = set()
+        for leg in body.legs:
+            key = (leg.leg_type, leg.leg_order)
+            if key in seen:
+                raise HTTPException(422, "Each leg_type/leg_order pair must be unique")
+            seen.add(key)
+            for value in (leg.departure_at, leg.arrival_at):
+                if value:
+                    try:
+                        datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+                    except (AttributeError, ValueError):
+                        raise HTTPException(422, "Leg timestamps must be valid ISO-8601 values")
+            if leg.departure_airport:
+                leg.departure_airport = leg.departure_airport.upper()
+            if leg.arrival_airport:
+                leg.arrival_airport = leg.arrival_airport.upper()
+            if leg.departure_at and leg.arrival_at:
+                dep = datetime.fromisoformat(leg.departure_at.strip().replace("Z", "+00:00"))
+                arr = datetime.fromisoformat(leg.arrival_at.strip().replace("Z", "+00:00"))
+                if dep.tzinfo is not None and arr.tzinfo is not None and arr < dep:
+                    raise HTTPException(422, "A leg arrival cannot precede its departure")
+            if leg.source_observation_id:
+                with connect() as c:
+                    if not one(c, "SELECT id FROM source_observation WHERE id=?",
+                               (leg.source_observation_id,)):
+                        raise HTTPException(422, "source_observation_id does not exist")
+        with connect() as c:
+            itinerary = one(c, """SELECT fi.id FROM flight_itinerary fi
+                JOIN flight_search fs ON fs.id=fi.flight_search_id
+                WHERE fi.id=? AND fs.trip_search_id=?""", (itinerary_id, trip_id))
+            if not itinerary:
+                raise HTTPException(404, "Itinerary not found for this trip")
+            c.execute("DELETE FROM flight_leg WHERE itinerary_id=?", (itinerary_id,))
+            for leg in body.legs:
+                c.execute("""INSERT INTO flight_leg
+                    (id,itinerary_id,leg_type,leg_order,departure_airport,arrival_airport,
+                     departure_at,arrival_at,duration_minutes,segments_json,source_observation_id)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                    ("leg_" + secrets.token_hex(12), itinerary_id, leg.leg_type, leg.leg_order,
+                     leg.departure_airport, leg.arrival_airport, leg.departure_at, leg.arrival_at,
+                     leg.duration_minutes, json.dumps(leg.segments), leg.source_observation_id))
+            c.commit()
+        return {"trip_id": trip_id, "itinerary_id": itinerary_id,
+                "legs_stored": len(body.legs),
+                "outbound_legs": sum(1 for leg in body.legs if leg.leg_type == "outbound"),
+                "return_legs": sum(1 for leg in body.legs if leg.leg_type == "return"),
+                "note": "Provider-supplied leg evidence was stored as received. Naive timestamps remain timezone-unknown."}
 
     @app.get("/api/trips/{trip_id}/journey-evidence")
     def trip_journey_evidence(trip_id: str, destination_id: str | None = None):
