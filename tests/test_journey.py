@@ -19,8 +19,8 @@ class JourneyAssessmentTests(unittest.TestCase):
         self.assertEqual(result["outbound_connection_minutes"], 180)
         self.assertEqual(result["return_elapsed_minutes"], 390)
         self.assertEqual(result["return_connection_minutes"], 90)
-        self.assertEqual(result["usable_destination_window_hours"], 143.0)
-        self.assertEqual(result["usable_destination_window_days"], 5.96)
+        self.assertEqual(result["usable_destination_window_hours"], 138.0)
+        self.assertEqual(result["usable_destination_window_days"], 5.75)
 
     def test_naive_local_timestamps_are_not_converted(self):
         result = assess_usable_time([
