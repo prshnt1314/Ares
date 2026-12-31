@@ -65,6 +65,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(body['items'][0]['fare_currency'],'INR')
 
     def test_global_fare_refresh_api_is_trip_independent_and_admin_protected(self):
+        import sqlite3
         from types import SimpleNamespace
         manager = SimpleNamespace(
             enqueue=lambda: "gfr_test123",
