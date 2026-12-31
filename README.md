@@ -236,7 +236,7 @@ Days with qualifying stored observations are marked `observed` and show the lowe
 Use a **dedicated disposable Turso database**, never the production database, for the opt-in remote-driver checks. Configure `ARES_TURSO_TEST_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run:
 
 ```bash
-python -m unittest tests.test_turso_live -v
+python -m unittest discover -s tests -p 'test_turso_live.py' -v
 ```
 
 The test verifies that each remote connection enables foreign-key enforcement and that multi-statement transactions commit and roll back as expected. It creates uniquely named temporary tables and drops them on completion. The normal CI suite skips this test when the dedicated test URL is not configured; a passing mocked-driver test is not a substitute for this live check.
