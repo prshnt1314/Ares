@@ -92,3 +92,6 @@ Statuses:
 - `failed`: provider request failed.
 
 Default retry windows are 24 hours for successful responses with rows, 6 hours for successful empty responses, and 30 minutes for failures. Fresh coverage is skipped, reducing duplicate provider requests while allowing empty and failed routes to be retried sooner. Coverage records are not fare observations and do not imply a flight is available or unavailable. No missing date is fabricated and no daily matrix is inferred from this ledger.
+
+
+Shared gateway routes are stored once in `cached_fare_observation` and associated with all applicable destination records through `cached_fare_destination_map`; `/api/discover` resolves the mapping rather than duplicating the provider observation.
