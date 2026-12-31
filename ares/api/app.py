@@ -738,30 +738,30 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             rows = many(c, f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,
                 d.latitude,d.longitude,d.image_url,d.airport_codes_json,
                 (SELECT cf.destination_airport FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS destination_airport,
                 (SELECT cf.price FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS lowest_observed_price,
                 (SELECT cf.currency FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_currency,
                 (SELECT cf.depart_date FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_departure_date,
                 (SELECT cf.return_date FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_return_date,
                 (SELECT cf.found_at FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_found_at,
                 (SELECT cf.provider FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_provider,
                 (SELECT COUNT(*) FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0) AS observation_count,
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0) AS observation_count,
                 (SELECT MAX(cf.retrieved_at) FROM cached_fare_observation cf
-                 WHERE cf.destination_id=d.id AND cf.origin_airport=?) AS latest_retrieved_at
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=?) AS latest_retrieved_at
                 FROM destination d ORDER BY {order_by} LIMIT ? OFFSET ?""",
                 (origin_airport,)*8 + (origin_airport, limit, offset))
             for row in rows:
