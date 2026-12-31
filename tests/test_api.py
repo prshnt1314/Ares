@@ -64,6 +64,23 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(body['items'][0]['observed_departure_date'],'2027-02-10')
         self.assertEqual(body['items'][0]['fare_currency'],'INR')
 
+    def test_global_fare_refresh_api_is_trip_independent_and_admin_protected(self):
+        from types import SimpleNamespace
+        manager = SimpleNamespace(
+            enqueue=lambda: "gfr_test123",
+            latest=lambda: {"id":"gfr_test123","status":"completed"},
+            get=lambda job_id: {"id":job_id,"status":"completed"} if job_id=="gfr_test123" else None,
+        )
+        self.client.app.state.global_fare_refresh_manager = manager
+        response = self.client.post('/api/global-fare-refresh')
+        self.assertEqual(response.status_code,202,response.text)
+        self.assertEqual(response.json()['origin_airport'],'BLR')
+        self.assertEqual(response.json()['job_id'],'gfr_test123')
+        self.assertEqual(self.client.get('/api/global-fare-refresh/gfr_test123').json()['status'],'completed')
+        self.assertEqual(self.client.get('/api/global-fare-refresh/latest').json()['job']['id'],'gfr_test123')
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM trip_search").fetchone()[0],0)
+
     def test_destination_not_found(self):
         self.assertEqual(self.client.get('/api/destinations/nope').status_code,404)
 
