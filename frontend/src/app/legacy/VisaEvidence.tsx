@@ -8,7 +8,7 @@ type Assessment = {
   visa_status: string; passport_nationality: string; travel_purpose: string;
   max_stay_days?: number | null; entry_conditions: string[]; source_authority?: string | null;
   source_url?: string | null; source_type: string; source_published_at?: string | null;
-  evidence_checked_at: string; valid_until?: string | null; notes?: string | null;
+  source_published_at?: string | null; evidence_checked_at: string; valid_until?: string | null; notes?: string | null;
   evidence_confidence: string; visa_fee_amount?: number | null; visa_fee_currency?: string | null;
   processing_days_min?: number | null; processing_days_max?: number | null;
   recommended_lead_days?: number | null;
@@ -25,8 +25,6 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) throw new Error(body.detail || "Visa evidence request failed.");
   return body as T;
 }
-const today = () => new Date().toISOString().slice(0, 10);
-
 export default function VisaEvidence({ tripId, destinations, passportNationality = "" }: Props) {
   const [nationality, setNationality] = useState(passportNationality.toUpperCase());
   const [data, setData] = useState<VisaResponse | null>(null);
@@ -44,6 +42,7 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
   const [maxStay, setMaxStay] = useState("");
   const [conditions, setConditions] = useState("");
   const [notes, setNotes] = useState("");
+  const [publishedAt, setPublishedAt] = useState("");
   const [validUntil, setValidUntil] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -79,7 +78,7 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
         recommended_lead_days: leadDays === "" ? null : Number(leadDays),
         max_stay_days: maxStay === "" ? null : Number(maxStay),
         entry_conditions: conditions.split("\n").map(x => x.trim()).filter(Boolean),
-        valid_until: validUntil || null, notes: notes.trim() || null,
+        source_published_at: publishedAt || null, valid_until: validUntil || null, notes: notes.trim() || null,
         evidence_checked_at: new Date().toISOString(),
       };
       await api("/api/trips/" + encodeURIComponent(tripId) + "/visa", { method: "POST", body: JSON.stringify(payload) });
@@ -134,6 +133,7 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
       <label>Processing min (days)<input type="number" min="0" value={processingMin} onChange={e => setProcessingMin(e.target.value)}/></label>
       <label>Processing max (days)<input type="number" min="0" value={processingMax} onChange={e => setProcessingMax(e.target.value)}/></label>
       <label>Recommended application lead (days)<input type="number" min="0" value={leadDays} onChange={e => setLeadDays(e.target.value)}/></label>
+      <label>Source published date<input type="date" value={publishedAt} onChange={e => setPublishedAt(e.target.value)}/></label>
       <label>Source valid until<input type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)}/></label>
       <label className="visa-wide">Entry conditions (one per line)<textarea rows={3} value={conditions} onChange={e => setConditions(e.target.value)} placeholder="Passport validity…&#10;Proof of onward travel…"/></label>
       <label className="visa-wide">Notes<textarea rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Scope, exceptions, source context…"/></label>
