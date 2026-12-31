@@ -21,6 +21,8 @@ type Destination = {
   has_observed_fare: boolean;
 };
 
+type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
+
 type Snapshot = {
   origin_airport: string;
   total_destinations: number;
@@ -64,6 +66,13 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [adminChecked, setAdminChecked] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [adminError, setAdminError] = useState("");
+  const [refreshJob, setRefreshJob] = useState<RefreshJob | null>(null);
+  const [refreshBusy, setRefreshBusy] = useState(false);
 
   const load = useCallback(async (selectedSort: string) => {
     setLoading(true);
@@ -88,6 +97,73 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [load, sort]);
 
+  const loadLatestRefresh = useCallback(async () => {
+    const response = await fetch(API + "/api/global-fare-refresh/latest", { credentials: "include", cache: "no-store" });
+    if (!response.ok) return;
+    const body = await response.json();
+    setRefreshJob(body.job || null);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(API + "/api/admin/session", { credentials: "include", cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { authenticated: false })
+      .then(async (body) => {
+        if (!active) return;
+        setAdmin(!!body.authenticated);
+        if (body.authenticated) await loadLatestRefresh();
+      })
+      .catch(() => undefined)
+      .finally(() => { if (active) setAdminChecked(true); });
+    return () => { active = false; };
+  }, [loadLatestRefresh]);
+
+  useEffect(() => {
+    if (!admin || !refreshJob || !["queued", "running"].includes(refreshJob.status)) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const response = await fetch(API + "/api/global-fare-refresh/" + refreshJob.id, { credentials: "include", cache: "no-store" });
+        if (!response.ok) return;
+        const body = await response.json();
+        setRefreshJob(body);
+        if (!["queued", "running"].includes(body.status)) {
+          setRefreshBusy(false);
+          await load(sort);
+        }
+      } catch { /* The next poll retries transient network errors. */ }
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [admin, refreshJob?.id, refreshJob?.status, load, sort]);
+
+  const signIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAdminError("");
+    try {
+      const response = await fetch(API + "/api/admin/session", {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Administrator sign-in failed.");
+      setAdmin(true); setPassword(""); await loadLatestRefresh();
+    } catch (err) { setAdminError((err as Error).message); }
+  };
+
+  const startRefresh = async () => {
+    setRefreshBusy(true); setAdminError("");
+    try {
+      const response = await fetch(API + "/api/global-fare-refresh", { method: "POST", credentials: "include" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Could not queue the global fare refresh.");
+      setRefreshJob({ id: body.job_id, status: body.status, progress_message: "Waiting for fare refresh worker" });
+    } catch (err) { setAdminError((err as Error).message); setRefreshBusy(false); }
+  };
+
+  const signOut = async () => {
+    await fetch(API + "/api/admin/session", { method: "DELETE", credentials: "include" }).catch(() => undefined);
+    setAdmin(false); setRefreshJob(null);
+  };
+
   const destinations = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return (snapshot?.items || []).filter((item) =>
@@ -109,6 +185,29 @@ export default function Home() {
           <div><small>YOUR NEXT JOURNEY STARTS HERE</small><h1>Where can you go?</h1></div>
           <span className="pill good">BLR · INR</span>
         </header>
+
+        <section className="panel admin-panel">
+          <div className="heading"><div><small>DATA OPERATIONS</small><h2>Global fare refresh</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
+          {!adminChecked ? <p className="muted">Checking administrator session…</p> : admin ? (
+            <>
+              <div className="actions">
+                <button className="primary" onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
+                  {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh all BLR fares"}
+                </button>
+                <button onClick={signOut}>Sign out</button>
+              </div>
+              {refreshJob && <div className="refresh-status"><b>{refreshJob.status.replaceAll("_", " ")}</b><p className="muted">{refreshJob.progress_message || "No progress details"}</p>{refreshJob.error_message && <p className="message error">{refreshJob.error_message}</p>}{refreshJob.summary && <small>{refreshJob.summary.routes_fetched ?? 0} routes · {refreshJob.summary.observations_inserted ?? 0} observations inserted · {(refreshJob.summary.errors || []).length} route errors</small>}</div>}
+            </>
+          ) : (
+            <form className="admin-login" onSubmit={signIn}>
+              <label>Admin username<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required /></label>
+              <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
+              <button className="primary" type="submit">Sign in to refresh</button>
+              <small>Administrator authentication is required to trigger provider requests.</small>
+            </form>
+          )}
+          {adminError && <div className="message error">{adminError}</div>}
+        </section>
 
         <section className="panel">
           <div className="heading">
