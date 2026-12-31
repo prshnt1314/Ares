@@ -37,12 +37,18 @@ def build_cost_rollup(base: dict, components: list[dict]) -> dict:
     mandatory_unknown = [
         category for category in MANDATORY_CATEGORIES if not category_resolved(category)
     ]
-    mandatory_complete = not mandatory_unknown and flight_total is not None and stay is not None
+    mandatory_unknown.extend(
+        row["category"] for row in components
+        if row["scope"] == "mandatory" and row["evidence_status"] == "unknown"
+    )
+    if flight_total is None:
+        mandatory_unknown.append("flight")
+    if stay is None:
+        mandatory_unknown.append("accommodation")
+    mandatory_unknown = sorted(set(mandatory_unknown))
+    mandatory_complete = not mandatory_unknown
     mandatory_known = base_known + component_sum("mandatory")
 
-    discretionary_categories = sorted({
-        row["category"] for row in components if row["scope"] == "discretionary"
-    })
     discretionary_unknown = [
         row["category"] for row in components
         if row["scope"] == "discretionary" and row["evidence_status"] == "unknown"
