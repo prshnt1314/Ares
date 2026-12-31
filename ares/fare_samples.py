@@ -13,7 +13,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 
 from ares.identity import match_catalogue
-from ares.providers.fast_flights import FastFlightsClient, FastFlightsProviderError
+from ares.providers.fast_flights import FastFlightsClient, FastFlightsProviderError, RobotCheckError
 from ares.resync import STOP_AFTER_FAILURES
 
 ORIGIN, CURRENCY = "BLR", "INR"
@@ -83,7 +83,7 @@ def plan_samples(conn, today: date, limit: int, now: datetime | None = None, rng
     return items, len(due)
 
 
-def collect_samples(connect, items: list[dict], client=None, pause: float = 10.0, show=lambda message: None) -> tuple[int, bool]:
+def collect_samples(connect, items: list[dict], client=None, pause: float = 30.0, show=lambda message: None) -> tuple[int, bool]:
     """Search and store each sample at once. Returns how many were stored and whether it had to stop."""
     client = client or FastFlightsClient()
     stored = failures = 0
@@ -98,7 +98,7 @@ def collect_samples(connect, items: list[dict], client=None, pause: float = 10.0
         except FastFlightsProviderError as exc:
             failures += 1
             show(f"{item['name']}: {exc}")
-            if failures >= STOP_AFTER_FAILURES:
+            if failures >= STOP_AFTER_FAILURES or isinstance(exc, RobotCheckError):
                 return stored, True
             continue
         failures = 0

@@ -14,21 +14,22 @@ from ares.api.app import create_app
 from ares.database import connect_database, execute_script
 from ares.fare_samples import collect_samples, monthly_estimates, plan_samples
 from ares.fares import origin_today
-from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffer, NormalizedFlightLeg
+from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffer, NormalizedFlightLeg, RobotCheckError
 from scripts import daily_fares
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class FakeGoogle:
-    def __init__(self, fail_from=None):
+    def __init__(self, fail_from=None, error=None):
+        self.error = error or FastFlightsProviderError("blocked")
         self.asked, self.queries, self.fail_from = [], [], fail_from
 
     def search_round_trip(self, **query):
         self.asked.append(query["destination"])
         self.queries.append(query)
         if self.fail_from is not None and len(self.asked) > self.fail_from:
-            raise FastFlightsProviderError("blocked")
+            raise self.error
         leg = NormalizedFlightLeg("outbound", 1, "BLR", query["destination"], query["outbound_date"] + "T08:00",
                                   query["outbound_date"] + "T12:00", 240, [])
         return [LiveFlightOffer(query["destination"], 40000.0, "INR", ["IndiGo"], [leg], 0, 240)]
@@ -158,6 +159,16 @@ class DailyFaresTests(unittest.TestCase):
         refused = FakeGoogle(fail_from=0)
         self.assertEqual(collect_samples(None, [place] * 5, refused, 0), (0, True))
         self.assertEqual(len(refused.asked), 2)
+
+    def test_a_robot_check_stops_everything_at_once(self):
+        self.save_dates()
+        google = FakeGoogle(fail_from=1, error=RobotCheckError("robot check"))
+        code, printed = self.run_script(google, samples=50)
+        self.assertEqual((code, len(google.asked)), (1, 2))
+        self.assertIn("Saved live fares for 1 of 50", printed)
+        google = FakeGoogle(fail_from=0, error=RobotCheckError("robot check"))
+        self.assertEqual(collect_samples(None, [{"name": "Goa", "airport": "GOI", "depart": "a", "return": "b"}] * 5, google, 0), (0, True))
+        self.assertEqual(len(google.asked), 1)
 
     def test_env_file_is_read_without_overriding_what_is_set(self):
         path = Path(self.db).with_name("env")

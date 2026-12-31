@@ -18,6 +18,10 @@ class FastFlightsProviderError(RuntimeError):
     """A live Google Flights lookup failed or returned unusable data."""
 
 
+class RobotCheckError(FastFlightsProviderError):
+    """Google asked for a robot check. Searching on would only prolong it, so callers stop."""
+
+
 @dataclass(frozen=True)
 class NormalizedFlightSegment:
     departure_airport: str
@@ -122,8 +126,13 @@ class FastFlightsClient:
         """
         from selectolax.lexbor import LexborHTMLParser
 
-        script = LexborHTMLParser(html).css_first(r"script.ds\:1")
+        page = LexborHTMLParser(html)
+        script = page.css_first(r"script.ds\:1")
         if script is None:
+            title = page.css_first("title")
+            if "unusual traffic" in html or title and "verifying" in title.text().casefold():
+                raise RobotCheckError("Google asked for a robot check; wait a few hours before searching again ("
+                                      + cls._page_facts(html) + ")")
             raise FastFlightsProviderError(
                 "Google returned a page without flight data; " + cls._page_facts(html)
             )

@@ -7,6 +7,7 @@ import time
 from ares.database import connect_database
 from ares.fares import TripFares
 from ares.live_search import LiveFlightSearcher, LiveSearchError
+from ares.providers.fast_flights import RobotCheckError
 from ares.watchlist import evaluate
 
 MAX_DESTINATIONS = 10
@@ -38,7 +39,7 @@ def build_resync_handlers(searcher: LiveFlightSearcher, pause_seconds: float = 3
                                          infants_in_seat=int(infants.get("in_seat") or 0),
                                          infants_on_lap=int(infants.get("on_lap") or 0), wait_seconds=60)
             except LiveSearchError as exc:
-                failures += exc.status == 502
+                failures += STOP_AFTER_FAILURES if isinstance(exc.__cause__, RobotCheckError) else exc.status == 502
                 reason = f"Google Flights search failed: {exc.__cause__}"[:300] if exc.status == 502 else exc.detail
                 problems.append({"destination": name, "message": reason})
                 continue

@@ -35,6 +35,7 @@ from ares.sync_handlers import build_default_sync_handlers  # noqa: E402
 
 FRESH_HOURS = 12
 DAILY_SAMPLES = 50
+PAUSE_SECONDS = 30.0
 
 
 class NoDates(Exception):
@@ -81,7 +82,7 @@ def link(conn, trip_id: str, ids: list[str]) -> None:
                          ("sd_" + secrets.token_hex(10), trip_id, did))
 
 
-def sample_months(database: str, count: int, pause: float = 10.0, client=None) -> int:
+def sample_months(database: str, count: int, pause: float = PAUSE_SECONDS, client=None) -> int:
     """Take the next samples for the usual fare per month."""
     conn = connect_database(database)
     try:
@@ -97,11 +98,11 @@ def sample_months(database: str, count: int, pause: float = 10.0, client=None) -
     print(f"Sampling usual fares per month: {len(items)} now, {due} due in all")
     stored, stopped = collect_samples(lambda: connect_database(database), items, client, pause,
                                       lambda message: print(f"  {message}", flush=True))
-    print(f"Saved {stored} samples." + (" Stopped after repeated failures; try again later." if stopped else ""))
+    print(f"Saved {stored} samples." + (" Stopped, because Google refused. Run it again in a few hours; it continues where it stopped." if stopped else ""))
     return 1 if stopped else 0
 
 
-def search_chosen_dates(database: str, limit: int | None = None, search_again: bool = False, pause: float = 10.0,
+def search_chosen_dates(database: str, limit: int | None = None, search_again: bool = False, pause: float = PAUSE_SECONDS,
                         client=None, enrich=None) -> int:
     conn = connect_database(database)
     try:
@@ -138,7 +139,7 @@ def search_chosen_dates(database: str, limit: int | None = None, search_again: b
 
 
 def run(database: str, limit: int | None = None, search_again: bool = False, samples: int = DAILY_SAMPLES,
-        pause: float = 10.0, client=None, enrich=None) -> int:
+        pause: float = PAUSE_SECONDS, client=None, enrich=None) -> int:
     try:
         failed = search_chosen_dates(database, limit, search_again, pause, client, enrich)
     except NoDates as exc:
@@ -157,6 +158,7 @@ def main() -> int:
     parser.add_argument("--local", metavar="FILE", help="save to this SQLite file instead of the live database")
     parser.add_argument("--samples", type=int, help=f"how many monthly samples to take, 0 for none "
                         f"(normally {DAILY_SAMPLES}, or the same as --limit)")
+    parser.add_argument("--pause", type=float, default=PAUSE_SECONDS, help="seconds between searches (normally %(default)g, at least 10)")
     args = parser.parse_args()
     samples = args.samples if args.samples is not None else args.limit or DAILY_SAMPLES
     load_env(ROOT / ".env")
@@ -166,7 +168,7 @@ def main() -> int:
     if not database or not (args.local or os.getenv("TURSO_AUTH_TOKEN", "").strip()):
         raise SystemExit(f"Add ARES_DATABASE_URL and TURSO_AUTH_TOKEN to {ROOT / '.env'}, with the values Render has.")
     print("Saving to " + ("the local file " + args.local if args.local else "the live Ares database"))
-    return run(database, args.limit, args.again, max(0, samples))
+    return run(database, args.limit, args.again, max(0, samples), max(10.0, args.pause))
 
 
 if __name__ == "__main__":
