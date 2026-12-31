@@ -169,6 +169,8 @@ ADDITIVE_COLUMNS = (
     ("trip_cost_estimate", "accommodation_observed_at", "TEXT"),
     ("visa_source_observation", "registry_id",
      "TEXT REFERENCES visa_source_registry(id) ON DELETE SET NULL"),
+    ("watchlist_item", "last_fares_json", "TEXT"),
+    ("trip_itinerary", "flight_itinerary_id", "TEXT REFERENCES flight_itinerary(id) ON DELETE SET NULL"),
 )
 
 

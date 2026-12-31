@@ -13,7 +13,9 @@ from pathlib import Path
 from ares.database import connect_database, execute_script, is_remote_database
 from typing import Callable, Any
 
-STAGES = ("destination_discovery", "flights", "stays", "attractions", "scoring")
+STAGES = ("destination_discovery", "flights", "attractions", "scoring")
+# Accepted only when asked for by name: live searches never run as part of a default sync.
+ON_REQUEST_STAGES = ("live_flights", "watchlist")
 
 def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -88,7 +90,7 @@ class SyncManager:
     def enqueue(self, trip_id: str, scopes: list[str] | None = None, destination_ids: list[str] | None = None) -> str:
         ensure_job_schema(self.db_path)
         selected = tuple(scopes or STAGES)
-        if not selected or len(set(selected)) != len(selected) or any(x not in STAGES for x in selected):
+        if not selected or len(set(selected)) != len(selected) or any(x not in STAGES + ON_REQUEST_STAGES for x in selected):
             raise ValueError("invalid_sync_scope")
         selected_destinations = list(dict.fromkeys(destination_ids or []))
         job_id = "sync_" + uuid.uuid4().hex[:20]

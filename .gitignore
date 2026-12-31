@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+/ares.sqlite
+node_modules/
+.next/
