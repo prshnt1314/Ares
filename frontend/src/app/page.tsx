@@ -325,7 +325,7 @@ export default function Home() {
                 )}
                 {month && (usual?.items[destination.id]?.[month]
                   ? <p className="usual-fare">Usual fare in {monthName(month)}: <b>about {formatPrice(usual.items[destination.id][month].average * travellers)}</b> for {travellers === 1 ? "one adult" : travellers + " travellers"}</p>
-                  : <p className="muted">Usual fare in {monthName(month)}: not sampled yet</p>)}
+                  : <p className="muted">Usual fare in {monthName(month)}: no recent sample</p>)}
                 <VisaAnswer answer={search && destination.overview ? destination.overview.visa : destination.visa} />
                 {search && destination.overview && <ScoreAndCost overview={destination.overview} />}
                 {admin && search && <div className="feedback-actions"><button onClick={() => void feedback(destination.id, "interested")}>Interested</button><button onClick={() => void feedback(destination.id, "not_interested")}>Not interested</button></div>}
