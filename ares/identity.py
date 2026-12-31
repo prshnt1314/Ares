@@ -6,7 +6,7 @@ coordinates are used only as corroborating evidence; ambiguous cases are queued.
 from __future__ import annotations
 import hashlib, json, math, re, unicodedata
 from datetime import datetime, timezone
-from ares.destination_catalog import country_code_for
+from ares.destination_catalog import country_code_for, load_destination_catalog
 
 def _now(): return datetime.now(timezone.utc).isoformat()
 def normalize_name(value):
@@ -67,3 +67,55 @@ class DestinationResolver:
             if provider and external_id:
                 c.execute("INSERT OR IGNORE INTO destination_external_id VALUES (?,?,?,?,?)",(_id("dex",provider+":"+str(external_id)),did,provider,str(external_id),now))
             return {"destination_id":did,"resolution":method,"review_id":None,"candidate_ids":[]}
+
+
+def match_catalogue(conn) -> dict[str, int]:
+    """Position in the catalogue (from 1) for each stored destination that is on it."""
+    position: dict[str, int] = {}
+    for index, item in enumerate(load_destination_catalog(), 1):
+        # "Denpasar (Bali)" is also stored as "Bali".
+        for name in (item["name"], *re.findall(r"\(([^)]+)\)", item["name"])):
+            position[normalize_name(name)] = index
+    found: dict[str, int] = {}
+    marks = ",".join("?" for _ in position)
+    for row in conn.execute(f"SELECT destination_id,normalized_alias FROM destination_alias WHERE normalized_alias IN ({marks})",
+                            tuple(position)).fetchall():
+        found[row["destination_id"]] = position[row["normalized_alias"]]
+    for row in conn.execute("SELECT id,canonical_name FROM destination").fetchall():
+        name = normalize_name(row["canonical_name"])
+        if name in position:
+            found.setdefault(row["id"], position[name])
+    return found
+
+
+def add_missing_catalogue_destinations(conn, resolver: DestinationResolver) -> int:
+    """Store catalogue places the database lacks, so Discover lists all of them without a sync."""
+    have = match_catalogue(conn)
+    airports = {row["id"]: row["airport_codes_json"] for row in conn.execute("SELECT id,airport_codes_json FROM destination").fetchall()}
+    aliased = {row["normalized_alias"] for row in conn.execute("SELECT normalized_alias FROM destination_alias").fetchall()}
+    by_position = {position: did for did, position in have.items()}
+    changed = 0
+    for position, item in enumerate(load_destination_catalog(), 1):
+        did, code, name = by_position.get(position), item["destination_airport"]["code"], normalize_name(item["name"])
+        if did and name in aliased and json.loads(airports[did] or "[]"):
+            continue
+        gps = item["gps_coordinates"]
+        if did:
+            # The fare refresh finds places by alias, so give a place stored without one its alias.
+            with resolver.repo.transaction() as c:
+                c.execute("INSERT OR IGNORE INTO destination_alias VALUES (?,?,?,?,?,?,?)",
+                          (_id("dal", did + "|" + name + "|ares_curated_catalog_v1"), did, item["name"], name, item["country"],
+                           "ares_curated_catalog_v1", _now()))
+                c.execute("UPDATE destination SET latitude=COALESCE(latitude,?),longitude=COALESCE(longitude,?) WHERE id=?",
+                          (gps["latitude"], gps["longitude"], did))
+        else:
+            did = resolver.resolve(item["name"], item["country"], latitude=gps["latitude"], longitude=gps["longitude"],
+                                   source="ares_curated_catalog_v1")["destination_id"]
+        if not did:
+            continue
+        # Nearby places can share an airport, so it is set after the place is identified by name.
+        with resolver.repo.transaction() as c:
+            c.execute("UPDATE destination SET airport_codes_json=? WHERE id=? AND airport_codes_json IN ('','[]')",
+                      (json.dumps([code]), did))
+        changed += 1
+    return changed

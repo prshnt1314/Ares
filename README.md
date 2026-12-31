@@ -31,6 +31,8 @@ ARES is a destination discovery and airfare-intelligence application. Phase 1 us
 
 Everything lives on the Discover page (`/`). After signing in, the administrator chooses dates and travellers (`PUT /api/discover/search`), ticks destinations and presses Resync. `GET /api/discover` then returns, for each destination, the fare, score, visa answer and known cost for those dates. No trip ID is shown.
 
+Discover lists the 50 places in `data/destinations/curated_fallback_v1.json`, most favoured by Indian travellers first and alternating between India and abroad. The file names the sources behind the order. The backend adds any missing place to its database at startup.
+
 The trip planner (`/legacy`) is hidden: it redirects to `/` unless the frontend is built with `NEXT_PUBLIC_ARES_PLANNER=true`.
 
 - **Resync** (`POST /api/trips/{trip_id}/resync`, administrator only) searches Google Flights for 1 to 10 chosen destinations, then updates attractions, usual weather, exchange rates, scores and watchlist alerts. It needs `ARES_FAST_FLIGHTS_ENABLED=true` on the backend. It stops after two provider failures in a row, and the page shows each reason. "Refresh cached fares" loads Travelpayouts fares and never searches Google Flights.

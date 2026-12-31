@@ -26,7 +26,8 @@ from ares.sync import SyncManager
 from ares.providers.frankfurter import FrankfurterClient
 from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import backfill_country_codes, load_destination_catalog
-from ares.identity import normalize_name
+from ares.repositories.sqlite_repository import SQLiteRepository
+from ares.identity import DestinationResolver, add_missing_catalogue_destinations, match_catalogue, normalize_name
 from ares.visa_table import PASSPORT, visa_answer
 from ares.visa_sources import fetch_official_source, VisaSourceFetchError
 from ares.database import add_missing_columns, connect_database, execute_script, is_remote_database, database_target_from_env
@@ -228,7 +229,7 @@ def _json(value: Any, fallback: Any):
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
                sync_username: str | None = None, sync_password: str | None = None,
-               visa_source_fetcher=None) -> FastAPI:
+               visa_source_fetcher=None, load_catalogue: bool = False) -> FastAPI:
     app = FastAPI(title="ARES Destination Intelligence API", version="1.9.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
@@ -241,6 +242,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             add_missing_columns(c0)
             backfill_country_codes(c0)
             c0.commit()
+            if load_catalogue:
+                add_missing_catalogue_destinations(c0, DestinationResolver(SQLiteRepository(db_path, ROOT / "schema.sql")))
         finally: c0.close()
     sync_username = sync_username if sync_username is not None else os.getenv("ARES_ADMIN_USERNAME", os.getenv("ARES_SYNC_USERNAME", ""))
     sync_password = sync_password if sync_password is not None else os.getenv("ARES_SYNC_PASSWORD", "")
@@ -873,29 +876,17 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     @app.get("/api/discover")
     def global_discover(limit: int = Query(default=500, ge=1, le=1000),
                         offset: int = Query(default=0, ge=0),
-                        sort: str = Query(default="price", pattern="^(price|name|freshness)$"),
+                        sort: str = Query(default="price", pattern="^(popularity|price|name|freshness)$"),
                         admin: bool = Depends(is_admin)):
         """Lowest stored fare per destination, plus fare, score and cost for the chosen dates once there are any."""
         origin_airport = "BLR"
         today = origin_today().isoformat()
         with connect() as c:
-            total = one(c, "SELECT COUNT(*) AS n FROM destination")["n"]
-            priced = one(c, """SELECT COUNT(DISTINCT destination_id) AS n
-                FROM (
-                    SELECT cf.destination_id AS destination_id
-                    FROM cached_fare_observation cf
-                    WHERE cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=? AND cf.destination_id IS NOT NULL
-                    UNION
-                    SELECT fm.destination_id AS destination_id
-                    FROM cached_fare_observation cf
-                    JOIN cached_fare_destination_map fm ON fm.fare_observation_id=cf.id
-                    WHERE cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
-                )""", (origin_airport, today) * 2)["n"]
             order_by = {
                 "price": "CASE WHEN lowest_observed_price IS NULL THEN 1 ELSE 0 END, lowest_observed_price ASC, canonical_name COLLATE NOCASE ASC",
                 "name": "canonical_name COLLATE NOCASE ASC",
                 "freshness": "CASE WHEN latest_retrieved_at IS NULL THEN 1 ELSE 0 END, latest_retrieved_at DESC, canonical_name COLLATE NOCASE ASC",
-            }[sort]
+            }.get(sort, "canonical_name COLLATE NOCASE ASC")
             rows = many(c, f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,
                 d.latitude,d.longitude,d.image_url,d.airport_codes_json,
                 (SELECT cf.destination_airport FROM cached_fare_observation cf
@@ -923,10 +914,23 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                  WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?) AS observation_count,
                 (SELECT MAX(cf.retrieved_at) FROM cached_fare_observation cf
                  WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=?) AS latest_retrieved_at
-                FROM destination d ORDER BY {order_by} LIMIT ? OFFSET ?""",
-                (origin_airport, today)*8 + (origin_airport, limit, offset))
+                FROM destination d ORDER BY {order_by}""",
+                (origin_airport, today)*8 + (origin_airport,))
+            # Show the catalogue only, once per place even if an old database stored a place twice.
+            ranks = match_catalogue(c)
+            best = {}
+            for row in rows:
+                rank = ranks.get(row["id"])
+                if rank and (rank not in best or best[rank]["lowest_observed_price"] is None):
+                    best[rank] = row
+            rows = [row for row in rows if best.get(ranks.get(row["id"])) is row]
+            if sort == "popularity":
+                rows.sort(key=lambda row: ranks[row["id"]])
+            total, priced = len(rows), sum(row["lowest_observed_price"] is not None for row in rows)
+            rows = rows[offset:offset + limit]
             for row in rows:
                 row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
+                row["popularity"] = ranks[row["id"]]
                 row["has_observed_fare"] = row["lowest_observed_price"] is not None
                 row["visa"] = visa_answer(row["country_code"], row["country_name"], row["observed_departure_date"])
             chosen = discover_fares(c)
@@ -2134,4 +2138,4 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
 
     return app
 
-app = create_app()
+app = create_app(load_catalogue=True)

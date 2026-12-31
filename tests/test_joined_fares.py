@@ -155,6 +155,22 @@ class JoinedFareTests(unittest.TestCase):
         self.assertEqual(items["bkk"]["overview"]["fare"]["price"], 40000)
         self.assertNotIn("budget", items["bkk"]["overview"]["cost"])
 
+    def test_startup_loads_all_fifty_places_in_order_without_duplicates(self):
+        self.sql("""INSERT INTO destination(id,canonical_name,country_name,country_code,airport_codes_json,created_at,updated_at)
+            VALUES('old','Mysuru','India','IN','["MYQ"]','now','now')""")
+        for _ in range(2):
+            app = create_app(self.db, sync_username="admin", sync_password="secret", load_catalogue=True)
+            body = TestClient(app).get("/api/discover?sort=popularity").json()
+            app.state.sync_manager.shutdown()
+            self.assertEqual(body["total_destinations"], 50)
+            self.assertEqual([item["popularity"] for item in body["items"]], list(range(1, 51)))
+            self.assertEqual([item["canonical_name"] for item in body["items"][:4]], ["Goa", "Dubai", "Mumbai", "Bangkok"])
+            self.assertTrue(all(item["airport_codes"] and item["visa"] for item in body["items"]))
+        self.assertEqual(body["items"][0]["airport_codes"], ["GOI"])
+        self.assertEqual(body["items"][3]["id"], "bkk")
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM destination").fetchone()[0], 51)
+
     def test_discover_dates_can_change_and_come_back(self):
         first = self.choose().json()["trip_id"]
         second = self.choose(return_date=str(BACK + timedelta(days=1))).json()["trip_id"]

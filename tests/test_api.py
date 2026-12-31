@@ -54,7 +54,7 @@ class ApiTests(unittest.TestCase):
                     'Test Airline','2026-12-30T11:00:00+00:00','2026-12-31T01:00:00+00:00',0,'{}')""")
         c.execute("""INSERT INTO destination
             (id,canonical_name,country_name,country_code,latitude,longitude,airport_codes_json,created_at,updated_at)
-            VALUES ('dest_bali_alt','South Bali','Indonesia','ID',-8.7,115.1,'["DPS"]','2026-12-31','2026-12-31')""")
+            VALUES ('dest_bali_alt','Phuket','Thailand','TH',-8.7,115.1,'["DPS"]','2026-12-31','2026-12-31')""")
         c.execute("INSERT INTO cached_fare_destination_map (fare_observation_id,destination_id) VALUES ('fare_1','dest_bali_alt')")
         c.commit(); c.close()
         response=self.client.get('/api/discover')

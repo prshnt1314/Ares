@@ -16,6 +16,7 @@ const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").re
 type Destination = {
   id: string;
   canonical_name: string;
+  popularity: number;
   country_name?: string | null;
   image_url?: string | null;
   destination_airport?: string | null;
@@ -34,7 +35,7 @@ type Destination = {
 
 type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
 
-type Sort = "price" | "name" | "freshness" | "score" | "live";
+type Sort = "popularity" | "price" | "name" | "freshness" | "score" | "live";
 
 type Snapshot = {
   search?: Search | null;
@@ -76,7 +77,7 @@ function formatTimestamp(value?: string | null) {
 
 export default function Home() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [sort, setSort] = useState<Sort>("price");
+  const [sort, setSort] = useState<Sort>("popularity");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -96,7 +97,7 @@ export default function Home() {
     setLoading(true);
     try {
       // The two sorts for the chosen dates are done here, because they need the cards' own data.
-      const serverSort = ["price", "name", "freshness"].includes(selectedSort) ? selectedSort : "price";
+      const serverSort = ["popularity", "price", "name", "freshness"].includes(selectedSort) ? selectedSort : "popularity";
       setSnapshot(await api<Snapshot>("/api/discover?limit=1000&sort=" + serverSort));
       setError("");
     } catch (err) {
@@ -267,7 +268,7 @@ export default function Home() {
           </div>
           <div className="actions">
             <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" /></label>
-            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
+            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
             <button onClick={() => void load(sort)} disabled={loading}>{loading ? "Loading…" : "Refresh snapshot"}</button>
           </div>
           <p className="muted">Last data import: {formatTimestamp(snapshot?.last_refresh_at)}</p>
@@ -285,7 +286,7 @@ export default function Home() {
               <article key={destination.id}>
                 {destination.image_url && <img className="destination-image" src={destination.image_url} alt={destination.canonical_name} loading="lazy" />}
                 {admin && <label className="resync-pick"><input type="checkbox" checked={picked.includes(destination.id)} disabled={!picked.includes(destination.id) && picked.length >= MAX_RESYNC} onChange={() => togglePick(destination.id)} /> Resync</label>}
-                <small>{destination.country_name || "DESTINATION"}{destination.destination_airport ? " · " + destination.destination_airport : ""}</small>
+                <small>#{destination.popularity} · {destination.country_name || "DESTINATION"}{destination.destination_airport ? " · " + destination.destination_airport : ""}</small>
                 <h3>{destination.canonical_name}</h3>
                 {search && destination.overview ? <>
                   <FareSummary fare={{ ...destination.overview.fare, other_dates_fare: null }} />
