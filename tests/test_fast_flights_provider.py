@@ -93,6 +93,7 @@ class FastFlightsProviderTests(unittest.TestCase):
         self.assertEqual(offer.legs[1].duration_minutes, 510)
         self.assertEqual(offer.legs[0].departure_at, "2027-04-12T03:00")
         self.assertIsNone(getattr(offer.legs[0], "timezone_offset", None))
+        self.assertEqual(library.query_args["currency"], "INR")
         self.assertEqual(library.query_args["trip"], "round-trip")
         self.assertEqual(len(library.query_args["flights"]), 2)
         self.assertEqual(library.query_args["flights"][0].date, "2027-04-12")
@@ -138,6 +139,10 @@ class FastFlightsProviderTests(unittest.TestCase):
         for html in ("<html>unusual traffic</html>", limited):
             with self.assertRaises(FastFlightsProviderError):
                 search(html)
+        with self.assertRaisesRegex(FastFlightsProviderError, 'title "Sorry", 0 KB, Google reports unusual traffic'):
+            search("<title>Sorry</title>unusual traffic")
+        with self.assertRaisesRegex(FastFlightsProviderError, r"without flight results; .*\d data parts"):
+            search(limited)
         self.assertEqual(list(search(page())), [])
 
     def test_limits_invalid_passenger_count_and_dates(self):
