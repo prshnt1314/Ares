@@ -1456,6 +1456,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 "note": "Provider-supplied leg evidence was stored as received. Naive timestamps remain timezone-unknown."}
 
 
+    @app.get("/api/providers/fast-flights/status")
+    def fast_flights_status():
+        return {
+            "provider": "fast_flights",
+            "enabled": bool(app.state.fast_flights_enabled),
+            "mode": "on_demand",
+            "note": "Google Flights scraping is opt-in. Search results are indicative and may be blocked or change without notice.",
+        }
+
     @app.post("/api/trips/{trip_id}/live-flights")
     def search_live_flights(trip_id: str, body: LiveFlightSearchRequest,
                             _auth: bool = Depends(require_sync_auth)):
