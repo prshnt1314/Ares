@@ -26,9 +26,9 @@ export default function SeasonGuide({ destinationId, fares }: { destinationId: s
     <div className="tablebox"><table><thead><tr><th>Month</th><th>Usual fare</th><th>Range</th></tr></thead>
       <tbody>{usual.map(([month, fare]) => <tr key={month}>
         <td>{monthName(month)}</td><td>{money(fare.average)}</td>
-        <td>{fare.samples > 1 ? money(fare.lowest) + " – " + money(fare.highest) : "1 day checked"}</td>
+        <td>{fare.samples > 1 ? money(fare.lowest) + " – " + money(fare.highest) : "1 trip checked"}</td>
       </tr>)}</tbody></table></div>
-    <p className="muted">Usual fare: one adult, 7-day round trip, economy. An estimate from a few days picked at random in the month.</p>
+    <p className="muted">Usual fare: one adult, economy round trip of 3 to 10 days. An estimate from random dates in the month.</p>
   </>;
   if (guide.status === "not_loaded") return <div className="season">{fareTable}<p className="muted">Past weather is not loaded yet. It loads with this destination&apos;s first Resync.</p></div>;
   return <div className="season">

@@ -120,27 +120,28 @@ class DailyFaresTests(unittest.TestCase):
         self.assertEqual(body["months"][:2], ["2027-01", "2027-02"])
         self.assertEqual(len(body["items"]), 50)
 
-    def test_each_month_gets_two_random_days_and_new_ones_after_30_days(self):
+    def test_each_month_gets_one_random_trip_and_a_new_one_after_30_days(self):
         start = datetime(2027, 1, 2, tzinfo=timezone.utc)
         conn = connect_database(self.db)
         self.addCleanup(conn.close)
         items, due = plan_samples(conn, start.date(), 5000, start, random.Random(1))
-        self.assertEqual(len(items), due)
-        months = {}
+        self.assertEqual((len(items), due), (550, 550))
+        self.assertEqual(len({(item["id"], item["depart"][:7]) for item in items}), 550)
+        lengths = set()
         for item in items:
-            months.setdefault((item["id"], item["depart"][:7]), []).append(date.fromisoformat(item["depart"]))
-        for (_, month), days in months.items():
-            self.assertEqual(len(days), 2)
-            self.assertGreaterEqual(min(days), start.date() + timedelta(days=7))
-            self.assertLessEqual(max(days), start.date() + timedelta(days=323))
-            if month != "2027-11":  # Only its first days are on sale.
-                self.assertGreaterEqual(abs((days[0] - days[1]).days), 5)
-        self.assertEqual(len(months), 50 * 11)
+            out, back = date.fromisoformat(item["depart"]), date.fromisoformat(item["return"])
+            lengths.add((back - out).days)
+            self.assertGreaterEqual(out, start.date() + timedelta(days=7))
+            self.assertLessEqual(back, start.date() + timedelta(days=330))
+        self.assertEqual(lengths, set(range(3, 11)))
+        self.assertGreater(len({item["depart"] for item in items}), 200)
         self.assertNotEqual(items, plan_samples(conn, start.date(), 5000, start, random.Random(2))[0])
         self.store_samples(items, start)
         self.assertEqual(plan_samples(conn, start.date(), 5, start), ([], 0))
         later = start + timedelta(days=31)
-        self.assertGreater(plan_samples(conn, later.date(), 5, later)[1], 900)
+        renewed = plan_samples(conn, later.date(), 5000, later)[0]
+        self.assertGreater(len(renewed), 450)
+        self.assertFalse({(x["id"], x["depart"]) for x in renewed} & {(x["id"], x["depart"]) for x in items})
 
     def test_estimate_averages_recent_samples_only(self):
         now = datetime(2027, 1, 2, tzinfo=timezone.utc)

@@ -1,9 +1,9 @@
 """Usual fare per destination and month, from a few live sample searches.
 
-Each sample is the cheapest economy round trip for one adult on a 7-day trip
-from Bengaluru, leaving on a day picked at random. Every month gets two new days
-per destination every 30 days, and its estimate is the average of the last 90 days'
-samples, so it improves as they build up.
+Each sample is the cheapest economy round trip for one adult from Bengaluru,
+leaving on a random day and returning 3 to 10 days later, also picked at random.
+Each destination gets one new trip per month of travel every 30 days. A month's
+estimate averages the last 90 days' samples, so it improves as they build up.
 """
 from __future__ import annotations
 
@@ -17,14 +17,12 @@ from ares.providers.fast_flights import FastFlightsClient, FastFlightsProviderEr
 from ares.resync import STOP_AFTER_FAILURES
 
 ORIGIN, CURRENCY = "BLR", "INR"
-TRIP_DAYS = 7
+TRIP_DAYS = (3, 10)  # Shortest and longest sampled trip.
 MONTHS_AHEAD = 11  # Airlines open bookings about 330 days ahead.
 LAST_RETURN_DAYS = 330
 FIRST_DEPARTURE_DAYS = 7
-SAMPLES_PER_MONTH = 2
 REFRESH_DAYS = 30
 USE_DAYS = 90
-SPREAD_DAYS = 5  # Keep a month's two days apart, so they are not the same weekend.
 
 
 def months_from(today: date) -> list[str]:
@@ -35,20 +33,12 @@ def months_from(today: date) -> list[str]:
 def bookable_days(month: str, today: date) -> list[date]:
     """Departure days in the month that are neither too close nor too far ahead to be on sale."""
     day = max(date.fromisoformat(month + "-01"), today + timedelta(days=FIRST_DEPARTURE_DAYS))
-    last = today + timedelta(days=LAST_RETURN_DAYS - TRIP_DAYS)
+    last = today + timedelta(days=LAST_RETURN_DAYS - TRIP_DAYS[1])
     days = []
     while day <= last and day.isoformat()[:7] == month:
         days.append(day)
         day += timedelta(days=1)
     return days
-
-
-def pick_day(days: list[date], used: list[str], rng) -> date | None:
-    """A random day that was not used yet, away from the used ones where possible."""
-    taken = [date.fromisoformat(value) for value in used]
-    free = [day for day in days if day not in taken]
-    apart = [day for day in free if all(abs((day - other).days) >= SPREAD_DAYS for other in taken)]
-    return rng.choice(apart or free) if free else None
 
 
 def _first_airport(codes_json) -> str | None:
@@ -81,18 +71,15 @@ def plan_samples(conn, today: date, limit: int, now: datetime | None = None, rng
         days = bookable_days(month, today)
         for rank, place in sorted(places.items()) if days else ():
             samples = done.get((place["id"], month), [])
-            recent = [row["depart_date"] for row in samples if row["searched_at"] >= since]
             latest = max((row["searched_at"] for row in samples), default="")
-            for turn in range(len(recent), min(SAMPLES_PER_MONTH, len(days))):
-                due.append(((turn, latest, month, rank), place, days, recent))
+            if latest < since:
+                due.append(((latest, month, rank), place, days, {row["depart_date"] for row in samples}))
     due.sort(key=lambda item: item[0])
-    items, picked = [], {}
-    for (_, _, month, _), place, days, recent in due[:limit]:
-        used = picked.setdefault((place["id"], month), list(recent))
-        day = pick_day(days, used, rng)
-        if day:
-            used.append(day.isoformat())
-            items.append({**place, "depart": day.isoformat(), "return": (day + timedelta(days=TRIP_DAYS)).isoformat()})
+    items = []
+    for _, place, days, used in due[:limit]:
+        depart = rng.choice([day for day in days if day.isoformat() not in used] or days)
+        back = depart + timedelta(days=rng.randint(*TRIP_DAYS))
+        items.append({**place, "depart": depart.isoformat(), "return": back.isoformat()})
     return items, len(due)
 
 
@@ -103,7 +90,7 @@ def collect_samples(connect, items: list[dict], client=None, pause: float = 10.0
     for index, item in enumerate(items):
         if index:
             time.sleep(pause)
-        show(f"{item['name']}, {item['depart']} ({index + 1} of {len(items)})")
+        show(f"{item['name']}, {item['depart']} to {item['return']} ({index + 1} of {len(items)})")
         try:
             offers = client.search_round_trip(
                 origin=ORIGIN, destination=item["airport"], outbound_date=item["depart"], return_date=item["return"],
@@ -143,7 +130,7 @@ def monthly_estimates(conn, today: date, now: datetime | None = None) -> dict:
             GROUP BY destination_id,substr(depart_date,1,7)""", (ORIGIN, CURRENCY, months[0], since)).fetchall():
         row = dict(row)
         items.setdefault(row.pop("destination_id"), {})[row.pop("month")] = {**row, "average": round(row["average"])}
-    return {"origin_airport": ORIGIN, "currency": CURRENCY, "trip_days": TRIP_DAYS, "price_covers": "one_adult",
+    return {"origin_airport": ORIGIN, "currency": CURRENCY, "trip_days": list(TRIP_DAYS), "price_covers": "one_adult",
             "months": months, "items": items,
             "method": "Average of the cheapest economy round trip for one adult on a few random days in the month, "
-                      f"for a {TRIP_DAYS}-day trip. An estimate, not a price on offer."}
+                      f"for trips of {TRIP_DAYS[0]} to {TRIP_DAYS[1]} days. An estimate, not a price on offer."}

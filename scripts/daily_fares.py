@@ -5,9 +5,9 @@
     python scripts/daily_fares.py --limit 2  a quick first try
 
 It first searches the dates and travellers saved on Discover. Then it takes the
-next 50 samples for the usual fare per month: one adult, 7 days, leaving on
-two random days in each of the coming months. All months are covered once after
-about 11 daily runs, and each month gets two new days every 30 days. Google does not answer these
+next 50 samples for the usual fare per month: one adult, one round trip
+per destination in each coming month, on random dates. All months are covered after
+about 11 daily runs, and each month gets a new trip every 30 days. Google does not answer these
 searches from the Render server, so they run where fast-flights works. Put
 ARES_DATABASE_URL and TURSO_AUTH_TOKEN (the values Render has) in a file named
 .env in the repository folder. Each fare is saved as soon as it is found, and a
