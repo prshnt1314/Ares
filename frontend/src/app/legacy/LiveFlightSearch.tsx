@@ -26,11 +26,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export default function LiveFlightSearch({
-  tripId, destinations, childAges = [], onSearchComplete,
+  tripId, destinations, onSearchComplete,
 }: {
   tripId: string;
   destinations: Destination[];
-  childAges?: number[];
   onSearchComplete?: () => void;
 }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -39,6 +38,7 @@ export default function LiveFlightSearch({
   const [maxResults, setMaxResults] = useState(10);
   const [infantsInSeat, setInfantsInSeat] = useState(0);
   const [infantsOnLap, setInfantsOnLap] = useState(0);
+  const [childAges, setChildAges] = useState<number[]>([]);
   const underTwoCount = childAges.filter(age => Number.isInteger(age) && age >= 0 && age < 2).length;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -53,8 +53,11 @@ export default function LiveFlightSearch({
     request<{ enabled: boolean }>("/api/providers/fast-flights/status")
       .then(x => { if (active) setEnabled(x.enabled); })
       .catch(() => { if (active) setEnabled(false); });
+    request<{ parties?: Array<{ child_ages?: number[] }> }>("/api/trips/" + encodeURIComponent(tripId))
+      .then(x => { if (active) setChildAges(x.parties?.[0]?.child_ages || []); })
+      .catch(() => { if (active) setChildAges([]); });
     return () => { active = false; };
-  }, []);
+  }, [tripId]);
 
   useEffect(() => {
     if (!available.some(x => x.id === destinationId)) {
