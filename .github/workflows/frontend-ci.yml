@@ -2,14 +2,18 @@ name: ARES frontend CI
 
 on:
   push:
-    branches: [master, "feature/**", "chore/**"]
+    branches: [master, "feature/**", "chore/**", "test/**"]
     paths:
       - "frontend/**"
+      - "ares/**"
+      - "schema.sql"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     branches: [master]
     paths:
       - "frontend/**"
+      - "ares/**"
+      - "schema.sql"
       - ".github/workflows/frontend-ci.yml"
 
 permissions:
@@ -20,21 +24,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-browser-smoke:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install backend test dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
       - name: Audit dependency tree
+        working-directory: frontend
         run: |
           npm audit --json > /tmp/ares-npm-audit.json || true
           node -e "const a=require('/tmp/ares-npm-audit.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities)); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n, v.severity, v.range, JSON.stringify(v.fixAvailable));"
-      - run: npx opennextjs-cloudflare build
+      - name: Install Chromium for browser smoke test
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Seed disposable local backend
+        run: python frontend/e2e/seed_backend.py
+        env:
+          ARES_DB_PATH: ${{ runner.temp }}/ares-e2e.sqlite
+      - name: Start disposable FastAPI backend
+        run: |
+          uvicorn ares.api.app:app --host 127.0.0.1 --port 8000 > /tmp/ares-api.log 2>&1 &
+          echo $! > /tmp/ares-api.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/ares-api.log
+          exit 1
+        env:
+          ARES_DATABASE_MODE: local
+          ARES_DB_PATH: ${{ runner.temp }}/ares-e2e.sqlite
+          ARES_CORS_ORIGINS: http://127.0.0.1:3000
+          ARES_COOKIE_SECURE: "false"
+      - name: Run frontend/backend browser smoke test
+        working-directory: frontend
+        run: npm run test:e2e
+        env:
+          CI: "true"
+          NEXT_PUBLIC_ARES_API_URL: http://127.0.0.1:8000
+      - name: Build Cloudflare worker
+        working-directory: frontend
+        run: npx opennextjs-cloudflare build
         env:
           NEXT_PUBLIC_ARES_API_URL: https://api.example.invalid
+      - name: Print backend log on failure
+        if: failure()
+        run: cat /tmp/ares-api.log || true
