@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 /ares.sqlite
+/daily_fares.log
+.env
+.env.local
+.dev.vars
 node_modules/
 .next/
 frontend/test-results/

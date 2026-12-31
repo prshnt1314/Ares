@@ -1,0 +1,106 @@
+import contextlib
+import io
+import os
+import tempfile
+import unittest
+from datetime import timedelta
+from pathlib import Path
+from unittest import mock
+
+from fastapi.testclient import TestClient
+
+from ares.api.app import create_app
+from ares.database import connect_database, execute_script
+from ares.fares import origin_today
+from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffer, NormalizedFlightLeg
+from scripts import daily_fares
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class FakeGoogle:
+    def __init__(self, fail_from=None):
+        self.asked, self.fail_from = [], fail_from
+
+    def search_round_trip(self, **query):
+        self.asked.append(query["destination"])
+        if self.fail_from is not None and len(self.asked) > self.fail_from:
+            raise FastFlightsProviderError("blocked")
+        leg = NormalizedFlightLeg("outbound", 1, "BLR", query["destination"], query["outbound_date"] + "T08:00",
+                                  query["outbound_date"] + "T12:00", 240, [])
+        return [LiveFlightOffer(query["destination"], 40000.0, "INR", ["IndiGo"], [leg], 0, 240)]
+
+
+class DailyFaresTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.db = str(Path(folder.name) / "ares.sqlite")
+        conn = connect_database(self.db)
+        execute_script(conn, (ROOT / "schema.sql").read_text(encoding="utf-8"))
+        conn.commit()
+        conn.close()
+        app = create_app(self.db, sync_username="admin", sync_password="secret", load_catalogue=True)
+        self.site = TestClient(app)
+        self.site.__enter__()
+        self.addCleanup(self.site.__exit__, None, None, None)
+
+    def save_dates(self):
+        out = origin_today() + timedelta(days=60)
+        saved = self.site.put("/api/discover/search", auth=("admin", "secret"), json={
+            "outbound_date": out.isoformat(), "return_date": (out + timedelta(days=6)).isoformat(),
+            "adults": 2, "children": 1, "child_ages": [1], "infants_on_lap": 1})
+        self.assertEqual(saved.status_code, 200, saved.text)
+
+    def run_script(self, google, **options):
+        self.enriched = []
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            code = daily_fares.run(self.db, pause=0, client=google,
+                                   enrich=lambda db, trip, progress, context: self.enriched.append(context) or {}, **options)
+        return code, printed.getvalue()
+
+    def test_every_destination_is_searched_in_order_and_shown_on_discover(self):
+        self.save_dates()
+        google = FakeGoogle()
+        code, printed = self.run_script(google)
+        self.assertEqual((code, len(google.asked), google.asked[:3]), (0, 50, ["GOI", "DXB", "BOM"]))
+        self.assertIn("Saved live fares for 50 of 50", printed)
+        self.assertEqual(len(self.enriched[0]["destination_ids"]), 50)
+        items = self.site.get("/api/discover").json()["items"]
+        self.assertTrue(all(item["overview"]["fare"]["source"] == "live" for item in items))
+
+    def test_a_second_run_does_only_what_is_missing(self):
+        self.save_dates()
+        code, printed = self.run_script(FakeGoogle(fail_from=3))
+        self.assertEqual(code, 0)
+        self.assertIn("Saved live fares for 3 of 50", printed)
+        self.assertIn("blocked", printed)
+        with mock.patch("ares.live_search.COOLDOWN_SECONDS", 0):
+            google = FakeGoogle()
+            self.run_script(google, limit=5)
+            self.assertEqual(len(google.asked), 2)
+            self.assertIn("Nothing left", self.run_script(FakeGoogle(), limit=5)[1])
+            again = FakeGoogle()
+            self.run_script(again, limit=5, search_again=True)
+            self.assertEqual(len(again.asked), 5)
+
+    def test_total_failure_is_reported_and_dates_are_required(self):
+        with self.assertRaises(SystemExit) as stopped:
+            self.run_script(FakeGoogle())
+        self.assertIn("Save dates only", str(stopped.exception))
+        self.save_dates()
+        google = FakeGoogle(fail_from=0)
+        self.assertEqual(self.run_script(google)[0], 1)
+        self.assertEqual(len(google.asked), 2)
+        self.assertEqual(self.enriched, [])
+
+    def test_env_file_is_read_without_overriding_what_is_set(self):
+        path = Path(self.db).with_name("env")
+        path.write_text("# note\nARES_T1 = 'libsql://x=y'\nARES_T2=file\n\n", encoding="utf-8-sig")
+        with mock.patch.dict(os.environ, {"ARES_T2": "set"}):
+            daily_fares.load_env(path)
+            self.assertEqual((os.environ["ARES_T1"], os.environ["ARES_T2"]), ("libsql://x=y", "set"))
+
+
+if __name__ == "__main__":
+    unittest.main()
