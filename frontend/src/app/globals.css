@@ -72,3 +72,34 @@
 .live-flight-results small{font-size:9px;letter-spacing:.7px;color:var(--muted);font-weight:700}
 .live-flight-results strong{font-size:13px}.live-flight-results span{font-size:10px;overflow-wrap:anywhere}
 @media(max-width:700px){.live-flight-controls{grid-template-columns:1fr 1fr}.live-flight-controls label:first-child{grid-column:1/-1}.live-flight-controls button{grid-column:1/-1}.live-flight-results article{grid-template-columns:1fr 1fr}.live-flight-result-head{align-items:flex-start;flex-direction:column}}
+
+/* Phase 2 F7: passport-specific visa and entry evidence */
+.visa-evidence{margin-top:16px}
+.visa-nationality{display:flex;gap:10px;align-items:end;margin:14px 0}
+.visa-nationality label,.visa-entry-form label{display:grid;gap:6px;min-width:0;font-size:10px;font-weight:700;color:#53686e}
+.visa-nationality input,.visa-entry-form input,.visa-entry-form select,.visa-entry-form textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:7px;padding:9px;background:#fff;color:var(--ink);font:11px inherit}
+.visa-nationality input{height:38px;text-transform:uppercase}
+.visa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.visa-summary article{display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#f8faf9}
+.visa-summary small,.visa-facts small{font-size:9px;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.visa-summary strong{font:800 20px Manrope;color:var(--ink)}
+.visa-list{display:grid;gap:9px}
+.visa-list>article{border:1px solid var(--line);border-radius:9px;padding:13px}
+.visa-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.visa-title>div{display:grid;gap:4px}.visa-title b{font-size:13px}.visa-title small{font-size:10px;color:var(--muted)}
+.visa-freshness{font-size:9px;text-transform:uppercase;padding:5px 8px;border-radius:20px;background:#f1f3f2;color:#53686e}
+.visa-freshness.stale{background:#fff2df;color:#8a5a1d}.visa-freshness.unverified{background:#f1f3f2;color:#69777a}
+.visa-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.visa-facts>div{display:grid;gap:5px;padding:9px;border-radius:7px;background:#f8faf9;min-width:0}
+.visa-facts strong{font-size:11px;text-transform:capitalize;overflow-wrap:anywhere}
+.visa-source,.visa-conditions{font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.visa-source a{color:#245f8b;text-decoration:underline}
+.visa-warning{padding:10px;border:1px solid #e8c99b;border-radius:7px;background:#fff8ed;color:#80521d;font-size:10px;line-height:1.5}
+.visa-entry-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}
+.visa-entry-form h3,.visa-entry-form .visa-entry-note,.visa-entry-form .visa-wide{grid-column:1/-1}
+.visa-entry-form h3{font-size:14px;margin:0}
+.visa-entry-form input,.visa-entry-form select{height:38px;padding:0 9px}
+.visa-entry-form textarea{resize:vertical}
+.visa-entry-note{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0}
+@media(max-width:700px){.visa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.visa-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.visa-entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.visa-entry-form{grid-template-columns:1fr}.visa-entry-form h3,.visa-entry-form .visa-entry-note,.visa-entry-form .visa-wide{grid-column:1}.visa-nationality{align-items:stretch;flex-direction:column}.visa-title{align-items:flex-start;flex-direction:column}}
