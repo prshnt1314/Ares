@@ -237,7 +237,7 @@ def normalize_fx(payload, source_observation_id, retrieved_at=None):
         if value is None: continue
         out.append({
             "id": uid("fx"), "base_currency": base, "quote_currency": quote,
-            "rate": value, "rate_date": rate_date,
+            "rate": value, "rate_date": (payload.get("dates") or {}).get(quote, rate_date),
             "retrieved_at": retrieved_at or iso_now(), "provider": "Frankfurter",
             "source_observation_id": source_observation_id
         })

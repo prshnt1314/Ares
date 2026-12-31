@@ -4,6 +4,8 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+from datetime import datetime, timezone
 
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -52,6 +54,7 @@ def make_offer(include_return=True):
 
 class FastFlightsApiTests(unittest.TestCase):
     def setUp(self):
+        clock=mock.patch("ares.fares.utc_now",return_value=datetime(2026,12,31,9,tzinfo=timezone.utc)); clock.start(); self.addCleanup(clock.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.db = Path(self.tmp.name) / "fast-flights.sqlite"
         with sqlite3.connect(self.db) as conn:
@@ -59,7 +62,7 @@ class FastFlightsApiTests(unittest.TestCase):
         self.app = create_app(self.db, sync_username="admin", sync_password="secret")
         self.app.state.fast_flights_enabled = True
         self.fake = FakeFastFlightsClient([make_offer()])
-        self.app.state.fast_flights_client = self.fake
+        self.app.state.live_search.client = self.fake
         self.client = TestClient(self.app)
         token = base64.b64encode(b"admin:secret").decode("ascii")
         self.client.headers.update({"Authorization": "Basic " + token})
@@ -108,10 +111,10 @@ class FastFlightsApiTests(unittest.TestCase):
             f"/api/trips/{self.trip}/live-flights", json={"destination_id":"live-destination"})
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["skipped_unpriced"], 0)
-        estimate = self.client.post(f"/api/trips/{self.trip}/cost-estimates").json()
-        self.assertEqual(estimate["snapshot_count"], 1)
-        self.assertEqual(estimate["items"][0]["flight_cost"], 32000.0)
-        self.assertEqual(estimate["items"][0]["cost_status"], "flight_only")
+        estimate = self.client.get(f"/api/trips/{self.trip}/cost-estimates").json()["items"][0]
+        self.assertEqual(estimate["flight"]["amount"], 32000.0)
+        self.assertFalse(estimate["flight"]["is_estimate"])
+        self.assertFalse(estimate["hotels_included"])
 
     def test_disabled_provider_is_not_called(self):
         self.app.state.fast_flights_enabled = False
@@ -130,7 +133,7 @@ class FastFlightsApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
 
     def test_provider_empty_result_is_not_recorded_as_no_flights(self):
-        self.app.state.fast_flights_client = FakeFastFlightsClient([])
+        self.app.state.live_search.client = FakeFastFlightsClient([])
         response = self.client.post(
             f"/api/trips/{self.trip}/live-flights",
             json={"destination_id":"live-destination"},

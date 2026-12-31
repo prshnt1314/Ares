@@ -3,31 +3,19 @@ import unittest
 from ares.budget import qualify_budget
 
 
-class BudgetQualificationTests(unittest.TestCase):
-    def test_within_budget_requires_flight_and_stay(self):
-        result = qualify_budget({"cost_status": "flight_and_stay", "estimated_total": 85000}, 100000, "INR")
-        self.assertEqual(result["status"], "within_budget")
-        self.assertEqual(result["remaining_budget_inr"], 15000)
+class BudgetTests(unittest.TestCase):
+    def test_shows_what_is_left_before_hotels(self):
+        result = qualify_budget(85000, True, 100000, "INR")
+        self.assertEqual((result["status"], result["left_inr"]), ("left_before_hotels", 15000))
+        self.assertFalse(result["hotels_included"])
 
-    def test_over_budget(self):
-        result = qualify_budget({"cost_status": "flight_and_stay", "estimated_total": 120000}, 100000, "INR")
-        self.assertEqual(result["status"], "over_budget")
+    def test_over_budget_even_without_a_fare(self):
+        self.assertEqual(qualify_budget(120000, False, 100000, "INR")["over_by_inr"], 20000)
 
-    def test_partial_cost_is_unknown(self):
-        result = qualify_budget({"cost_status": "flight_only", "estimated_total": 40000}, 100000, "INR")
-        self.assertEqual(result["status"], "unknown")
-        self.assertEqual(result["reason"], "partial_cost_components")
-
-    def test_missing_budget_is_unknown(self):
-        result = qualify_budget({"cost_status": "flight_and_stay", "estimated_total": 85000}, None, "INR")
-        self.assertEqual(result["reason"], "budget_not_configured")
-
-    def test_non_inr_is_unknown_without_fx(self):
-        result = qualify_budget({"cost_status": "flight_and_stay", "estimated_total": 85000}, 100000, "USD")
-        self.assertEqual(result["reason"], "currency_conversion_not_supported")
-
-    def test_missing_estimate_is_unknown(self):
-        self.assertEqual(qualify_budget(None, 100000, "INR")["status"], "unknown")
+    def test_needs_a_fare_a_budget_and_rupees(self):
+        self.assertEqual(qualify_budget(5000, False, 100000, "INR")["status"], "no_fare_yet")
+        self.assertEqual(qualify_budget(5000, True, None, "INR")["status"], "budget_not_set")
+        self.assertEqual(qualify_budget(5000, True, 100000, "USD")["status"], "currency_not_supported")
 
 
 if __name__ == "__main__":

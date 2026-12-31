@@ -15,6 +15,10 @@ class FakeCachedFares:
         self.routes.append((origin, destination))
         return type("CachedResponse", (), {"rows":self.rows})()
 
+class FakeRates:
+    def rates(self, base, symbols):
+        return {"base": base, "date": "2026-12-31", "rates": {code: 1.0 for code in symbols}}
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -69,17 +73,6 @@ def test_flights_stage_reports_cached_observations_without_live_search():
             assert c.execute("SELECT COUNT(*) FROM api_call_log").fetchone()[0] == 0
 
 
-def test_stays_stage_does_not_infer_or_search_hotel_prices():
-    with tempfile.TemporaryDirectory() as tmp:
-        db = db_with_trip(tmp)
-        result = ProviderSyncHandlers().stays(db, "t1", lambda _: None)
-        assert result["hotel_searches"] == 0
-        assert result["offers"] == 0
-        assert result["provider_warnings"][0]["code"] == "cached_hotel_source_unavailable"
-        with connect_database(db) as c:
-            assert c.execute("SELECT COUNT(*) FROM accommodation_offer").fetchone()[0] == 0
-
-
 def test_tracked_call_still_logs_remaining_provider_failures():
     with tempfile.TemporaryDirectory() as tmp:
         db = db_with_trip(tmp)
@@ -100,8 +93,8 @@ def test_tracked_call_still_logs_remaining_provider_failures():
 def test_attractions_stage_initializes_schema_and_skips_provider_calls_when_disabled():
     with tempfile.TemporaryDirectory() as tmp:
         db = db_with_trip(tmp)
-        handler = ProviderSyncHandlers(overpass_enabled=False)
+        handler = ProviderSyncHandlers(overpass_enabled=False, frankfurter=FakeRates())
         result = handler.attractions(db, "t1", lambda _: None)
         assert result["attractions_linked"] == 0
-        assert result["weather_forecast_rows"] == 0
+        assert result["weather_days_stored"] == 0
         assert result["provider_errors"] == []

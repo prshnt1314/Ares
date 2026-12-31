@@ -6,14 +6,24 @@ No sync endpoint is exposed here: provider sync requires a separately configured
 worker and must be protected by the application's sync credential gate.
 """
 from __future__ import annotations
-import json, os, secrets, sqlite3, string, hmac, base64, hashlib, time, threading
+import json, os, secrets, sqlite3, string, hmac, base64, hashlib, time
 from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
+from ares import watchlist
+from ares.airports import localize_legs
+from ares.climate import monthly_guide
+from ares.costing import build_trip_costs
+from ares.fares import TripFares, long_weekend_fares, origin_today
+from ares.forex import CURRENCIES, is_old
+from ares.live_search import LiveFlightSearcher, LiveSearchError, under_two
+from ares.resync import MAX_DESTINATIONS, RESYNC_STAGES, build_resync_handlers
+from ares.scoring import SCORE_VERSION, build_trip_scores, save_scores, score_card
 from ares.sync import SyncManager
+from ares.providers.frankfurter import FrankfurterClient
 from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import backfill_country_codes, load_destination_catalog
 from ares.identity import normalize_name
@@ -44,8 +54,13 @@ class ShareCreate(BaseModel):
     expires_at: str | None = None
 
 class SyncRequest(BaseModel):
-    scopes: list[str] = Field(default_factory=lambda: ["destination_discovery", "flights", "stays", "attractions", "scoring"], min_length=1)
+    scopes: list[str] = Field(default_factory=lambda: ["destination_discovery", "flights", "attractions", "scoring"], min_length=1)
     destination_ids: list[str] = Field(default_factory=list, max_length=100)
+
+class ResyncRequest(BaseModel):
+    destination_ids: list[str] = Field(min_length=1, max_length=MAX_DESTINATIONS)
+    infants_in_seat: int | None = Field(default=None, ge=0, le=9)
+    infants_on_lap: int | None = Field(default=None, ge=0, le=9)
 
 class WatchlistCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
@@ -57,6 +72,10 @@ class ItineraryCreate(BaseModel):
     start_date: str | None = None
     end_date: str | None = None
     title: str | None = Field(default=None, max_length=160)
+
+
+class ItineraryFlightChoice(BaseModel):
+    flight_itinerary_id: str = Field(min_length=1, max_length=128)
 
 
 class ItineraryDayUpdate(BaseModel):
@@ -101,7 +120,6 @@ class SettingsUpdate(BaseModel):
     travel_months: list[int] | None = None
     date_flexibility_days: int | None = Field(default=None, ge=0, le=60)
     nonstop_preference: str | None = Field(default=None, pattern="^(any|prefer|require)$")
-    hotel_tier: str | None = Field(default=None, pattern="^(any|budget|midscale|upscale|luxury)$")
     default_travel_class: str | None = Field(default=None, pattern="^(economy|premium_economy|business|first)$")
     general_preferences: dict[str, Any] | None = None
 
@@ -300,58 +318,25 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     handlers.update(sync_handlers or {})
     if "scoring" not in handlers:
         def score_handler(database_path, trip_id, progress, context=None):
-            import hashlib
-            from ares.scoring import build_phase0_scores
-            scores = build_phase0_scores(database_path, trip_id)
-            # Structured preference signals adjust desirability; free text is excluded.
-            from dataclasses import replace
-            feedback_db = connect_database(database_path)
-            try:
-                rows = feedback_db.execute("""SELECT destination_id,
-                    SUM(CASE WHEN feedback_type IN ('interested','saved') THEN 1 ELSE 0 END) AS positive,
-                    SUM(CASE WHEN feedback_type IN ('not_interested','dismissed') THEN 1 ELSE 0 END) AS negative
-                    FROM trip_feedback WHERE trip_search_id=? GROUP BY destination_id""",(trip_id,)).fetchall()
-            finally:
-                feedback_db.close()
-            signals = {r["destination_id"]:(int(r["positive"] or 0),int(r["negative"] or 0)) for r in rows}
-            adjusted = []
-            for score in scores:
-                positive,negative = signals.get(score.destination_id,(0,0))
-                delta = max(-8.0,min(8.0,2.0*positive-3.0*negative))
-                if score.desirability_score is not None and delta:
-                    components = dict(score.component_scores)
-                    components["personal_feedback_adjustment"] = round(delta,1)
-                    notes = list(score.evidence_notes)
-                    notes.append(f"Personal structured feedback adjustment: {delta:+.1f} points ({positive} positive, {negative} negative). Free-text excluded.")
-                    score = replace(score,desirability_score=round(max(0,min(100,score.desirability_score+delta)),1),component_scores=components,evidence_notes=notes)
-                adjusted.append(score)
-            scores = adjusted
             selected = set((context or {}).get("destination_ids") or [])
-            if selected: scores = [score for score in scores if score.destination_id in selected]
-            now = datetime.now(timezone.utc).isoformat(); version = "0.2.0"
             c = connect_database(database_path)
             try:
-                if not is_remote_database(database_path): c.execute("PRAGMA foreign_keys=ON")
-                execute_script(c, (ROOT / "schema.sql").read_text(encoding="utf-8"))
-                for score in scores:
-                    sid = "dsc_" + hashlib.sha256(f"{trip_id}|{score.destination_id}|{version}".encode()).hexdigest()[:20]
-                    c.execute("""INSERT INTO destination_score VALUES (?,?,?,?,?,?,?,?,?,?,?)
-                      ON CONFLICT(trip_search_id,destination_id,score_version) DO UPDATE SET
-                      desirability_score=excluded.desirability_score,evidence_confidence=excluded.evidence_confidence,
-                      component_scores_json=excluded.component_scores_json,applied_weights_json=excluded.applied_weights_json,
-                      confidence_breakdown_json=excluded.confidence_breakdown_json,evidence_notes_json=excluded.evidence_notes_json,
-                      computed_at=excluded.computed_at""", (sid,trip_id,score.destination_id,version,score.desirability_score,score.evidence_confidence,
-                      json.dumps(score.component_scores),json.dumps(score.applied_weights),json.dumps(score.confidence_breakdown),json.dumps(score.evidence_notes),now))
+                scores = build_trip_scores(c, TripFares(c, trip_id))
+                if selected: scores = [score for score in scores if score.destination_id in selected]
+                save_scores(c, trip_id, scores)
                 c.commit()
             finally:
                 c.close()
-            return {"destinations_processed":len(scores),"destinations_scored":sum(x.desirability_score is not None for x in scores),"score_version":version}
+            return {"destinations_processed":len(scores),"destinations_scored":sum(x.desirability_score is not None for x in scores),"score_version":SCORE_VERSION}
         handlers["scoring"] = score_handler
+    app.state.live_search = LiveFlightSearcher(db_path)
+    app.state.fx_client = FrankfurterClient()
+    app.state.fx_retry_after = 0.0
+    for stage, handler in build_resync_handlers(app.state.live_search).items():
+        handlers.setdefault(stage, handler)
     app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
     app.state.global_fare_refresh_manager = GlobalFareRefreshManager(db_path)
     app.state.fast_flights_enabled = os.getenv("ARES_FAST_FLIGHTS_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
-    app.state.fast_flights_client = None
-    app.state.fast_flights_lock = threading.Lock()
 
     def _session_hash(session_id: str) -> str:
         return hashlib.sha256(session_id.encode("utf-8")).hexdigest()
@@ -382,6 +367,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             raise HTTPException(503, "Admin sync is disabled; configure Argon2id admin credentials")
         raise HTTPException(401, "Administrator session required")
 
+    def is_admin(request: Request, authorization: str | None = Header(default=None)) -> bool:
+        try:
+            return require_sync_auth(request, authorization)
+        except HTTPException:
+            return False
+
     @contextmanager
     def connect():
         if not is_remote_database(db_path) and not Path(db_path).exists():
@@ -404,35 +395,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def many(c, sql, args=()):
         return [dict(r) for r in c.execute(sql, args).fetchall()]
 
-    def _latest_watchlist_fare(c, trip_id: str, destination_id: str):
-        row = one(c, """SELECT fi.quoted_total,fi.currency,fs.searched_at,fs.destination_airport
-          FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-          WHERE fs.trip_search_id=? AND fs.destination_id=? AND fi.quoted_total IS NOT NULL
-          ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1""", (trip_id,destination_id))
-        if not row: return None
-        payload = {"quoted_total":row["quoted_total"],"currency":row["currency"],
-                   "searched_at":row["searched_at"],"destination_airport":row["destination_airport"]}
-        fingerprint_payload = {"quoted_total":payload["quoted_total"],"currency":payload["currency"],"destination_airport":payload["destination_airport"]}
-        fingerprint = hashlib.sha256(json.dumps(fingerprint_payload,sort_keys=True).encode()).hexdigest()
-        return {**payload,"fingerprint":fingerprint}
-
-    def _evaluate_watchlist_item(c, item):
-        current = _latest_watchlist_fare(c,item["trip_search_id"],item["destination_id"])
-        if not current: return None
-        previous = item.get("last_observation_fingerprint")
-        if previous and previous != current["fingerprint"]:
-            prior_alert = one(c,"SELECT id FROM watchlist_alert WHERE watchlist_item_id=? AND current_fingerprint=?",
-                              (item["id"],current["fingerprint"]))
-            if not prior_alert:
-                title = "Saved destination fare changed"
-                message = f'{item["canonical_name"]}: latest observed fare is {current["currency"]} {current["quoted_total"]:,.0f}.'
-                c.execute("""INSERT INTO watchlist_alert(id,watchlist_item_id,trip_search_id,destination_id,alert_type,title,message,
-                  previous_fingerprint,current_fingerprint,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                  ("alert_"+secrets.token_hex(10),item["id"],item["trip_search_id"],item["destination_id"],
-                   "fare_changed",title,message,previous,current["fingerprint"],datetime.now(timezone.utc).isoformat()))
-        c.execute("UPDATE watchlist_item SET last_observation_fingerprint=?,last_observed_at=? WHERE id=?",
-                  (current["fingerprint"],current["searched_at"],item["id"]))
-        return current
+    def trip_fares(c, trip_id: str) -> TripFares:
+        try:
+            return TripFares(c, trip_id)
+        except KeyError:
+            raise HTTPException(404, "Trip not found") from None
 
     @app.get("/api/watchlist")
     def list_watchlist(trip_id: str | None = None, _auth: bool = Depends(require_sync_auth)):
@@ -456,18 +423,16 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if not dest: raise HTTPException(422,"Destination must belong to this trip")
             existing=one(c,"SELECT id,active FROM watchlist_item WHERE trip_search_id=? AND destination_id=?",(trip_id,body.destination_id))
             if existing and existing["active"]: return {"id":existing["id"],"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":True}
-            current=_latest_watchlist_fare(c,trip_id,body.destination_id)
             now=datetime.now(timezone.utc).isoformat()
-            baseline=(current["fingerprint"] if current else None,current["searched_at"] if current else None)
             if existing:
                 # Removal only deactivates the row, so saving again restores it with a fresh fare baseline.
                 item_id=existing["id"]
-                c.execute("""UPDATE watchlist_item SET active=1,created_at=?,last_observation_fingerprint=?,last_observed_at=?
-                  WHERE id=?""",(now,*baseline,item_id))
+                c.execute("UPDATE watchlist_item SET active=1,created_at=? WHERE id=?",(now,item_id))
             else:
                 item_id="watch_"+secrets.token_hex(10)
-                c.execute("""INSERT INTO watchlist_item(id,trip_search_id,destination_id,created_at,last_observation_fingerprint,last_observed_at)
-                  VALUES(?,?,?,?,?,?)""",(item_id,trip_id,body.destination_id,now,*baseline))
+                c.execute("INSERT INTO watchlist_item(id,trip_search_id,destination_id,created_at) VALUES(?,?,?,?)",
+                          (item_id,trip_id,body.destination_id,now))
+            watchlist.set_baseline(c,item_id,body.destination_id,TripFares(c,trip_id))
             return {"id":item_id,"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":False}
 
     @app.delete("/api/watchlist/{item_id}")
@@ -488,7 +453,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             raise HTTPException(409,"A sync is already queued or running for this trip") from exc
         except ValueError as exc:
             raise HTTPException(422,str(exc))
-        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh checks cached fare observations only; no live flight or hotel searches are performed."}
+        return {"job_id":job_id,"watchlist_item_id":item_id,"status":"queued","note":"Refresh fetches cached fares only. Use Resync for live fares."}
 
     @app.get("/api/watchlist/alerts")
     def list_watchlist_alerts(trip_id: str | None = None, limit: int = Query(50,ge=1,le=200), _auth: bool = Depends(require_sync_auth)):
@@ -503,11 +468,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def evaluate_watchlist(trip_id: str, _auth: bool = Depends(require_sync_auth)):
         # Called only after a user-requested sync completes; repeated evaluation is idempotent.
         with connect() as c:
-            items=many(c,"""SELECT w.*,d.canonical_name FROM watchlist_item w JOIN destination d ON d.id=w.destination_id
-              WHERE w.active=1 AND w.trip_search_id=?""",(trip_id,))
-            for item in items: _evaluate_watchlist_item(c,item)
+            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
+            checked=watchlist.evaluate(c,TripFares(c,trip_id))
             alerts=many(c,"SELECT id,title,message,created_at FROM watchlist_alert WHERE trip_search_id=? ORDER BY created_at DESC LIMIT 50",(trip_id,))
-            return {"evaluated":len(items),"alerts":alerts}
+            return {"evaluated":checked,"alerts":alerts}
 
     @app.post("/api/trips/{trip_id}/feedback",status_code=201)
     def create_trip_feedback(trip_id: str, body: TripFeedbackCreate, _auth: bool = Depends(require_sync_auth)):
@@ -580,17 +544,18 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         if not calendar_path.exists():
             raise HTTPException(404, f"Karnataka holiday calendar for {year} is not available")
         calendar = json.loads(calendar_path.read_text(encoding="utf-8"))
-        if date_flexibility_days is None:
-            with connect() as c:
-                settings = one(c, "SELECT date_flexibility_days FROM app_settings WHERE id=1")
-            flexibility = int((settings or {}).get("date_flexibility_days") or 0)
-        else:
-            flexibility = date_flexibility_days
+        with connect() as c:
+            settings = one(c, "SELECT * FROM app_settings WHERE id=1") or {}
+        flexibility = date_flexibility_days if date_flexibility_days is not None else int(settings.get("date_flexibility_days") or 0)
+        travel_months = _json(settings.get("travel_months_json"), [])
         holidays = {date.fromisoformat(h["date"]): h["name"] for h in calendar["holidays"]}
         first, last = date(year, 1, 1), date(year, 12, 31)
         candidates = []
-        cursor = first
+        cursor = max(first, origin_today())
         while cursor <= last:
+            if travel_months and cursor.month not in travel_months:
+                cursor += timedelta(days=1)
+                continue
             for duration in range(min_days, max_days + 1):
                 end = cursor + timedelta(days=duration - 1)
                 if end > last:
@@ -617,11 +582,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             -(x["days_off_per_leave"] or 0),
             -x["calendar_days"], x["start_date"], x["end_date"]))
         # Keep the best distinct windows; overlapping alternatives remain visible but capped.
+        candidates = candidates[:80]
+        with connect() as c:
+            long_weekend_fares(c, candidates, settings, flexibility)
         return {"year": year, "region": "Karnataka", "max_leave_days": max_leave_days,
                 "date_flexibility_days": flexibility, "weekend_assumption": "Saturday and Sunday",
                 "holiday_source": calendar["source"], "holiday_source_date": calendar["source_date"],
                 "holiday_source_url": calendar.get("source_url"), "weekend_note": calendar.get("weekend_note"),
-                "holiday_count": len(holidays), "items": candidates[:80]}
+                "holiday_count": len(holidays), "travel_months": travel_months, "items": candidates,
+                "fare_note": "Cheapest cached round trips for one adult that fit inside each window, widened by your date flexibility."}
 
     @app.post("/api/trips/{trip_id}/itineraries", status_code=201)
     def create_itinerary(trip_id: str, body: ItineraryCreate, _auth: bool = Depends(require_sync_auth)):
@@ -643,20 +612,18 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 if day_count > 31:
                     raise HTTPException(422, "Itineraries are limited to 31 days")
                 dest = one(c, "SELECT canonical_name FROM destination WHERE id=?", (body.destination_id,))
-                estimate = one(c, """SELECT flight_cost,accommodation_cost,currency,cost_status,created_at
-                    FROM trip_cost_estimate WHERE trip_search_id=? AND destination_id=?
-                    ORDER BY created_at DESC LIMIT 1""", (trip_id, body.destination_id))
+                fares = trip_fares(c, trip_id)
+                fare = fares.current(body.destination_id)
                 itinerary_id = "itin_" + secrets.token_hex(10)
                 now = datetime.now(timezone.utc).isoformat()
                 title = body.title or f"{dest['canonical_name']} trip"
                 c.execute("""INSERT INTO trip_itinerary(id,trip_search_id,destination_id,source_watchlist_item_id,title,
-                    start_date,end_date,currency,flight_cost_snapshot,accommodation_cost_snapshot,cost_status_snapshot,
-                    source_cost_observed_at,created_at,updated_at)
+                    start_date,end_date,currency,flight_cost_snapshot,cost_status_snapshot,
+                    source_cost_observed_at,created_at,updated_at,flight_itinerary_id)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (itinerary_id,trip_id,body.destination_id,saved["id"],title,start.isoformat(),end.isoformat(),
-                     (estimate or {}).get("currency") or trip["currency"],
-                     (estimate or {}).get("flight_cost"),(estimate or {}).get("accommodation_cost"),
-                     (estimate or {}).get("cost_status") or "unavailable",(estimate or {}).get("created_at"),now,now))
+                     trip["currency"],fare.get("party_price"),"flight_only" if fare.get("party_price") else "unavailable",
+                     fare.get("found_at"),now,now,fare.get("itinerary_id")))
                 for n in range(day_count):
                     day_date = start + timedelta(days=n)
                     c.execute("""INSERT INTO itinerary_day(id,itinerary_id,day_number,travel_date,title,notes,created_at,updated_at)
@@ -666,7 +633,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 return {"id":itinerary_id,"trip_id":trip_id,"destination_id":body.destination_id,
                         "title":title,"start_date":start.isoformat(),"end_date":end.isoformat(),
                         "day_count":day_count,"status":"draft",
-                        "budget_note":"Known flight/accommodation snapshot plus user-entered estimates; unknown costs are not treated as zero."}
+                        "budget_note":"Flight price when the itinerary was made, plus the costs you type. Hotels are not included."}
         except ValueError:
             raise HTTPException(422, "Dates must use YYYY-MM-DD")
 
@@ -696,13 +663,38 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             user_estimates = c.execute("""SELECT SUM(estimated_cost) FROM itinerary_item ii
                 JOIN itinerary_day d ON d.id=ii.itinerary_day_id WHERE d.itinerary_id=? AND estimated_cost IS NOT NULL""",
                 (itinerary_id,)).fetchone()[0]
-            base_known = [v for v in (itinerary["flight_cost_snapshot"],itinerary["accommodation_cost_snapshot"]) if v is not None]
-            itinerary["known_flight_accommodation_total"] = round(sum(base_known),2) if base_known else None
+            itinerary.pop("accommodation_cost_snapshot", None)
+            flight = itinerary["flight_cost_snapshot"]
+            itinerary["known_flight_total"] = flight
             itinerary["user_added_estimates_total"] = round(user_estimates or 0,2)
-            itinerary["planned_known_total"] = round(sum(base_known)+ (user_estimates or 0),2) if base_known else None
-            itinerary["budget_completeness"] = "partial" if len(base_known)<2 else "flight_and_accommodation_only"
+            itinerary["planned_known_total"] = round(flight + (user_estimates or 0),2) if flight is not None else None
+            itinerary["hotels_included"] = False
+            itinerary["flight_options"] = many(c, """SELECT fi.id AS itinerary_id,fi.quoted_total,fi.currency,fi.stops,
+                fi.airlines_json,fs.searched_at,
+                (SELECT departure_at FROM flight_leg WHERE itinerary_id=fi.id AND leg_type='outbound' ORDER BY leg_order LIMIT 1) AS departure_at
+                FROM flight_itinerary fi JOIN flight_search fs ON fs.id=fi.flight_search_id
+                WHERE fi.quoted_total>0 AND (fi.id=? OR fs.id=(SELECT id FROM flight_search WHERE trip_search_id=? AND destination_id=?
+                  AND EXISTS(SELECT 1 FROM flight_itinerary x WHERE x.flight_search_id=flight_search.id) ORDER BY searched_at DESC LIMIT 1))
+                ORDER BY fi.quoted_total LIMIT 21""", (itinerary["flight_itinerary_id"],itinerary["trip_search_id"],itinerary["destination_id"]))
+            for option in itinerary["flight_options"]: option["airlines"] = _json(option.pop("airlines_json"), [])
             itinerary["days"] = days
             return itinerary
+
+    @app.put("/api/itineraries/{itinerary_id}/flight")
+    def choose_itinerary_flight(itinerary_id: str, body: ItineraryFlightChoice, _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_itinerary WHERE id=?", (itinerary_id,)):
+                raise HTTPException(404, "Itinerary not found")
+            flight = one(c, """SELECT fi.quoted_total,fs.searched_at FROM trip_itinerary i
+                JOIN flight_search fs ON fs.trip_search_id=i.trip_search_id AND fs.destination_id=i.destination_id
+                JOIN flight_itinerary fi ON fi.flight_search_id=fs.id WHERE i.id=? AND fi.id=?""",
+                (itinerary_id, body.flight_itinerary_id))
+            if not flight:
+                raise HTTPException(422, "That flight was not found for this trip and destination")
+            c.execute("""UPDATE trip_itinerary SET flight_itinerary_id=?,flight_cost_snapshot=?,source_cost_observed_at=?,
+                cost_status_snapshot='flight_only',updated_at=? WHERE id=?""",
+                (body.flight_itinerary_id,flight["quoted_total"],flight["searched_at"],datetime.now(timezone.utc).isoformat(),itinerary_id))
+            return {"id": itinerary_id, "flight_itinerary_id": body.flight_itinerary_id, "flight_cost": flight["quoted_total"]}
 
     @app.put("/api/itinerary-days/{day_id}")
     def update_itinerary_day(day_id: str, body: ItineraryDayUpdate, _auth: bool = Depends(require_sync_auth)):
@@ -775,27 +767,33 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             order = "CASE catalogue_key " + " ".join("WHEN ? THEN ?" for _ in keys) + " ELSE 999 END, d.canonical_name ASC"
             order_args = [part for key in keys for part in (key, ranks[key])]
         else:
-            order = {"desirability":"ds.desirability_score DESC NULLS LAST, sd.discovery_rank ASC NULLS LAST",
-                     "confidence":"ds.evidence_confidence DESC, sd.discovery_rank ASC NULLS LAST",
-                     "discovery":"sd.discovery_rank ASC NULLS LAST"}[sort]
+            order = "sd.discovery_rank ASC NULLS LAST"
             order_args = []
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
             rows=many(c,f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,d.latitude,d.longitude,d.airport_codes_json,d.image_url,
-              MIN(sd.discovery_rank) AS discovery_rank, ds.desirability_score,ds.evidence_confidence,ds.score_version,ds.computed_at,
+              MIN(sd.discovery_rank) AS discovery_rank,
               COALESCE(MAX(da.normalized_alias), lower(d.canonical_name)) AS catalogue_key
               FROM destination d
               LEFT JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
-              LEFT JOIN destination_score ds ON ds.destination_id=d.id AND ds.trip_search_id=?
               LEFT JOIN destination_alias da ON da.destination_id=d.id AND da.normalized_alias IN ({key_placeholders})
               WHERE da.destination_id IS NOT NULL OR lower(d.canonical_name) IN ({name_placeholders})
-              GROUP BY d.id ORDER BY {order} LIMIT ? OFFSET ?""",
-              (trip_id,trip_id,*keys,*lower_names,*order_args,limit,offset))
+              GROUP BY d.id ORDER BY {order}""",
+              (trip_id,*keys,*lower_names,*order_args))
+            # The overview carries every score; here they are needed only to sort by them.
+            scores={x.destination_id:x for x in build_trip_scores(c,trip_fares(c,trip_id))} if sort in {"desirability","confidence"} else {}
             for r in rows:
                 r["airport_codes"]=_json(r.pop("airport_codes_json"),[])
                 key=r.pop("catalogue_key")
                 r["catalogue_rank"]=ranks.get(key)
                 r["catalogue_segment"]=segments.get(key)
+                if r["id"] in scores:
+                    r["desirability_score"]=scores[r["id"]].desirability_score
+                    r["evidence_confidence"]=scores[r["id"]].evidence_confidence
+            if sort in {"desirability","confidence"}:
+                field="desirability_score" if sort=="desirability" else "evidence_confidence"
+                rows.sort(key=lambda r:(r.get(field) is None,-(r.get(field) or 0)))
+            rows=rows[offset:offset+limit]
             return {"trip_id":trip_id,"total":len(catalog),"available":len(rows),"limit":limit,"offset":offset,"sort":sort,"items":rows}
 
     @app.get("/api/discover")
@@ -804,19 +802,20 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                         sort: str = Query(default="price", pattern="^(price|name|freshness)$")):
         """Return the global BLR-origin destination fare snapshot; no trip context required."""
         origin_airport = "BLR"
+        today = origin_today().isoformat()
         with connect() as c:
             total = one(c, "SELECT COUNT(*) AS n FROM destination")["n"]
             priced = one(c, """SELECT COUNT(DISTINCT destination_id) AS n
                 FROM (
                     SELECT cf.destination_id AS destination_id
                     FROM cached_fare_observation cf
-                    WHERE cf.origin_airport=? AND cf.price>0 AND cf.destination_id IS NOT NULL
+                    WHERE cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=? AND cf.destination_id IS NOT NULL
                     UNION
                     SELECT fm.destination_id AS destination_id
                     FROM cached_fare_observation cf
                     JOIN cached_fare_destination_map fm ON fm.fare_observation_id=cf.id
-                    WHERE cf.origin_airport=? AND cf.price>0
-                )""", (origin_airport, origin_airport))["n"]
+                    WHERE cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
+                )""", (origin_airport, today) * 2)["n"]
             order_by = {
                 "price": "CASE WHEN lowest_observed_price IS NULL THEN 1 ELSE 0 END, lowest_observed_price ASC, canonical_name COLLATE NOCASE ASC",
                 "name": "canonical_name COLLATE NOCASE ASC",
@@ -825,32 +824,32 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             rows = many(c, f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,
                 d.latitude,d.longitude,d.image_url,d.airport_codes_json,
                 (SELECT cf.destination_airport FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS destination_airport,
                 (SELECT cf.price FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS lowest_observed_price,
                 (SELECT cf.currency FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_currency,
                 (SELECT cf.depart_date FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_departure_date,
                 (SELECT cf.return_date FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_return_date,
                 (SELECT cf.found_at FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_found_at,
                 (SELECT cf.provider FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?
                  ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_provider,
                 (SELECT COUNT(*) FROM cached_fare_observation cf
-                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0) AS observation_count,
+                 WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=? AND cf.price>0 AND cf.depart_date>=?) AS observation_count,
                 (SELECT MAX(cf.retrieved_at) FROM cached_fare_observation cf
                  WHERE (cf.destination_id=d.id OR EXISTS (SELECT 1 FROM cached_fare_destination_map fm WHERE fm.fare_observation_id=cf.id AND fm.destination_id=d.id)) AND cf.origin_airport=?) AS latest_retrieved_at
                 FROM destination d ORDER BY {order_by} LIMIT ? OFFSET ?""",
-                (origin_airport,)*8 + (origin_airport, limit, offset))
+                (origin_airport, today)*8 + (origin_airport, limit, offset))
             for row in rows:
                 row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
                 row["has_observed_fare"] = row["lowest_observed_price"] is not None
@@ -881,7 +880,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         currency: str = Query(default="INR", min_length=3, max_length=3),
     ):
         """Return observed BLR fares by departure date; gaps remain explicitly unobserved."""
-        start = from_date or date.today()
+        start = from_date or origin_today()
         end = to_date or (start + timedelta(days=90))
         if end < start:
             raise HTTPException(422, "to_date must be on or after from_date")
@@ -929,7 +928,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     WHERE fm.fare_observation_id=cf.id AND fm.destination_id=?
                   ))
                 ORDER BY cf.depart_date ASC,cf.price ASC,cf.found_at DESC""",
-                (origin_airport, destination_airport, start.isoformat(), end.isoformat(),
+                (origin_airport, destination_airport, max(start, origin_today()).isoformat(), end.isoformat(),
                  currency, trip_class, trip_duration, destination_id, destination_id))
         by_date = {}
         for item in observations:
@@ -1042,31 +1041,33 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for r in rows: r["airlines"]=_json(r.pop("airlines_json"),[])
             return {"destination_id":destination_id,"items":rows,"note":"Provider quote scope is preserved; outbound and return candidate prices are not added together."}
 
-    @app.get("/api/destinations/{destination_id}/stays")
-    def destination_stays(destination_id: str, trip_id: str | None=None):
-        with connect() as c:
-            if not one(c,"SELECT id FROM destination WHERE id=?",(destination_id,)): raise HTTPException(404,"Destination not found")
-            sql="""SELECT ao.id AS offer_id,ao.trip_search_id,ap.canonical_name,ap.property_type,ap.address,ap.rating,ao.check_in,ao.check_out,ao.adults,ao.children,
-              ao.total_price,ao.nightly_price,ao.currency,ao.tax_status,ao.occupancy_status,ao.price_state,ao.cancellation_status,ao.provider_offer_name,ao.retrieved_at,ad.association_method,ad.confidence AS destination_association_confidence
-              FROM accommodation_offer ao JOIN accommodation_property ap ON ap.id=ao.property_id
-              JOIN accommodation_destination ad ON ad.property_id=ap.id WHERE ad.destination_id=?"""
-            args=[destination_id]
-            if trip_id: sql += " AND ao.trip_search_id=?"; args.append(trip_id)
-            sql += " ORDER BY ao.total_price ASC NULLS LAST,ao.retrieved_at DESC"
-            rows=many(c,sql,args)
-            return {"destination_id":destination_id,"items":rows,"note":"Only properties with an explicit destination association are returned. Unknown occupancy and tax status are not assumed included."}
-
     @app.get("/api/trips/{trip_id}/scores")
     def trip_scores(trip_id: str):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            rows=many(c,"""SELECT ds.destination_id,d.canonical_name,d.country_name,ds.score_version,ds.desirability_score,ds.evidence_confidence,
-              ds.component_scores_json,ds.applied_weights_json,ds.confidence_breakdown_json,ds.evidence_notes_json,ds.computed_at
-              FROM destination_score ds JOIN destination d ON d.id=ds.destination_id WHERE ds.trip_search_id=?
-              ORDER BY ds.desirability_score DESC NULLS LAST""",(trip_id,))
-            for r in rows:
-                for key,out in [("component_scores_json","component_scores"),("applied_weights_json","applied_weights"),("confidence_breakdown_json","confidence_breakdown"),("evidence_notes_json","evidence_notes")]: r[out]=_json(r.pop(key),{} if out!="evidence_notes" else [])
-            return {"trip_id":trip_id,"items":rows,"scoring_note":"Desirability and evidence confidence are independent measures."}
+            fares=trip_fares(c,trip_id)
+            countries={d["id"]:d["country_name"] for d in fares.destinations}
+            rows=[{"destination_id":x.destination_id,"canonical_name":x.destination_name,"country_name":countries[x.destination_id],
+                "score_version":SCORE_VERSION,"desirability_score":x.desirability_score,"evidence_confidence":x.evidence_confidence,
+                "confidence_breakdown":x.confidence_breakdown,"score":score_card(x)} for x in build_trip_scores(c,fares)]
+            return {"trip_id":trip_id,"items":rows,"scoring_note":"Scores use the newest fares. A destination without a fare has no score. Hotels are not included."}
+
+    @app.get("/api/trips/{trip_id}/overview")
+    def trip_overview(trip_id: str, admin: bool = Depends(is_admin)):
+        """Fare, deal, score and known cost for every destination, all from the same current fare."""
+        with connect() as c:
+            fares = trip_fares(c, trip_id)
+            scores = {x.destination_id: score_card(x) for x in build_trip_scores(c, fares)}
+            costs = build_trip_costs(c, fares, include_private=admin)
+            items = {}
+            for d in fares.destinations:
+                fare = fares.current(d["id"])
+                items[d["id"]] = {"fare": fare, "deal": fares.deal(d["id"], fare), "score": scores[d["id"]],
+                    "cost": {k: v for k, v in costs[d["id"]].items() if k not in {"rollup", "components"}}}
+        return {"trip_id": trip_id, "outbound_date": fares.trip["outbound_date"], "return_date": fares.trip["return_date"],
+                "adults": fares.party["adults"], "children": fares.party["children"],
+                "children_under_two": under_two(fares.party), "travel_class": fares.travel_class,
+                "departure_passed": fares.departed(), "destinations": items}
 
     @app.post("/api/trips/{trip_id}/share", status_code=201)
     def create_share(trip_id: str, body: ShareCreate, _auth: bool = Depends(require_sync_auth)):
@@ -1094,25 +1095,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if share["expires_at"] and share["expires_at"] <= datetime.now(timezone.utc).isoformat(): raise HTTPException(410,"Share code expired")
             trip=one(c,"SELECT id,origin_airport,outbound_date,return_date,currency,status FROM trip_search WHERE id=?",(share["trip_search_id"],))
             if not trip: raise HTTPException(404,"Shared trip not found")
-            destinations = many(c,"""SELECT d.id,d.canonical_name,d.country_name,ds.desirability_score,ds.evidence_confidence,
-              (SELECT fi.quoted_total FROM search_destination sd2
-               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
-               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
-                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS latest_fare,
-              (SELECT fs.currency FROM search_destination sd2
-               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
-               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
-                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS fare_currency,
-              (SELECT fs.searched_at FROM search_destination sd2
-               JOIN flight_search fs ON fs.trip_search_id=sd2.trip_search_id AND fs.destination_id=sd2.destination_id
-               JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-               WHERE sd2.trip_search_id=sd.trip_search_id AND sd2.destination_id=sd.destination_id
-                 AND fi.quoted_total IS NOT NULL ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT 1) AS fare_fetched_at
-              FROM search_destination sd JOIN destination d ON d.id=sd.destination_id LEFT JOIN destination_score ds
-              ON ds.trip_search_id=sd.trip_search_id AND ds.destination_id=sd.destination_id WHERE sd.trip_search_id=?
-              ORDER BY ds.desirability_score DESC NULLS LAST,sd.discovery_rank ASC LIMIT 100""",(trip["id"],))
+            fares = trip_fares(c, trip["id"])
+            scores = {x.destination_id: x.desirability_score for x in build_trip_scores(c, fares)}
+            destinations = many(c,"""SELECT d.id,d.canonical_name,d.country_name,MIN(sd.discovery_rank) AS discovery_rank
+              FROM search_destination sd JOIN destination d ON d.id=sd.destination_id WHERE sd.trip_search_id=?
+              GROUP BY d.id ORDER BY discovery_rank LIMIT 100""",(trip["id"],))
+            for d in destinations:
+                d["fare"] = fares.current(d["id"])
+                d["desirability_score"] = scores.get(d["id"])
+            destinations.sort(key=lambda d: (d["desirability_score"] is None, -(d["desirability_score"] or 0)))
             return {"share_code":code.upper(),"trip":trip,"destinations":destinations,
                     "note":"Read-only shared snapshot. Fares are indicative observations with their original fetch timestamps."}
 
@@ -1127,6 +1118,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 row = one(c, "SELECT * FROM app_settings WHERE id=1")
             row["travel_months"] = _json(row.pop("travel_months_json"), [])
             row["general_preferences"] = _json(row.pop("general_preferences_json"), {})
+            row.pop("hotel_tier", None)
             return row
 
     @app.put("/api/settings")
@@ -1151,6 +1143,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             row = one(c, "SELECT * FROM app_settings WHERE id=1")
             row["travel_months"] = _json(row.pop("travel_months_json"), [])
             row["general_preferences"] = _json(row.pop("general_preferences_json"), {})
+            row.pop("hotel_tier", None)
             return row
 
     @app.get("/api/traveller-profile")
@@ -1195,9 +1188,19 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if month: sql += " AND CAST(substr(fs.outbound_date,6,2) AS INTEGER)=?"; args.append(month)
             sql += " ORDER BY fs.searched_at DESC,fi.quoted_total ASC LIMIT ?"; args.append(limit)
             rows = many(c, sql, args)
+            cached_sql = """SELECT d.id AS destination_id,d.canonical_name,cf.origin_airport,cf.destination_airport,
+              cf.depart_date AS outbound_date,cf.return_date,1 AS adults,0 AS children,
+              CASE COALESCE(cf.trip_class,0) WHEN 1 THEN 'business' WHEN 2 THEN 'first' ELSE 'economy' END AS travel_class,
+              cf.currency,cf.found_at AS searched_at,cf.price AS quoted_total,'cached_one_adult' AS quote_scope,cf.stops
+              FROM cached_fare_observation cf JOIN destination d ON d.id=cf.destination_id
+              WHERE cf.origin_airport=? AND cf.price>0"""
+            cached_args = [trip["origin_airport"]]
+            if destination_id: cached_sql += " AND cf.destination_id=?"; cached_args.append(destination_id)
+            if month: cached_sql += " AND CAST(substr(cf.depart_date,6,2) AS INTEGER)=?"; cached_args.append(month)
+            cached_rows = many(c, cached_sql + " ORDER BY cf.found_at DESC LIMIT ?", (*cached_args, limit))
             from ares.pricing import duration_days, percentile
             grouped = {}
-            for row in rows:
+            for row in rows + cached_rows:
                 try: duration = duration_days(row["outbound_date"], row["return_date"])
                 except Exception: duration = None
                 key = (row["destination_id"], row["origin_airport"], row["destination_airport"], row["outbound_date"][:7],
@@ -1205,7 +1208,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 item = grouped.setdefault(key, {"destination_id":key[0],"destination":row["canonical_name"],
                     "origin_airport":key[1],"destination_airport":key[2],"travel_month":key[3],
                     "trip_duration_days":duration,"adults":key[5],"children":key[6],"travel_class":key[7],
-                    "quote_scope":key[8],"stops":key[9],"currency":key[10],
+                    "source":"cached" if key[8]=="cached_one_adult" else "live","quote_scope":key[8],"stops":key[9],"currency":key[10],
                     "prices_by_date":{},"snapshot_count":0})
                 if row["quoted_total"] is not None:
                     item["snapshot_count"] += 1
@@ -1227,56 +1230,16 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"trip_id": trip_id, "origin_airport": trip["origin_airport"], "items": rows,"trend_groups":trends,
                     "comparison_note": "Trend groups separate travel month, trip duration, party size, quote scope, stops and currency. Compare like-for-like; outbound-only and round-trip totals are not interchangeable."}
 
-    @app.post("/api/trips/{trip_id}/cost-estimates", status_code=201)
-    def create_trip_cost_estimates(trip_id: str, _auth: bool = Depends(require_sync_auth)):
-        from ares.costing import build_trip_cost_estimates, snapshot_rows
-        with connect() as c:
-            try:
-                result = build_trip_cost_estimates(c, trip_id)
-            except KeyError:
-                raise HTTPException(404, "Trip not found")
-            created_at = datetime.now(timezone.utc).isoformat()
-            batch_id, snapshots = snapshot_rows(result, created_at)
-            for row in snapshots:
-                c.execute("""INSERT INTO trip_cost_estimate
-                  (id,batch_id,trip_search_id,destination_id,flight_itinerary_id,accommodation_offer_id,
-                   currency,flight_cost,accommodation_cost,estimated_total,cost_status,assumptions_json,
-                   flight_observed_at,accommodation_observed_at,created_at)
-                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                  (row["id"],row["batch_id"],row["trip_search_id"],row["destination_id"],
-                   row["flight_itinerary_id"],row["accommodation_offer_id"],row["currency"],
-                   row["flight_cost"],row["accommodation_cost"],row["estimated_total"],
-                   row["cost_status"],row["assumptions_json"],row["flight_observed_at"],
-                   row["accommodation_observed_at"],row["created_at"]))
-            result["batch_id"] = batch_id if snapshots else None
-            result["created_at"] = created_at
-            result["snapshot_count"] = len(snapshots)
-            return result
-
     @app.get("/api/trips/{trip_id}/cost-estimates")
-    def get_trip_cost_estimates(trip_id: str):
+    def get_trip_cost_estimates(trip_id: str, admin: bool = Depends(is_admin)):
         with connect() as c:
-            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
-                raise HTTPException(404, "Trip not found")
-            latest = one(c, """SELECT batch_id,MAX(created_at) AS created_at
-              FROM trip_cost_estimate WHERE trip_search_id=?
-              GROUP BY batch_id ORDER BY created_at DESC LIMIT 1""", (trip_id,))
-            if not latest:
-                return {"trip_id":trip_id,"batch_id":None,"created_at":None,"items":[],
-                        "note":"No cost-estimate snapshot has been generated yet."}
-            rows = many(c, """SELECT ce.id,ce.destination_id,d.canonical_name AS destination,
-              ce.flight_itinerary_id,ce.accommodation_offer_id,ce.currency,ce.flight_cost,
-              ce.accommodation_cost,ce.estimated_total,ce.cost_status,ce.assumptions_json,ce.flight_observed_at,ce.accommodation_observed_at,ce.created_at
-              FROM trip_cost_estimate ce JOIN destination d ON d.id=ce.destination_id
-              WHERE ce.batch_id=? ORDER BY d.canonical_name,ce.estimated_total""", (latest["batch_id"],))
-            for row in rows:
-                row["warnings"] = _json(row.pop("assumptions_json"), [])
-                row["estimate_completeness"] = "partial"
-                from ares.cost_freshness import assess_cost_freshness
-                row["cost_freshness"] = assess_cost_freshness(row.get("flight_observed_at"), row.get("accommodation_observed_at"))
-            return {"trip_id":trip_id,"batch_id":latest["batch_id"],
-                    "created_at":latest["created_at"],"items":rows,
-                    "note":"Saved partial known-cost estimates only; not an all-in trip budget."}
+            fares = trip_fares(c, trip_id)
+            costs = build_trip_costs(c, fares, include_private=admin)
+        return {"trip_id": trip_id, "currency": fares.trip["currency"],
+                "items": [{"destination_id": d["id"], "destination": d["canonical_name"],
+                           **{k: v for k, v in costs[d["id"]].items() if k not in {"rollup", "components"}}}
+                          for d in fares.destinations],
+                "note": "Known costs for the whole party. Hotels are not included, and missing costs are listed instead of counted as zero."}
 
     @app.post("/api/trips/{trip_id}/cost-components", status_code=201)
     def add_trip_cost_component(trip_id: str, body: TripCostComponentCreate,
@@ -1313,34 +1276,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
 
     @app.get("/api/trips/{trip_id}/cost-components")
     def list_trip_cost_components(trip_id: str, _auth: bool = Depends(require_sync_auth)):
-        from ares.cost_components import build_cost_rollup
         with connect() as c:
-            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
-                raise HTTPException(404, "Trip not found")
-            components = many(c, """SELECT id,destination_id,category,scope,label,amount,currency,
-                evidence_status,source_name,source_url,observed_at,notes,created_at,updated_at
-                FROM trip_cost_component WHERE trip_search_id=?
-                ORDER BY destination_id,scope,category,label,created_at""", (trip_id,))
-            latest = one(c, """SELECT batch_id FROM trip_cost_estimate
-                WHERE trip_search_id=? ORDER BY created_at DESC LIMIT 1""", (trip_id,))
-            base_rows = many(c, """SELECT destination_id,currency,flight_cost,accommodation_cost,
-                cost_status FROM trip_cost_estimate WHERE batch_id=? ORDER BY destination_id,estimated_total""",
-                (latest["batch_id"],)) if latest else []
-            base_by_destination = {}
-            for row in base_rows:
-                base_by_destination.setdefault(row["destination_id"], row)
-            grouped = {}
-            for item in components:
-                grouped.setdefault(item["destination_id"], []).append(item)
-            destination_ids = sorted(set(base_by_destination) | set(grouped))
-            rollups = []
-            for destination_id in destination_ids:
-                base = base_by_destination.get(destination_id) or {"currency":None}
-                rollup = build_cost_rollup(base, grouped.get(destination_id, []))
-                rollups.append({"destination_id":destination_id,"cost_rollup":rollup,
-                                "components":grouped.get(destination_id,[])})
-            return {"trip_id":trip_id,"items":components,"destination_rollups":rollups,
-                    "note":"Component amounts are full-party trip totals. Missing and unknown categories are not treated as zero."}
+            fares = trip_fares(c, trip_id)
+            costs = build_trip_costs(c, fares, include_private=True)
+        items = [component for cost in costs.values() for component in cost["components"]]
+        return {"trip_id":trip_id,"items":items,
+                "destination_rollups":[{"destination_id":did,"cost_rollup":cost["rollup"],"components":cost["components"],
+                    "flight":cost["flight"],"visa":cost["visa"],"known_total":cost["known_total"],"missing":cost["missing"],
+                    "budget":cost["budget"]} for did, cost in costs.items()],
+                "note":"Amounts are for the whole party. Hotels are not included. Missing costs are listed, never counted as zero."}
 
     @app.delete("/api/trips/{trip_id}/cost-components/{component_id}")
     def delete_trip_cost_component(trip_id: str, component_id: str,
@@ -1754,200 +1698,51 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             "note": "Google Flights scraping is opt-in. Search results are indicative and may be blocked or change without notice.",
         }
 
+    def require_live_search():
+        if not app.state.fast_flights_enabled:
+            raise HTTPException(503, "Live Google Flights search is disabled; set ARES_FAST_FLIGHTS_ENABLED=true to enable it")
+
+    @app.post("/api/trips/{trip_id}/resync", status_code=202)
+    def start_resync(trip_id: str, body: ResyncRequest, _auth: bool = Depends(require_sync_auth)):
+        """Search live fares for up to 10 destinations, then update everything that uses a fare."""
+        require_live_search()
+        ids = list(dict.fromkeys(body.destination_ids))
+        with connect() as c:
+            fares = trip_fares(c, trip_id)
+            if fares.departed():
+                raise HTTPException(422, "This trip's departure date has passed")
+            known = {d["id"] for d in fares.destinations if d["airport_codes"]}
+            if any(did not in known for did in ids):
+                raise HTTPException(422, "Every destination must exist and have an airport code")
+            preferences = _json(fares.trip["preferences_json"], {})
+            if body.infants_in_seat is not None or body.infants_on_lap is not None:
+                preferences["infants"] = {"in_seat": body.infants_in_seat or 0, "on_lap": body.infants_on_lap or 0}
+            infants = preferences.get("infants") or {"in_seat": 0, "on_lap": 0}
+            if infants["in_seat"] + infants["on_lap"] != under_two(fares.party):
+                raise HTTPException(422, "Say whether each child under 2 travels in a seat or on a lap")
+            c.execute("UPDATE trip_search SET preferences_json=? WHERE id=?", (json.dumps(preferences), trip_id))
+            linked = {r["destination_id"] for r in many(c, "SELECT destination_id FROM search_destination WHERE trip_search_id=?", (trip_id,))}
+            for did in ids:
+                if did not in linked:
+                    c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES(?,?,?,'resync')",
+                              ("sd_" + secrets.token_hex(10), trip_id, did))
+        try:
+            job_id = app.state.sync_manager.enqueue(trip_id, list(RESYNC_STAGES), ids)
+        except RuntimeError as exc:
+            raise HTTPException(409, "A sync is already queued or running for this trip") from exc
+        return {"job_id": job_id, "trip_id": trip_id, "status": "queued", "destination_ids": ids,
+                "status_url": f"/api/sync-jobs/{job_id}"}
+
     @app.post("/api/trips/{trip_id}/live-flights")
     def search_live_flights(trip_id: str, body: LiveFlightSearchRequest,
                             _auth: bool = Depends(require_sync_auth)):
         """Run one opt-in Google Flights round-trip search for a trip destination."""
-        if not app.state.fast_flights_enabled:
-            raise HTTPException(503, "Live Google Flights search is disabled; set ARES_FAST_FLIGHTS_ENABLED=true to enable it")
-        lock = app.state.fast_flights_lock
-        if not lock.acquire(blocking=False):
-            raise HTTPException(429, "Another live flight search is already running; retry shortly",
-                                headers={"Retry-After": "30"})
+        require_live_search()
         try:
-            with connect() as c:
-                trip = one(c, """SELECT ts.*,tp.id AS party_id,tp.adults,tp.children,
-                    tp.child_ages_json FROM trip_search ts
-                    JOIN travel_party tp ON tp.trip_search_id=ts.id
-                    WHERE ts.id=? ORDER BY tp.created_at LIMIT 1""", (trip_id,))
-                if not trip:
-                    if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
-                        raise HTTPException(404, "Trip not found")
-                    raise HTTPException(422, "Trip has no saved travel party")
-                destination = one(c, """SELECT d.* FROM destination d
-                    JOIN search_destination sd ON sd.destination_id=d.id
-                    WHERE sd.trip_search_id=? AND d.id=?""", (trip_id, body.destination_id))
-                if not destination:
-                    raise HTTPException(422, "Destination must belong to this trip")
-                airport_codes = _json(destination.get("airport_codes_json"), [])
-                airport_codes = [str(code).strip().upper() for code in airport_codes if isinstance(code, str)]
-                if not airport_codes:
-                    raise HTTPException(422, "Destination has no mapped airport code")
-                destination_airport = airport_codes[0]
-                if len(destination_airport) != 3:
-                    raise HTTPException(422, "Destination's primary airport mapping is invalid")
-                total_children = int(trip["children"])
-                infant_count = body.infants_in_seat + body.infants_on_lap
-                if infant_count > total_children:
-                    raise HTTPException(422, "Infant passenger counts cannot exceed the saved child count")
-                child_ages = _json(trip.get("child_ages_json"), [])
-                under_two_count = sum(
-                    1 for age in child_ages
-                    if isinstance(age, int) and not isinstance(age, bool) and 0 <= age < 2
-                ) if isinstance(child_ages, list) else 0
-                if isinstance(child_ages, list) and len(child_ages) == total_children and infant_count != under_two_count:
-                    raise HTTPException(422, "Infant seat/lap counts must match the saved traveller ages under 2.")
-                if under_two_count > infant_count:
-                    raise HTTPException(422, "This trip includes a child under 2. Specify whether each infant travels in a seat or on an adult's lap.")
-                if int(trip["adults"]) + total_children > 9:
-                    raise HTTPException(422, "fast-flights supports at most 9 passengers; this trip's party is larger")
-                if body.infants_on_lap > int(trip["adults"]):
-                    raise HTTPException(422, "There must be at least one adult per infant travelling on a lap")
-
-                recent_rows = many(c, """SELECT requested_at,metadata_json FROM api_call_log
-                    WHERE provider='fast_flights' AND trip_search_id=?
-                    ORDER BY requested_at DESC LIMIT 20""", (trip_id,))
-                now_dt = datetime.now(timezone.utc)
-                for logged in recent_rows:
-                    metadata = _json(logged.get("metadata_json"), {})
-                    if metadata.get("destination_id") != body.destination_id:
-                        continue
-                    try:
-                        last = datetime.fromisoformat(logged["requested_at"].replace("Z", "+00:00"))
-                        if last.tzinfo is None:
-                            last = last.replace(tzinfo=timezone.utc)
-                        elapsed = (now_dt - last).total_seconds()
-                    except (TypeError, ValueError):
-                        continue
-                    if 0 <= elapsed < 60:
-                        raise HTTPException(429, "This destination was searched recently; wait before retrying",
-                                            headers={"Retry-After": str(max(1, int(60 - elapsed)))})
-
-            from ares.providers.fast_flights import FastFlightsClient, FastFlightsProviderError
-            client = app.state.fast_flights_client
-            if client is None:
-                client = FastFlightsClient()
-                app.state.fast_flights_client = client
-            requested_at = datetime.now(timezone.utc).isoformat()
-            request_key = hashlib.sha256(json.dumps({
-                "trip_id": trip_id, "destination_id": body.destination_id,
-                "origin": trip["origin_airport"], "destination_airport": destination_airport,
-                "outbound_date": trip["outbound_date"], "return_date": trip["return_date"],
-                "adults": trip["adults"], "children": trip["children"],
-                "travel_class": body.travel_class, "currency": trip["currency"],
-            }, sort_keys=True).encode()).hexdigest()
-            try:
-                offers = client.search_round_trip(
-                    origin=trip["origin_airport"], destination=destination_airport,
-                    outbound_date=trip["outbound_date"], return_date=trip["return_date"],
-                    adults=int(trip["adults"]),
-                    children=total_children - infant_count,
-                    infants_in_seat=body.infants_in_seat,
-                    infants_on_lap=body.infants_on_lap,
-                    currency=trip["currency"], travel_class=body.travel_class,
-                    max_results=body.max_results,
-                )
-            except ValueError as exc:
-                raise HTTPException(422, str(exc)) from exc
-            except FastFlightsProviderError as exc:
-                with connect() as c:
-                    c.execute("""INSERT INTO api_call_log
-                        (id,provider,operation,trip_search_id,requested_at,status,estimated_units,error_message,metadata_json)
-                        VALUES(?,?,?,?,?,'failed',1,?,?)""",
-                        ("call_" + secrets.token_hex(12), "fast_flights", "round_trip_search",
-                         trip_id, requested_at, str(exc)[:1000],
-                         json.dumps({"destination_id": body.destination_id, "request_key": request_key})))
-                raise HTTPException(502, "Live Google Flights search failed; no flight availability conclusion was recorded") from exc
-
-            retrieved_at = datetime.now(timezone.utc).isoformat()
-            observation_id = "obs_" + secrets.token_hex(12)
-            search_id = "fsearch_" + secrets.token_hex(12)
-            skipped_unpriced = getattr(offers, "skipped_unpriced", 0)
-            skipped_unreadable = getattr(offers, "skipped_unreadable", 0)
-            metadata = {
-                "skipped_unpriced": skipped_unpriced,
-                "skipped_unreadable": skipped_unreadable,
-                "destination_id": body.destination_id,
-                "destination_airport": destination_airport,
-                "request_key": request_key,
-                "result_count": len(offers),
-                "travel_class": body.travel_class,
-                "passengers": {
-                    "adults": int(trip["adults"]),
-                    "children": total_children - infant_count,
-                    "infants_in_seat": body.infants_in_seat,
-                    "infants_on_lap": body.infants_on_lap,
-                },
-                "timestamp_semantics": "Google Flights local wall-clock values; timezone offset not supplied by fast-flights",
-                "provider_note": "Scraped Google Flights data; fares and schedules are indicative and may change.",
-            }
-            with connect() as c:
-                c.execute("""INSERT INTO source_observation
-                    (id,provider,kind,request_key,provider_status,retrieved_at,parser_version,metadata_json)
-                    VALUES(?,?,?,?,?,?,?,?)""",
-                    (observation_id, "fast_flights", "live_round_trip_search", request_key,
-                     "success" if offers else "success_empty", retrieved_at,
-                     FastFlightsClient.PARSER_VERSION, json.dumps(metadata)))
-                c.execute("""INSERT INTO flight_search
-                    (id,trip_search_id,destination_id,party_id,origin_airport,destination_airport,
-                     outbound_date,return_date,adults,children,child_ages_json,travel_class,currency,
-                     provider,searched_at,source_observation_id)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (search_id, trip_id, body.destination_id, trip["party_id"],
-                     trip["origin_airport"], destination_airport, trip["outbound_date"],
-                     trip["return_date"], trip["adults"], trip["children"],
-                     trip.get("child_ages_json") or "[]", body.travel_class, trip["currency"],
-                     "fast_flights", retrieved_at, observation_id))
-                persisted = []
-                for offer in offers:
-                    itinerary_id = "fit_" + secrets.token_hex(12)
-                    c.execute("""INSERT INTO flight_itinerary
-                        (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,
-                         stops,total_duration_minutes,airlines_json,price_confidence,baggage_status,
-                         baggage_evidence_json,friction_json,source_observation_id)
-                        VALUES(?,?,?,?,?,?,?,?,?,'unverified','unknown','[]',?,?)""",
-                        (itinerary_id, search_id, offer.provider_option_key, offer.quoted_total,
-                         offer.currency, offer.quote_scope, offer.stops, offer.total_duration_minutes,
-                         json.dumps(offer.airlines), json.dumps({
-                             "evidence_status": "unknown",
-                             "note": "fast-flights does not establish checked-baggage allowance or connection handling."
-                         }), observation_id))
-                    for leg in offer.legs:
-                        c.execute("""INSERT INTO flight_leg
-                            (id,itinerary_id,leg_type,leg_order,departure_airport,arrival_airport,
-                             departure_at,arrival_at,duration_minutes,segments_json,source_observation_id)
-                            VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                            ("leg_" + secrets.token_hex(12), itinerary_id, leg.leg_type,
-                             leg.leg_order, leg.departure_airport, leg.arrival_airport,
-                             leg.departure_at, leg.arrival_at, leg.duration_minutes,
-                             json.dumps(leg.segments), observation_id))
-                    persisted.append({
-                        "itinerary_id": itinerary_id, "quoted_total": offer.quoted_total,
-                        "currency": offer.currency, "airlines": offer.airlines,
-                        "stops": offer.stops, "legs_stored": len(offer.legs),
-                        "outbound_present": any(x.leg_type == "outbound" for x in offer.legs),
-                        "return_present": any(x.leg_type == "return" for x in offer.legs),
-                        "quote_scope": offer.quote_scope,
-                    })
-                c.execute("""INSERT INTO api_call_log
-                    (id,provider,operation,trip_search_id,requested_at,status,estimated_units,metadata_json)
-                    VALUES(?,?,?,?,?,?,1,?)""",
-                    ("call_" + secrets.token_hex(12), "fast_flights", "round_trip_search",
-                     trip_id, requested_at, "success" if offers else "success_empty",
-                     json.dumps(metadata)))
-            return {
-                "trip_id": trip_id, "destination_id": body.destination_id,
-                "destination_airport": destination_airport, "provider": "fast_flights",
-                "search_id": search_id, "source_observation_id": observation_id,
-                "searched_at": retrieved_at, "result_count": len(persisted),
-                "skipped_unpriced": skipped_unpriced,
-                "skipped_unreadable": skipped_unreadable,
-                "items": persisted,
-                "status": "results_returned" if persisted else "provider_returned_no_options",
-                "note": "Google Flights results are scraped, indicative observations—not guaranteed availability or bookable inventory. Each price is the round-trip total for the whole party, as Google Flights showed it; confirm it at checkout. Schedule timestamps are airport-local wall-clock values without UTC offsets; elapsed-time calculations remain unknown until timezone enrichment is available. Missing return-leg data remains missing.",
-            }
-        finally:
-            lock.release()
+            return app.state.live_search.search(trip_id, body.destination_id, travel_class=body.travel_class,
+                max_results=body.max_results, infants_in_seat=body.infants_in_seat, infants_on_lap=body.infants_on_lap)
+        except LiveSearchError as exc:
+            raise HTTPException(exc.status, exc.detail, headers=exc.headers) from exc
 
     @app.get("/api/trips/{trip_id}/journey-evidence")
     def trip_journey_evidence(trip_id: str, destination_id: str | None = None):
@@ -2036,131 +1831,24 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     "partial": sum(1 for x in items if x["journey_time_status"] == "partial"),
                     "unknown": sum(1 for x in items if x["journey_time_status"] == "unknown")
                 },
-                "note": "Usable destination windows are calculated only when outbound arrival and return departure timestamps both carry explicit UTC offsets. Current provider records may contain outbound-only or naive local schedules; these are shown as partial/unknown, not guessed."}
+                "note": "Usable destination windows are calculated only when outbound arrival and return departure timestamps both carry explicit UTC offsets. Times are local to each airport and use its time zone. Live results contain the outbound flight only, so the return stays unknown."}
 
-
-    @app.get("/api/trips/{trip_id}/cached-fares")
-    def trip_cached_fares(trip_id: str, origin: str | None = None):
-        """Return the latest cached fare observation for every destination in a trip."""
-        with connect() as c:
-            trip = one(c, "SELECT origin_airport FROM trip_search WHERE id=?", (trip_id,))
-            if not trip:
-                raise HTTPException(404, "Trip not found")
-            route_origin = (origin or trip["origin_airport"]).strip().upper()
-            rows = many(c, """SELECT d.id AS destination_id,d.canonical_name,d.country_name,
-                cf.origin_airport,cf.destination_airport,cf.depart_date,cf.return_date,
-                cf.trip_duration_days,cf.price,cf.currency,cf.stops,cf.provider_agent,
-                cf.found_at,cf.retrieved_at,cf.actual,cf.provider,cf.source_payload_json,
-                CASE WHEN cf.id IS NULL THEN 0 ELSE 1 END AS metadata_complete
-                FROM destination d
-                LEFT JOIN cached_fare_observation cf ON cf.id=(
-                    SELECT c2.id FROM cached_fare_observation c2
-                    WHERE c2.destination_id=d.id AND c2.origin_airport=?
-                      AND c2.price > 0
-                      AND c2.depart_date IS NOT NULL AND trim(c2.depart_date) <> ''
-                      AND c2.found_at IS NOT NULL AND trim(c2.found_at) <> ''
-                      AND c2.retrieved_at IS NOT NULL AND trim(c2.retrieved_at) <> ''
-                    ORDER BY c2.found_at DESC,c2.retrieved_at DESC,c2.price ASC LIMIT 1
-                )
-                ORDER BY d.canonical_name ASC""",
-                (route_origin,))
-            for row in rows:
-                try:
-                    payload = json.loads(row.pop("source_payload_json") or "{}")
-                except (TypeError, ValueError):
-                    payload = {}
-                raw_actual = payload.get("actual")
-                if raw_actual is True or raw_actual == 1 or (isinstance(raw_actual, str) and raw_actual.lower() in {"true", "1", "yes"}):
-                    row["actual_status"] = "actual"
-                elif raw_actual is False or raw_actual == 0 or (isinstance(raw_actual, str) and raw_actual.lower() in {"false", "0", "no"}):
-                    row["actual_status"] = "not_actual"
-                else:
-                    row["actual_status"] = "unknown"
-            return {"trip_id": trip_id, "origin_airport": route_origin,
-                    "destinations_total": len(rows), "destinations_with_cached_fare": sum(1 for r in rows if r.get("price") is not None),
-                    "items": rows,
-                    "note": "Cached Aviasales observations only; not live availability or a party-specific quote. Missing observations remain unavailable."}
 
     @app.get("/api/trips/{trip_id}/deals")
-    def trip_deals(trip_id: str, limit: int = Query(100, ge=1, le=500)):
-        from ares.pricing import duration_days, evaluate_fare
-        from ares.budget import qualify_budget
+    def trip_deals(trip_id: str):
+        """Current fares judged against earlier prices from the same source for the same kind of trip."""
         with connect() as c:
-            trip = one(c, "SELECT * FROM trip_search WHERE id=?", (trip_id,))
-            if not trip: raise HTTPException(404, "Trip not found")
-            settings = one(c, "SELECT domestic_budget_inr,international_budget_inr FROM app_settings WHERE id=1") or {}
-            latest_cost_batch = one(c, """SELECT batch_id FROM trip_cost_estimate
-                WHERE trip_search_id=? GROUP BY batch_id ORDER BY MAX(created_at) DESC LIMIT 1""", (trip_id,))
-            cost_by_itinerary = {}
-            if latest_cost_batch:
-                cost_rows = many(c, """SELECT destination_id,flight_itinerary_id,accommodation_offer_id,
-                    currency,flight_cost,accommodation_cost,estimated_total,cost_status,flight_observed_at,accommodation_observed_at,created_at
-                    FROM trip_cost_estimate WHERE batch_id=? AND flight_itinerary_id IS NOT NULL""",
-                    (latest_cost_batch["batch_id"],))
-                cost_by_itinerary = {r["flight_itinerary_id"]: r for r in cost_rows}
-            current_duration = duration_days(trip["outbound_date"], trip["return_date"])
-            rows = many(c, """SELECT fs.id AS flight_search_id,fi.id AS itinerary_id,d.id AS destination_id,d.canonical_name,d.country_name,d.country_code,fs.destination_airport,fs.outbound_date,fs.return_date,
-              fs.currency,fs.adults,fs.children,fs.travel_class,fi.quoted_total,fi.quote_scope,fi.stops,fi.total_duration_minutes,fi.price_confidence,fs.provider,fs.source_observation_id,fs.searched_at
-              FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id JOIN destination d ON d.id=fs.destination_id
-              WHERE fs.trip_search_id=? ORDER BY fi.quoted_total ASC""", (trip_id,))
-            deals=[]
-            for row in rows:
-                if row["quoted_total"] is None: continue
-                # Preserve legacy records in storage, but do not surface the retired
-                # provider brand in current UI/API responses.
-                if str(row.get("provider") or "").casefold() == "serpapi":
-                    row["provider"] = "Legacy historical source"
-                month = row["outbound_date"][5:7]
-                history_rows = many(c, """SELECT MIN(fi.quoted_total) AS quoted_total,fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops,date(fs.searched_at) AS observation_date
-                  FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-                  WHERE fs.origin_airport=? AND fs.destination_airport=? AND substr(fs.outbound_date,6,2)=?
-                    AND fs.currency=? AND fi.quoted_total IS NOT NULL AND fs.id<>?
-                  GROUP BY date(fs.searched_at),fs.outbound_date,fs.return_date,fs.adults,fs.children,fs.travel_class,fi.quote_scope,fi.stops""",
-                  (trip["origin_airport"], row["destination_airport"], month, row["currency"], row.get("flight_search_id", "")))
-                comparable_by_date={}
-                for h in history_rows:
-                    try: days=duration_days(h["outbound_date"],h["return_date"])
-                    except Exception: continue
-                    if abs(days-current_duration) <= max(2, round(current_duration*.25)) and h["adults"]==row["adults"] and h["children"]==row["children"] and (h["travel_class"] or "unknown")== (row["travel_class"] or "unknown") and h["quote_scope"]==row["quote_scope"] and h["stops"]==row["stops"]:
-                        observation_date=h["observation_date"]
-                        price=float(h["quoted_total"])
-                        comparable_by_date[observation_date]=min(comparable_by_date.get(observation_date,price),price)
-                comparable=list(comparable_by_date.values())
-                assessment=evaluate_fare(float(row["quoted_total"]),comparable)
-                freshness_hours = max(1, int(os.getenv("ARES_FARE_FRESH_HOURS", "24")))
-                try:
-                    fetched = datetime.fromisoformat(row["searched_at"].replace("Z", "+00:00"))
-                    age_hours = max(0.0, (datetime.now(timezone.utc)-fetched.astimezone(timezone.utc)).total_seconds()/3600)
-                    freshness = "fresh" if age_hours <= freshness_hours else "stale"
-                except Exception:
-                    age_hours = None; freshness = "unverified"
-                cost_item = cost_by_itinerary.get(row.get("itinerary_id"))
-                from ares.cost_freshness import assess_cost_freshness
-                cost_freshness = assess_cost_freshness(cost_item.get("flight_observed_at") if cost_item else None,
-                    cost_item.get("accommodation_observed_at") if cost_item else None)
-                budget = settings.get("domestic_budget_inr") if row.get("country_code") == "IN" else settings.get("international_budget_inr")
-                budget_assessment = qualify_budget(cost_item, budget, row["currency"])
-                explanation = list(assessment["reasons"])
-                explanation.append(f"Flight quote was retrieved at {row['searched_at']}.")
-                explanation.append(f"Freshness is {freshness}; threshold is {freshness_hours} hours.")
-                if budget_assessment["status"] == "within_budget":
-                    explanation.append("The saved matched flight-and-stay estimate is within the configured trip budget.")
-                elif budget_assessment["status"] == "over_budget":
-                    explanation.append("The saved matched flight-and-stay estimate exceeds the configured trip budget.")
-                else:
-                    explanation.append("Trip budget qualification is unknown: " + budget_assessment["reason"] + ".")
-                explanation.append("Cost evidence freshness is " + cost_freshness["status"] + "; " + cost_freshness["reason"] + ".")
-                deals.append({**row,"assessment":assessment,"explanation":explanation,
-                    "evidence":{"provider":row["provider"],"source_observation_id":row["source_observation_id"],
-                        "fetched_at":row["searched_at"],"quote_scope":row["quote_scope"],
-                        "price_confidence":row["price_confidence"],
-                        "comparable_observation_dates":len(comparable)},
-                    "fetched_at":row["searched_at"],
-                    "observation_age_hours":round(age_hours,1) if age_hours is not None else None,
-                    "trip_cost_status":cost_item["cost_status"] if cost_item else "not_available",
-                    "cost_estimate":cost_item,"budget_qualification":budget_assessment,"cost_freshness":cost_freshness,"freshness":freshness})
-            deals.sort(key=lambda x: (0 if x["assessment"]["classification"]=="historical_deal" else 1, x["quoted_total"]))
-            return {"trip_id":trip_id,"items":deals[:limit],"note":"Airfare classification and trip-budget qualification are separate signals. Budget qualification uses only the latest saved matched flight-and-stay estimate in INR; missing, partial or non-INR evidence remains unknown. Estimates exclude ancillary expenses and are not all-in budgets or booking guarantees."}
+            fares = trip_fares(c, trip_id)
+        items = []
+        for d in fares.destinations:
+            fare = fares.current(d["id"])
+            assessment = fares.deal(d["id"], fare)
+            if assessment:
+                items.append({"destination_id": d["id"], "canonical_name": d["canonical_name"],
+                              "country_name": d["country_name"], "fare": fare, "assessment": assessment})
+        items.sort(key=lambda x: (x["assessment"]["classification"] != "historical_deal", x["fare"]["party_price"]))
+        return {"trip_id": trip_id, "items": items,
+                "note": "A fare is called a deal only after at least 5 earlier days of prices for the same kind of trip. Live and cached prices are never compared with each other."}
 
     def _sync_estimate(trip_id: str, scopes: list[str], destination_ids: list[str] | None = None):
         destination_ids = list(dict.fromkeys(destination_ids or []))
@@ -2176,14 +1864,14 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if destination_ids and destinations != len(destination_ids):
                 raise HTTPException(422, "destination_ids must belong to this trip")
         return {"scopes":scopes,"destination_ids":destination_ids,"destinations_found":int(destinations),
-                "live_flight_searches":0,"live_hotel_searches":0,
-                "note":"ARES uses cached flight observations only. Hotel prices are unavailable until a supported cached source is added."}
+                "live_flight_searches":0,
+                "note":"This sync uses cached fares only. Resync is the only thing that searches live fares."}
 
     @app.get("/api/trips/{trip_id}/sync-estimate")
-    def sync_estimate(trip_id: str, scopes: str = Query("destination_discovery,flights,stays,attractions,scoring"), destination_ids: str | None = None, _auth: bool = Depends(require_sync_auth)):
+    def sync_estimate(trip_id: str, scopes: str = Query("destination_discovery,flights,attractions,scoring"), destination_ids: str | None = None, _auth: bool = Depends(require_sync_auth)):
         requested = [x.strip() for x in scopes.split(",") if x.strip()]
         selected = [x.strip() for x in destination_ids.split(",") if x.strip()] if destination_ids else []
-        allowed_scopes = {"destination_discovery", "flights", "stays", "attractions", "scoring"}
+        allowed_scopes = {"destination_discovery", "flights", "attractions", "scoring"}
         if not requested or len(set(requested)) != len(requested) or any(x not in allowed_scopes for x in requested): raise HTTPException(422, "scopes must be unique supported sync stage names")
         if selected and "destination_discovery" in requested: raise HTTPException(422, "Destination discovery is a full scan; omit it when refreshing selected destinations")
         try: return _sync_estimate(trip_id, requested, selected)
@@ -2200,11 +1888,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
               SUM(estimated_units) AS estimated_units
               FROM api_call_log WHERE substr(requested_at,1,7)=? GROUP BY provider ORDER BY provider""", (month,))
             return {"month":month,"providers":rows,
-                    "note":"Historical provider-call records are retained for auditability; new flight and hotel syncs do not issue live searches."}
+                    "note":"Historical provider-call records are retained for auditability; live searches run only through Resync."}
 
     @app.post("/api/trips/{trip_id}/sync", status_code=202)
     def start_sync(trip_id: str, body: SyncRequest = SyncRequest(), _auth: bool = Depends(require_sync_auth)):
-        allowed_scopes = {"destination_discovery", "flights", "stays", "attractions", "scoring"}
+        allowed_scopes = {"destination_discovery", "flights", "attractions", "scoring"}
         if len(set(body.scopes)) != len(body.scopes) or any(x not in allowed_scopes for x in body.scopes):
             raise HTTPException(422, "scopes must be unique supported sync stage names")
         if len(set(body.destination_ids)) != len(body.destination_ids): raise HTTPException(422, "destination_ids must be unique")
@@ -2262,40 +1950,39 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         with connect() as c:
             d=one(c,"SELECT id,canonical_name,latitude,longitude FROM destination WHERE id=?",(destination_id,))
             if not d: raise HTTPException(404,"Destination not found")
-            months=[]
-            for month in range(1,13):
-                rows=many(c,"""SELECT AVG(mean_temp_c) AS mean_temp_c,AVG(precipitation_mm) AS precipitation_mm,
-                    COUNT(*) AS observations,MAX(retrieved_at) AS last_retrieved_at
-                    FROM weather_observation WHERE destination_id=? AND data_type IN ('climate_normal','historical')
-                    AND substr(observation_date,6,2)=?""",(destination_id,f"{month:02d}"))
-                r=rows[0] if rows else {}
-                count=int(r.get("observations") or 0)
-                weather_score=None
-                if count:
-                    # A transparent comfort proxy, not a forecast or tourism-quality claim.
-                    temp=r.get("mean_temp_c"); rain=r.get("precipitation_mm")
-                    temp_penalty=0 if temp is None else min(40,abs(float(temp)-24)*2)
-                    rain_penalty=0 if rain is None else min(45,float(rain)*0.8)
-                    weather_score=round(max(0,min(100,100-temp_penalty-rain_penalty)),1)
-                months.append({"month":month,"weather_score":weather_score,"mean_temp_c":r.get("mean_temp_c"),
-                    "precipitation_mm":r.get("precipitation_mm"),"weather_observations":count,
-                    "crowd_score":None,"closure_score":None,"overall_score":weather_score,
-                    "confidence":"low" if count else "unavailable",
-                    "unavailable_components":["crowds","closures"]+([] if count else ["weather"]),
-                    "last_retrieved_at":r.get("last_retrieved_at")})
+            guide=monthly_guide(c,destination_id)
+            settings=one(c,"SELECT travel_months_json FROM app_settings WHERE id=1") or {}
+            preferred=_json(settings.get("travel_months_json"),[])
+            months=[{"month":m,"weather_score":(guide.get(m) or {}).get("score"),"mean_temp_c":(guide.get(m) or {}).get("mean_temp_c"),
+                "rain_mm_per_day":(guide.get(m) or {}).get("rain_mm_per_day"),"preferred_month":m in preferred} for m in range(1,13)]
+            years=next(iter(guide.values()),None)
             return {"destination_id":destination_id,"destination":d["canonical_name"],"year":year,"months":months,
-                "method":"Weather-only comfort proxy: temperature distance from 24°C and precipitation penalty. Crowds and closures are not scored without sourced data.",
-                "source":"weather_observation records already stored in ARES; no new provider fetch was performed."}
+                "status":"available" if guide else "not_loaded",
+                "based_on":f"{years['last_year']-years['years']+1} to {years['last_year']}" if years else None,
+                "method":"Usual weather from past years, not a forecast. Full marks for dry days between 15 and 22°C.",
+                "source":"Open-Meteo historical weather"}
 
     @app.get("/api/forex/estimate")
     def forex_estimate(base: str=Query("INR",min_length=3,max_length=3),quote: str=Query(...,min_length=3,max_length=3),
         local_spend: float=Query(...,ge=0),card_markup_percent: float=Query(3.5,ge=0,le=20),
         atm_fee_foreign: float=Query(0,ge=0),atm_withdrawal_foreign: float=Query(0,ge=0)):
         base=base.upper(); quote=quote.upper()
+        def stored_rate():
+            with connect() as c:
+                return one(c,"SELECT rate,rate_date,retrieved_at,provider FROM fx_rate WHERE base_currency=? AND quote_currency=? ORDER BY rate_date DESC,retrieved_at DESC LIMIT 1",(base,quote))
+        rate=stored_rate()
+        # One request a day covers every currency; after a failure, wait before trying again.
+        if base=="INR" and quote in CURRENCIES and is_old(rate) and time.monotonic()>=app.state.fx_retry_after:
+            app.state.fx_retry_after=time.monotonic()+600
+            try:
+                from ares.sync_handlers import refresh_rates
+                refresh_rates(db_path,base,app.state.fx_client)
+                rate=stored_rate()
+            except Exception:
+                pass  # An older stored rate is still shown with its date.
         with connect() as c:
-            rate=one(c,"SELECT rate,rate_date,retrieved_at,provider FROM fx_rate WHERE base_currency=? AND quote_currency=? ORDER BY rate_date DESC,retrieved_at DESC LIMIT 1",(base,quote))
             if not rate:
-                raise HTTPException(404,"No stored reference FX rate for this currency pair. Sync FX data before estimating.")
+                raise HTTPException(404,"No exchange rate is available for this currency yet. Try again later.")
             reference=float(rate["rate"])
             card_base=local_spend/reference
             card_fee=card_base*card_markup_percent/100
@@ -2313,11 +2000,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         with connect() as c:
             it=one(c,"SELECT * FROM trip_itinerary WHERE id=?",(itinerary_id,))
             if not it: raise HTTPException(404,"Itinerary not found")
-            fs=many(c,"""SELECT fl.leg_type,fl.departure_at,fl.arrival_at,fl.duration_minutes,fl.departure_airport,fl.arrival_airport
-                FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-                JOIN flight_leg fl ON fl.itinerary_id=fi.id
-                WHERE fs.trip_search_id=? AND fs.destination_id=? ORDER BY fs.searched_at DESC,fl.leg_order LIMIT 20""",
-                (it["trip_search_id"],it["destination_id"]))
+            fs=localize_legs(many(c,"""SELECT leg_type,departure_at,arrival_at,duration_minutes,departure_airport,arrival_airport
+                FROM flight_leg WHERE itinerary_id=? ORDER BY leg_type,leg_order""",(it["flight_itinerary_id"],))) if it["flight_itinerary_id"] else []
             warnings=[]; legs=[]
             for leg in fs:
                 duration=leg.get("duration_minutes")
@@ -2326,7 +2010,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     arr=datetime.fromisoformat(leg["arrival_at"].replace("Z","+00:00")) if leg.get("arrival_at") else None
                     if duration is None and dep and arr: duration=int((arr-dep).total_seconds()/60)
                     if leg.get("leg_type")=="outbound" and arr and arr.hour>=20:
-                        warnings.append("Late outbound arrival may consume the first evening or require an extra hotel night.")
+                        warnings.append("Late outbound arrival may use up the first evening.")
                     if leg.get("leg_type")=="return" and dep and dep.hour<10:
                         warnings.append("Early return departure may make the final itinerary day unusable.")
                 except (ValueError,TypeError): pass
@@ -2338,7 +2022,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"itinerary_id":itinerary_id,"trip_days":trip_days,"flight_legs":legs,
                 "recorded_flight_minutes":total_minutes or None,"flight_day_equivalent":travel_day_equivalent,
                 "warnings":list(dict.fromkeys(warnings)),"status":"evidence_available" if legs else "unavailable",
-                "note":"Flight durations exclude airport arrival buffers, immigration, baggage and ground transfers. Missing legs are not inferred."}
+                "note":"Uses only the flight chosen for this itinerary. Times exclude airport waiting, immigration, baggage and transfers. Missing legs are not guessed." if it["flight_itinerary_id"] else "Choose a live flight for this itinerary first. Cached fares have no schedule."}
 
     @app.post("/api/itineraries/{itinerary_id}/expenses",status_code=201)
     def add_itinerary_expense(itinerary_id: str, body: dict, _auth: bool=Depends(require_sync_auth)):
@@ -2367,36 +2051,13 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             items=many(c,"SELECT * FROM itinerary_expense WHERE itinerary_id=? ORDER BY expense_date,id",(itinerary_id,))
             totals={}
             for item in items: totals[item["currency"]]=round(totals.get(item["currency"],0)+item["amount"],2)
-            estimate=one(c,"""SELECT flight_cost_snapshot,accommodation_cost_snapshot,currency FROM trip_itinerary WHERE id=?""",(itinerary_id,))
-            known=[v for v in (estimate["flight_cost_snapshot"],estimate["accommodation_cost_snapshot"]) if v is not None]
-            estimated_total=round(sum(known),2) if known else None
-            actual=totals.get(estimate["currency"],0)
-            return {"items":items,"actual_totals_by_currency":totals,"estimated_flight_accommodation":estimated_total,
-                "actual_minus_known_estimate":round(actual-estimated_total,2) if estimated_total is not None else None,
-                "estimate_scope":"flight_and_accommodation_snapshot_only","actual_scope":"user_logged_expenses_only",
-                "note":"Comparison is not all-in unless the estimate and every actual expense category are complete."}
-
-    @app.get("/api/trips/{trip_id}/trending-destinations")
-    def trending_destinations(trip_id: str, limit: int=Query(20,ge=1,le=100)):
-        with connect() as c:
-            if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            now=datetime.now(timezone.utc); recent=(now-timedelta(days=30)).isoformat(); prior=(now-timedelta(days=60)).isoformat()
-            rows=many(c,"""SELECT d.id,d.canonical_name,d.country_name,
-                SUM(CASE WHEN ts.created_at>=? THEN 1 ELSE 0 END) AS recent_searches,
-                SUM(CASE WHEN ts.created_at>=? AND ts.created_at<? THEN 1 ELSE 0 END) AS prior_searches
-                FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
-                JOIN trip_search ts ON ts.id=sd.trip_search_id
-                GROUP BY d.id HAVING recent_searches>0 ORDER BY recent_searches DESC LIMIT ?""",(recent,prior,recent,limit))
-            out=[]
-            for r in rows:
-                prev=int(r["prior_searches"] or 0); curr=int(r["recent_searches"] or 0)
-                if prev<2 or curr<=prev: continue
-                out.append({**r,"growth_ratio":round((curr-prev)/prev,2),"signal":"search_interest_growth",
-                    "reason":f"{curr} ARES searches in the last 30 days versus {prev} in the preceding 30 days.",
-                    "confidence":"low" if prev<5 else "medium","source":"ARES trip_search/search_destination records",
-                    "window_days":30})
-            return {"items":out,"status":"signals_available" if out else "insufficient_signal",
-                "note":"This is private ARES search activity, not a global travel trend. Destinations without a minimum prior sample or positive growth are omitted; no discount trend is inferred."}
+            itinerary=one(c,"SELECT flight_cost_snapshot,currency FROM trip_itinerary WHERE id=?",(itinerary_id,))
+            flight=itinerary["flight_cost_snapshot"]
+            actual=totals.get(itinerary["currency"],0)
+            return {"items":items,"actual_totals_by_currency":totals,"estimated_flight":flight,
+                "actual_minus_known_estimate":round(actual-flight,2) if flight is not None else None,
+                "estimate_scope":"flight_only","actual_scope":"user_logged_expenses_only",
+                "note":"The estimate is the flight only, so this is not a full comparison. Hotels are not included."}
 
     @app.on_event("shutdown")
     def shutdown_sync_manager():

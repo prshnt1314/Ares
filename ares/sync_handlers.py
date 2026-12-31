@@ -2,7 +2,7 @@
 
 Destination discovery uses the maintained ARES catalogue. Flight observations are
 hydrated separately from the cached Travelpayouts data API by the manual refresh
-script; this sync pipeline never issues live flight or hotel searches.
+script; this sync pipeline never searches live fares; Resync does that.
 """
 from __future__ import annotations
 import hashlib, json, os
@@ -11,11 +11,14 @@ from pathlib import Path
 from ares.database import connect_database, execute_script
 from ares.repositories.sqlite_repository import SQLiteRepository
 from ares.identity import DestinationResolver, normalize_name
-from ares.normalizers.core import make_observation, normalize_explore, normalize_weather, normalize_fx
+from ares.normalizers.core import make_observation, normalize_explore, normalize_fx
 from ares.providers.open_meteo import OpenMeteoClient
 from ares.providers.frankfurter import FrankfurterClient
 from ares.providers.overpass import OverpassClient
 from ares.providers.travelpayouts import TravelpayoutsClient
+from ares.climate import ClimateLoader, covered, store as store_climate
+from ares.fares import origin_today
+from ares.forex import CURRENCIES
 from ares.destination_catalog import load_destination_catalog
 from scripts.refresh_cached_fares import refresh as refresh_cached_fares
 
@@ -79,10 +82,17 @@ def _destination_rows(db, trip_id, destination_ids=None):
         return [dict(r) for r in c.execute(sql,args).fetchall()]
     finally: c.close()
 
+def refresh_rates(db, base, client, trip_id=None):
+    """Store today's reference rates for every destination's currency."""
+    payload=_tracked_call(db,trip_id,"Frankfurter","fx_reference",lambda:client.rates(base,[x for x in CURRENCIES if x!=base]))
+    repo=_repo(db); oid=_observation(repo,"Frankfurter","fx_reference",payload,"sync:fx:latest",trip_id=trip_id)
+    with repo.transaction() as c:
+        for row in normalize_fx(payload,oid): repo.upsert_fx(c,row)
+
 class ProviderSyncHandlers:
     def __init__(self, open_meteo=None, frankfurter=None, overpass=None, travelpayouts=None,
                  overpass_enabled=False, raw_payloads_enabled=False):
-        self.open_meteo=open_meteo or OpenMeteoClient()
+        self.climate=ClimateLoader(open_meteo or OpenMeteoClient())
         self.frankfurter=frankfurter or FrankfurterClient()
         self.overpass=overpass or OverpassClient(endpoint=os.getenv("OVERPASS_ENDPOINT","https://overpass-api.de/api/interpreter"),
             user_agent=os.getenv("ARES_OVERPASS_USER_AGENT","ARES-Destination-Intelligence/1.0 (configure ARES_OVERPASS_USER_AGENT)"))
@@ -166,16 +176,12 @@ class ProviderSyncHandlers:
             "note":"Master sync refreshed cached fares for the fixed 50-destination shortlist; no live flight search was performed.",
         }
 
-    def stays(self, db, trip_id, progress, context=None):
-        """Hotel price search is intentionally disabled until a valid cached source exists."""
-        return {"hotel_searches":0,"properties":0,"offers":0,
-            "provider_warnings":[{"code":"cached_hotel_source_unavailable","message":"No supported cached hotel-price source is configured. No live hotel search was performed."}],
-            "price_caveat":"Hotel prices and availability are unavailable; no estimates are inferred."}
-
     def attractions(self, db, trip_id, progress, context=None):
+        """Attractions, usual weather and exchange rates for the trip's destinations."""
+        today=origin_today()
         trip,party=_trip_and_party(db,trip_id); repo=_repo(db); destinations=_destination_rows(db,trip_id,(context or {}).get("destination_ids"))
         c=connect_database(db)
-        try: execute_script(c,(ROOT/"schema.sql").read_text(encoding="utf-8")); c.commit()
+        try: execute_script(c,(ROOT/"schema.sql").read_text(encoding="utf-8")); c.commit(); have_weather=covered(c,today)
         finally: c.close()
         attractions=0; weather_rows=0; errors=[]
         for d in destinations:
@@ -195,31 +201,25 @@ class ProviderSyncHandlers:
                     finally: log.close()
                     if result.status!="success": errors.append({"destination":d["canonical_name"],"provider":"Overpass","error":result.error})
                 finally: c.close()
-            try:
-                payload=_tracked_call(db,trip_id,"Open-Meteo","forecast",lambda:self.open_meteo.forecast(d["latitude"],d["longitude"],trip["outbound_date"],trip["return_date"]))
-                oid=_observation(repo,"Open-Meteo","forecast",payload,f"sync:weather:{d['id']}",trip_id=trip_id)
-                rows=normalize_weather(payload,d["id"],oid,data_type="forecast")
-                with repo.transaction() as c:
-                    for row in rows: repo.upsert_weather(c,row)
-                weather_rows+=len(rows)
-            except Exception as exc: errors.append({"destination":d["canonical_name"],"provider":"Open-Meteo","error":f"{type(exc).__name__}: {exc}"})
+            if d["id"] not in have_weather:
+                try:
+                    rows=_tracked_call(db,trip_id,"Open-Meteo","archive",lambda:self.climate.fetch(d,today))
+                    c=connect_database(db)
+                    try: store_climate(c,d["id"],rows,today); c.commit()
+                    finally: c.close()
+                    weather_rows+=len(rows)
+                except Exception as exc: errors.append({"destination":d["canonical_name"],"provider":"Open-Meteo","error":f"{type(exc).__name__}: {exc}"})
             progress(f"Destination enrichment: {d['canonical_name']}")
         # Reference rates are advisory only; never treated as bank/card conversion prices.
-        try:
-            base=trip["currency"]; symbols=sorted({"INR","USD","EUR","GBP","THB","MYR","LKR","AED"}-{base})
-            payload=_tracked_call(db,trip_id,"Frankfurter","fx_reference",lambda:self.frankfurter.rates(base,symbols))
-            oid=_observation(repo,"Frankfurter","fx_reference",payload,"sync:fx:latest",trip_id=trip_id)
-            rows=normalize_fx(payload,oid)
-            with repo.transaction() as c:
-                for row in rows: repo.upsert_fx(c,row)
+        try: refresh_rates(db,trip["currency"],self.frankfurter,trip_id)
         except Exception as exc: errors.append({"provider":"Frankfurter","error":f"{type(exc).__name__}: {exc}"})
-        return {"attractions_linked":attractions,"weather_forecast_rows":weather_rows,"provider_errors":errors,
-          "weather_note":"Forecasts are only available within the provider's forecast horizon; absent dates remain absent.",
+        return {"attractions_linked":attractions,"weather_days_stored":weather_rows,"provider_errors":errors,
+          "weather_note":"Usual weather from past years, not a forecast.",
           "fx_note":"Frankfurter rates are reference rates, not bank/card rates."}
 
 def build_default_sync_handlers():
     """Return stages backed by maintained catalogue or non-flight data providers."""
     handlers={}; client=ProviderSyncHandlers(overpass_enabled=os.getenv("ARES_OVERPASS_ENABLED","false").lower() in {"1","true","yes"})
-    handlers.update({"destination_discovery":client.destination_discovery,"flights":client.flights,"stays":client.stays})
+    handlers.update({"destination_discovery":client.destination_discovery,"flights":client.flights})
     handlers["attractions"]=client.attractions
     return handlers
