@@ -1258,7 +1258,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             latest = one(c, """SELECT batch_id FROM trip_cost_estimate
                 WHERE trip_search_id=? ORDER BY created_at DESC LIMIT 1""", (trip_id,))
             base_rows = many(c, """SELECT destination_id,currency,flight_cost,accommodation_cost,
-                cost_status FROM trip_cost_estimate WHERE batch_id=?""",
+                cost_status FROM trip_cost_estimate WHERE batch_id=? ORDER BY destination_id,estimated_total""",
                 (latest["batch_id"],)) if latest else []
             base_by_destination = {row["destination_id"]: row for row in base_rows}
             grouped = {}
@@ -1278,10 +1278,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def delete_trip_cost_component(trip_id: str, component_id: str,
                                    _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
-            result = c.execute("DELETE FROM trip_cost_component WHERE id=? AND trip_search_id=?",
-                               (component_id,trip_id))
-            if result.rowcount == 0:
+            existing = one(c, "SELECT id FROM trip_cost_component WHERE id=? AND trip_search_id=?",
+                           (component_id,trip_id))
+            if not existing:
                 raise HTTPException(404, "Cost component not found")
+            c.execute("DELETE FROM trip_cost_component WHERE id=? AND trip_search_id=?",
+                      (component_id,trip_id))
             return {"deleted":True,"id":component_id}
 
     @app.get("/api/trips/{trip_id}/visa")
