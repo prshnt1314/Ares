@@ -12,12 +12,14 @@ test("Discover renders backend data and opens an observed fare calendar", async 
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Where can you go?" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Bali" })).toBeVisible();
-  await expect(page.getByText("₹18,500", { exact: true }).first()).toBeVisible();
+  await expect(page.locator(".cards h3")).toHaveCount(50);
+  await expect(page.locator(".cards h3").first()).toHaveText("Goa");
+  const bali = page.locator(".cards article").filter({ hasText: "Bali" });
+  await expect(page.getByText(/Lowest cached fare on any date: ₹18,500 for one adult/)).toBeVisible();
 
-  await expect(page.getByText("Visa on arrival", { exact: true })).toBeVisible();
+  await expect(bali.getByText("Visa on arrival", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "View fare calendar" }).click();
+  await bali.getByRole("button", { name: "View fare calendar" }).click();
   await expect(page.getByText("OBSERVED FARE CALENDAR")).toBeVisible();
   await expect(page.getByText(/1 of \d+ days have stored fares/)).toBeVisible();
 
@@ -29,18 +31,20 @@ test("Discover renders backend data and opens an observed fare calendar", async 
   expect(apiFailures).toEqual([]);
 });
 
-test("A trip shows its live fare, score and known cost on the destination card", async ({ page }) => {
-  await page.goto("/legacy");
-  await page.getByLabel("Existing trip ID").fill("trip_e2e");
-  await page.getByRole("button", { name: "Load trip data" }).click();
-  await page.getByRole("tab", { name: /International/ }).click();
-
+test("Discover shows the live fare, visa answer, score and known cost for the chosen dates", async ({ page }) => {
+  await page.goto("/");
   const card = page.locator(".cards article").filter({ hasText: "Bali" });
   await expect(card.getByText("₹81,200", { exact: true })).toBeVisible();
   await expect(card.getByText(/whole party of 4, round trip · 2 hours old/)).toBeVisible();
   await expect(card.getByText("Visa on arrival", { exact: true })).toBeVisible();
   await expect(card.getByText(/^Score \d+$/)).toBeVisible();
   await expect(card.getByText(/hotels not included/).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Resync live fares" })).toHaveCount(0);
-  await expect(page.getByText(/Trending|Hotel tier|Home airport/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Resync live fares/ })).toHaveCount(0);
+});
+
+test("The trip planner is hidden", async ({ page }) => {
+  await page.goto("/legacy");
+  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+  await expect(page.getByRole("heading", { name: "Where can you go?" })).toBeVisible();
+  await expect(page.getByText(/Plan a trip|trip ID/i)).toHaveCount(0);
 });

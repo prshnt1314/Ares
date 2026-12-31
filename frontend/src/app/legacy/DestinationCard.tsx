@@ -71,7 +71,7 @@ export function missingText(items: string[]) {
   return items.map(item => MISSING[item] || item).join(", ");
 }
 
-function dealText(deal: Overview["deal"]) {
+export function dealText(deal: Overview["deal"]) {
   if (!deal) return "";
   const days = deal.comparable_observation_count;
   if (days < 5) return `Too early to call a deal: ${days} of 5 earlier days of prices`;
@@ -97,22 +97,10 @@ export function FareSummary({ fare }: { fare: Fare }) {
   </>;
 }
 
-export default function DestinationCard({ destination, overview, admin, saved, selected, onSelect, onSave, onFeedback }: {
-  destination: Destination; overview?: Overview; admin: boolean; saved: boolean; selected: boolean;
-  onSelect: () => void; onSave: () => void; onFeedback: (type: "interested" | "not_interested") => void;
-}) {
-  const { score, cost, fare, deal } = overview || {};
-  const budget = cost?.budget;
-  return <article>
-    <div className="card-tools">
-      {admin && <label className="resync-pick"><input type="checkbox" checked={selected} onChange={onSelect} /> Resync</label>}
-      <button onClick={onSave} disabled={!admin || saved}>{saved ? "★ Saved" : "☆ Save"}</button>
-    </div>
-    <small>#{destination.catalogue_rank || "—"} · {destination.country_name || "DESTINATION"}{destination.airport_codes?.length ? " · " + destination.airport_codes.join(" · ") : ""}</small>
-    <h3>{destination.canonical_name}</h3>
-    {fare && <FareSummary fare={fare} />}
-    {deal && <p className="muted">{dealText(deal)}</p>}
-    {overview && <VisaAnswer answer={overview.visa} />}
+export function ScoreAndCost({ overview }: { overview: Overview }) {
+  const { score, cost } = overview;
+  const budget = cost.budget;
+  return <>
     {score && <div className="score-box">
       {score.value == null ? <p><b>No score yet</b> · needs a fare</p> : <p><b>Score {Math.round(score.value)}</b> out of 100 · hotels not included</p>}
       {score.value != null && score.missing.length > 0 && <p className="muted">Left out: {score.missing.map(part => part.label.toLowerCase() + " (" + part.reason + ")").join(", ")}</p>}
@@ -127,6 +115,25 @@ export default function DestinationCard({ destination, overview, admin, saved, s
       {budget?.status === "over_budget" && <p className="visa-alert">Already {money(budget.over_by_inr || 0)} over your budget, before hotels</p>}
       {cost.missing.length > 0 && <p className="muted">Not counted: {missingText(cost.missing)}</p>}
     </div>}
+  </>;
+}
+
+export default function DestinationCard({ destination, overview, admin, saved, selected, onSelect, onSave, onFeedback }: {
+  destination: Destination; overview?: Overview; admin: boolean; saved: boolean; selected: boolean;
+  onSelect: () => void; onSave: () => void; onFeedback: (type: "interested" | "not_interested") => void;
+}) {
+  const { fare, deal } = overview || {};
+  return <article>
+    <div className="card-tools">
+      {admin && <label className="resync-pick"><input type="checkbox" checked={selected} onChange={onSelect} /> Resync</label>}
+      <button onClick={onSave} disabled={!admin || saved}>{saved ? "★ Saved" : "☆ Save"}</button>
+    </div>
+    <small>#{destination.catalogue_rank || "—"} · {destination.country_name || "DESTINATION"}{destination.airport_codes?.length ? " · " + destination.airport_codes.join(" · ") : ""}</small>
+    <h3>{destination.canonical_name}</h3>
+    {fare && <FareSummary fare={fare} />}
+    {deal && <p className="muted">{dealText(deal)}</p>}
+    {overview && <VisaAnswer answer={overview.visa} />}
+    {overview && <ScoreAndCost overview={overview} />}
     <div className="feedback-actions">
       <button disabled={!admin} onClick={() => onFeedback("interested")}>Interested</button>
       <button disabled={!admin} onClick={() => onFeedback("not_interested")}>Not interested</button>

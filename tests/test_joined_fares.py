@@ -127,6 +127,67 @@ class JoinedFareTests(unittest.TestCase):
         self.assertEqual(cards["bkk"]["visa"]["applies_on"], str(OUT))
         self.assertEqual(cards["goa"]["visa"], {"status": "domestic"})
 
+    def discover(self, client=None):
+        body = (client or self.client).get("/api/discover").json()
+        return body["search"], {item["id"]: item for item in body["items"]}
+
+    def choose(self, **extra):
+        return self.client.put("/api/discover/search", json={"outbound_date": str(OUT), "return_date": str(BACK),
+            "adults": 2, "children": 2, "child_ages": [8, 2], **extra})
+
+    def test_discover_resync_shows_live_fares_without_a_visible_trip(self):
+        search, items = self.discover()
+        self.assertIsNone(search)
+        self.assertIsNone(items["bkk"]["overview"])
+        chosen = self.choose()
+        self.assertEqual(chosen.status_code, 200, chosen.text)
+        self.trip = chosen.json()["trip_id"]
+        self.assertEqual(self.resync("bkk")["status"], "completed")
+        search, items = self.discover()
+        card = items["bkk"]["overview"]
+        self.assertEqual((card["fare"]["status"], card["fare"]["price"]), ("live", 40000))
+        self.assertIsNotNone(card["score"]["value"])
+        self.assertEqual(card["visa"]["status"], "visa_free")
+        self.assertEqual(search["trip_id"], self.trip)
+        with TestClient(self.app) as anonymous:
+            public, items = self.discover(anonymous)
+        self.assertNotIn("trip_id", public)
+        self.assertEqual(items["bkk"]["overview"]["fare"]["price"], 40000)
+        self.assertNotIn("budget", items["bkk"]["overview"]["cost"])
+
+    def test_startup_loads_all_fifty_places_in_order_without_duplicates(self):
+        self.sql("""INSERT INTO destination(id,canonical_name,country_name,country_code,airport_codes_json,created_at,updated_at)
+            VALUES('old','Mysuru','India','IN','["MYQ"]','now','now')""")
+        for _ in range(2):
+            app = create_app(self.db, sync_username="admin", sync_password="secret", load_catalogue=True)
+            body = TestClient(app).get("/api/discover?sort=popularity").json()
+            app.state.sync_manager.shutdown()
+            self.assertEqual(body["total_destinations"], 50)
+            self.assertEqual([item["popularity"] for item in body["items"]], list(range(1, 51)))
+            self.assertEqual([item["canonical_name"] for item in body["items"][:4]], ["Goa", "Dubai", "Mumbai", "Bangkok"])
+            self.assertTrue(all(item["airport_codes"] and item["visa"] for item in body["items"]))
+        self.assertEqual(body["items"][0]["airport_codes"], ["GOI"])
+        self.assertEqual(body["items"][3]["id"], "bkk")
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM destination").fetchone()[0], 51)
+
+    def test_discover_dates_can_change_and_come_back(self):
+        first = self.choose().json()["trip_id"]
+        second = self.choose(return_date=str(BACK + timedelta(days=1))).json()["trip_id"]
+        self.assertNotEqual(first, second)
+        self.assertEqual(self.discover()[0]["return_date"], str(BACK + timedelta(days=1)))
+        self.assertEqual(self.choose().json()["trip_id"], first)
+        self.assertEqual(self.discover()[0]["return_date"], str(BACK))
+
+    def test_discover_dates_need_the_admin_and_valid_travellers(self):
+        with TestClient(self.app) as anonymous:
+            self.assertEqual(anonymous.put("/api/discover/search", json={"outbound_date": str(OUT), "return_date": str(BACK)}).status_code, 401)
+        for bad in ({"return_date": str(OUT)}, {"outbound_date": "2020-01-01"}, {"child_ages": [8]}, {"adults": 8},
+                    {"infants_on_lap": 1}, {"child_ages": [8, 40]}):
+            self.assertEqual(self.choose(**bad).status_code, 422, bad)
+        self.assertIsNone(self.discover()[0])
+        self.assertEqual(self.choose(child_ages=[8, 1], infants_on_lap=1).status_code, 200)
+
     def test_other_dates_are_shown_apart_and_never_used_as_the_trip_fare(self):
         self.add_cached("goa", 5000, ago(days=1), out=OUT + timedelta(days=1) if (OUT + timedelta(days=1)).month == OUT.month else OUT - timedelta(days=1))
         card = self.overview()["goa"]
@@ -192,6 +253,8 @@ class JoinedFareTests(unittest.TestCase):
         self.app.state.sync_manager.handlers.update(build_resync_handlers(self.app.state.live_search, pause_seconds=0))
         job = self.resync("bkk", "sin", "goa")
         self.assertEqual(len(self.live.calls), 2)
+        self.assertEqual(job["summary"]["stages"]["live_flights"]["provider_warnings"][0]["message"],
+                         "Google Flights search failed: blocked")
         self.assertEqual(job["summary"]["stages"]["live_flights"]["provider_warnings"][2]["message"],
                          "Not tried, because the searches before it failed.")
 

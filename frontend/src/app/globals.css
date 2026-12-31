@@ -107,3 +107,5 @@
 .brand{color:inherit;text-decoration:none}.rail nav a{display:block;padding:12px;color:#c8dcd9;font-size:13px;text-decoration:none}
 .cards article>p{font-size:12px;line-height:1.5;margin:7px 0}
 @media(max-width:650px){.rail{flex-wrap:wrap;gap:8px}.rail nav{flex-wrap:wrap;min-width:0}}
+.fold{margin-top:18px}.fold summary{cursor:pointer;font-weight:700;font-size:14px}.fold[open] summary{margin-bottom:12px}.live-search{margin-bottom:22px}.season{margin-top:12px}
+.cards article>.resync-pick{display:flex;width:fit-content;margin-bottom:8px}.season th,.season td{padding-left:6px;padding-right:6px}

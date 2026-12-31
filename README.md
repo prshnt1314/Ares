@@ -27,14 +27,18 @@ ARES is a destination discovery and airfare-intelligence application. Phase 1 us
 - Read-only referral-code sharing with latest observed fare and fetch time.
 - Responsive frontend screens: Discover, basic partial trip-cost estimates, Fare history, Settings, Shared view and sync activity.
 
-## Trip page: Resync, fares, score and cost
+## Discover page: Resync, fares, score and cost
 
-The trip page (`/legacy`) shows one card per catalogue destination, read from `GET /api/trips/{trip_id}/overview`.
+Everything lives on the Discover page (`/`). After signing in, the administrator chooses dates and travellers (`PUT /api/discover/search`), ticks destinations and presses Resync. `GET /api/discover` then returns, for each destination, the fare, score, visa answer and known cost for those dates. No trip ID is shown.
 
-- **Resync** (`POST /api/trips/{trip_id}/resync`, administrator only) searches Google Flights for 1 to 10 chosen destinations, then updates attractions, scores and watchlist alerts. It needs `ARES_FAST_FLIGHTS_ENABLED=true` on the backend. It stops after two provider failures in a row. The master sync never searches live fares.
+Discover lists the 50 places in `data/destinations/curated_fallback_v1.json`, most favoured by Indian travellers first and alternating between India and abroad. The file names the sources behind the order. The backend adds any missing place to its database at startup.
+
+The trip planner (`/legacy`) is hidden: it redirects to `/` unless the frontend is built with `NEXT_PUBLIC_ARES_PLANNER=true`.
+
+- **Resync** (`POST /api/trips/{trip_id}/resync`, administrator only) searches Google Flights for 1 to 10 chosen destinations, then updates attractions, usual weather, exchange rates, scores and watchlist alerts. It needs `ARES_FAST_FLIGHTS_ENABLED=true` on the backend. It stops after two provider failures in a row, and the page shows each reason. "Refresh cached fares" loads Travelpayouts fares and never searches Google Flights.
 - **Which fare is shown:** a live fare under 24 hours old for the same dates and party, otherwise the newest cached fare for those dates, otherwise "No fare found yet". A live fare is the round-trip total for the whole party; a cached fare is for one adult. The two are never compared with each other. Departed fares are hidden.
 - **Score out of 100:** flight price 40, weather 20, visa ease 20, flight convenience 15, family things to do 5. A part without data is left out and named, and the other parts are reweighted. Without a fare there is no score. Interested / Not interested moves the score by up to 8 points.
-- **Weather** comes from three past years of Open-Meteo data. The first master sync takes several minutes, because requests are paced to stay under the free limit.
+- **Weather** comes from three past years of Open-Meteo data. It loads with a destination's first Resync; requests are paced to stay under the free limit.
 - **Visa answers** for Indian passports are in the repository's visa table, with sources and check dates. Check the official source before booking.
 - **Trip cost** adds the flight, visa fees and the costs you enter, and compares them with your budget. Typed costs and the budget are visible only to the administrator. Exchange rates come from Frankfurter, at most once a day.
 

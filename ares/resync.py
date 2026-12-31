@@ -39,7 +39,8 @@ def build_resync_handlers(searcher: LiveFlightSearcher, pause_seconds: float = 3
                                          infants_on_lap=int(infants.get("on_lap") or 0), wait_seconds=60)
             except LiveSearchError as exc:
                 failures += exc.status == 502
-                problems.append({"destination": name, "message": exc.detail})
+                reason = f"Google Flights search failed: {exc.__cause__}"[:300] if exc.status == 502 else exc.detail
+                problems.append({"destination": name, "message": reason})
                 continue
             failures = 0
             if result["result_count"]:

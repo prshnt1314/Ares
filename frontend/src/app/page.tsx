@@ -4,12 +4,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import FareCalendar from "./FareCalendar";
 import VisaAnswer, { type VisaTableAnswer } from "./VisaAnswer";
+import { api } from "./api";
+import LiveSearch, { MAX_RESYNC, type Dates, type Search } from "./LiveSearch";
+import LongWeekends from "./LongWeekends";
+import SeasonGuide from "./SeasonGuide";
+import TravelSettings from "./TravelSettings";
+import { FareSummary, ScoreAndCost, dealText, type Overview } from "./legacy/DestinationCard";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 type Destination = {
   id: string;
   canonical_name: string;
+  popularity: number;
   country_name?: string | null;
   image_url?: string | null;
   destination_airport?: string | null;
@@ -23,11 +30,15 @@ type Destination = {
   latest_retrieved_at?: string | null;
   has_observed_fare: boolean;
   visa?: VisaTableAnswer | null;
+  overview?: Overview | null;
 };
 
 type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
 
+type Sort = "popularity" | "price" | "name" | "freshness" | "score" | "live";
+
 type Snapshot = {
+  search?: Search | null;
   origin_airport: string;
   total_destinations: number;
   destinations_with_fares: number;
@@ -66,7 +77,7 @@ function formatTimestamp(value?: string | null) {
 
 export default function Home() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [sort, setSort] = useState<"price" | "name" | "freshness">("price");
+  const [sort, setSort] = useState<Sort>("popularity");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,17 +88,17 @@ export default function Home() {
   const [adminError, setAdminError] = useState("");
   const [refreshJob, setRefreshJob] = useState<RefreshJob | null>(null);
   const [refreshBusy, setRefreshBusy] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [chosenDates, setChosenDates] = useState<Dates | null>(null);
+  const [season, setSeason] = useState<string | null>(null);
   const [calendarDestination, setCalendarDestination] = useState<string | null>(null);
 
   const load = useCallback(async (selectedSort: string) => {
     setLoading(true);
     try {
-      const response = await fetch(API + "/api/discover?limit=1000&sort=" + selectedSort, {
-        cache: "no-store",
-      });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.detail || "Could not load the destination snapshot.");
-      setSnapshot(body as Snapshot);
+      // The two sorts for the chosen dates are done here, because they need the cards' own data.
+      const serverSort = ["popularity", "price", "name", "freshness"].includes(selectedSort) ? selectedSort : "popularity";
+      setSnapshot(await api<Snapshot>("/api/discover?limit=1000&sort=" + serverSort));
       setError("");
     } catch (err) {
       setError((err as Error).message);
@@ -150,7 +161,7 @@ export default function Home() {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.detail || "Administrator sign-in failed.");
-      setAdmin(true); setPassword(""); await loadLatestRefresh();
+      setAdmin(true); setPassword(""); await Promise.all([loadLatestRefresh(), load(sort)]);
     } catch (err) { setAdminError((err as Error).message); }
   };
 
@@ -166,23 +177,46 @@ export default function Home() {
 
   const signOut = async () => {
     await fetch(API + "/api/admin/session", { method: "DELETE", credentials: "include" }).catch(() => undefined);
-    setAdmin(false); setRefreshJob(null);
+    setAdmin(false); setRefreshJob(null); setPicked([]); await load(sort);
   };
 
   const destinations = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
-    return (snapshot?.items || []).filter((item) =>
+    const found = (snapshot?.items || []).filter((item) =>
       !needle ||
       item.canonical_name.toLocaleLowerCase().includes(needle) ||
       (item.country_name || "").toLocaleLowerCase().includes(needle)
     );
-  }, [snapshot, query]);
+    if (sort === "score") return found.sort((a, b) => (b.overview?.score.value ?? -1) - (a.overview?.score.value ?? -1));
+    if (sort === "live") {
+      // Live fares cover everyone and cached fares cover one adult, so they are ordered apart.
+      const group = (item: Destination) => ["live", "cached"].indexOf(item.overview?.fare.status || "") + 1 || 3;
+      return found.sort((a, b) => group(a) - group(b) || (a.overview?.fare.price ?? 0) - (b.overview?.fare.price ?? 0));
+    }
+    return found;
+  }, [snapshot, query, sort]);
+
+  const search = snapshot?.search || null;
+  const reload = useCallback(() => load(sort), [load, sort]);
+  // Fares on screen belong to the saved dates, so they say nothing about newly typed ones.
+  const unpicked = (sameDates: boolean) => destinations.filter((item) => !picked.includes(item.id) && !(sameDates && item.overview?.fare.status === "live"));
+  const togglePick = (id: string) => setPicked((old) => old.includes(id) ? old.filter((item) => item !== id) : old.length < MAX_RESYNC ? [...old, id] : old);
+  const applyDates = (dates: Dates) => {
+    setChosenDates(dates);
+    document.querySelector(".admin-panel")?.scrollIntoView({ behavior: "smooth" });
+  };
+  const feedback = async (id: string, type: "interested" | "not_interested") => {
+    try {
+      await api("/api/trips/" + search?.trip_id + "/feedback", "POST", { destination_id: id, feedback_type: type });
+      await reload();
+    } catch (err) { setAdminError((err as Error).message); }
+  };
 
   return (
     <main className="shell">
       <aside className="rail">
         <div className="brand"><b>A</b><span><strong>ARES</strong><small>TRAVEL FARE RADAR</small></span></div>
-        <nav><button className="active">◈ Discover</button><a href="/legacy">▤ Plan a trip</a></nav>
+        <nav><button className="active">◈ Discover</button></nav>
         <small className="rail-note">GLOBAL SNAPSHOT<br />ORIGIN: BLR</small>
       </aside>
       <section className="main">
@@ -192,22 +226,29 @@ export default function Home() {
         </header>
 
         <section className="panel admin-panel">
-          <div className="heading"><div><small>DATA OPERATIONS</small><h2>Global fare refresh</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
+          <div className="heading"><div><small>UPDATE FARES</small><h2>Resync</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
           {!adminChecked ? <p className="muted">Checking administrator session…</p> : admin ? (
             <>
+              {snapshot && <LiveSearch search={search} dates={chosenDates} picked={snapshot.items.filter((item) => picked.includes(item.id))}
+                canPickMore={(sameDates) => picked.length < MAX_RESYNC && unpicked(sameDates).length > 0}
+                onPickMore={(sameDates) => setPicked((old) => [...old, ...unpicked(sameDates).map((item) => item.id)].slice(0, MAX_RESYNC))}
+                onRemove={togglePick} onClear={() => setPicked([])} onChanged={reload} />}
+              <h3>Cached fares for browsing</h3>
+              <p className="muted">Loads recent fares that other people found, for all destinations and many dates. It does not search Google Flights.</p>
               <div className="actions">
-                <button className="primary" onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
-                  {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh all BLR fares"}
+                <button onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
+                  {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh cached fares"}
                 </button>
                 <button onClick={signOut}>Sign out</button>
               </div>
               {refreshJob && <div className="refresh-status"><b>{refreshJob.status.replaceAll("_", " ")}</b><p className="muted">{refreshJob.progress_message || "No progress details"}</p>{refreshJob.error_message && <p className="message error">{refreshJob.error_message}</p>}{refreshJob.summary && <small>{refreshJob.summary.routes_fetched ?? 0} routes · {refreshJob.summary.observations_inserted ?? 0} observations inserted · {(refreshJob.summary.errors || []).length} route errors</small>}</div>}
+              <TravelSettings onSaved={reload} />
             </>
           ) : (
             <form className="admin-login" onSubmit={signIn}>
               <label>Admin username<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required /></label>
               <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
-              <button className="primary" type="submit">Sign in to refresh</button>
+              <button className="primary" type="submit">Sign in to Resync</button>
               <small>Administrator authentication is required to trigger provider requests.</small>
             </form>
           )}
@@ -219,7 +260,7 @@ export default function Home() {
             <div><small>GLOBAL DESTINATION SNAPSHOT</small><h2>Explore indicative airfares</h2></div>
             <span>{snapshot?.total_destinations ?? "—"} destinations</span>
           </div>
-          <p className="muted">A continuously refreshed view of destinations from Bengaluru. No trip creation, travel dates or passenger details required.</p>
+          <p className="muted">{search ? <>Fares, scores and costs are for <b>{formatDate(search.outbound_date)} – {formatDate(search.return_date)}</b>, {search.adults} adult{search.adults === 1 ? "" : "s"}{search.children ? " and " + search.children + (search.children === 1 ? " child" : " children") : ""}.</> : "The lowest stored fare for each destination from Bengaluru. The administrator can choose dates to add live fares, scores and trip costs."}</p>
           <div className="snapshot-stats">
             <article><small>DESTINATIONS</small><strong>{snapshot?.total_destinations ?? "—"}</strong></article>
             <article><small>WITH OBSERVED FARES</small><strong>{snapshot?.destinations_with_fares ?? "—"}</strong></article>
@@ -227,12 +268,14 @@ export default function Home() {
           </div>
           <div className="actions">
             <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" /></label>
-            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="price">Lowest observed fare</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
+            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
             <button onClick={() => void load(sort)} disabled={loading}>{loading ? "Loading…" : "Refresh snapshot"}</button>
           </div>
           <p className="muted">Last data import: {formatTimestamp(snapshot?.last_refresh_at)}</p>
           {error && <div className="message error">{error}</div>}
         </section>
+
+        <LongWeekends onUse={admin ? applyDates : undefined} />
 
         <section className="panel">
           <div className="heading"><div><small>FROM BENGALURU · BLR</small><h2>Destination opportunities</h2></div><span>{destinations.length} shown</span></div>
@@ -242,9 +285,14 @@ export default function Home() {
             {destinations.map((destination) => (
               <article key={destination.id}>
                 {destination.image_url && <img className="destination-image" src={destination.image_url} alt={destination.canonical_name} loading="lazy" />}
-                <small>{destination.country_name || "DESTINATION"}{destination.destination_airport ? " · " + destination.destination_airport : ""}</small>
+                {admin && <label className="resync-pick"><input type="checkbox" checked={picked.includes(destination.id)} disabled={!picked.includes(destination.id) && picked.length >= MAX_RESYNC} onChange={() => togglePick(destination.id)} /> Resync</label>}
+                <small>#{destination.popularity} · {destination.country_name || "DESTINATION"}{destination.destination_airport ? " · " + destination.destination_airport : ""}</small>
                 <h3>{destination.canonical_name}</h3>
-                {destination.has_observed_fare && destination.lowest_observed_price != null ? (
+                {search && destination.overview ? <>
+                  <FareSummary fare={{ ...destination.overview.fare, other_dates_fare: null }} />
+                  {destination.overview.deal && <p className="muted">{dealText(destination.overview.deal)}</p>}
+                  {destination.lowest_observed_price != null && <p className="muted">Lowest cached fare on any date: {formatPrice(destination.lowest_observed_price, destination.fare_currency || "INR")} for one adult, {formatDate(destination.observed_departure_date)}{destination.observed_return_date ? " – " + formatDate(destination.observed_return_date) : ""}</p>}
+                </> : destination.has_observed_fare && destination.lowest_observed_price != null ? (
                   <>
                     <div className="fare">{formatPrice(destination.lowest_observed_price, destination.fare_currency || "INR")}</div>
                     <p className="muted">Lowest observed return fare</p>
@@ -255,13 +303,17 @@ export default function Home() {
                 ) : (
                   <><div className="fare unavailable">No fare observed yet</div><p className="muted">ARES has no qualifying cached fare for this destination from BLR. This does not mean flights are unavailable.</p></>
                 )}
-                <VisaAnswer answer={destination.visa} />
+                <VisaAnswer answer={search && destination.overview ? destination.overview.visa : destination.visa} />
+                {search && destination.overview && <ScoreAndCost overview={destination.overview} />}
+                {admin && search && <div className="feedback-actions"><button onClick={() => void feedback(destination.id, "interested")}>Interested</button><button onClick={() => void feedback(destination.id, "not_interested")}>Not interested</button></div>}
+                <button className="calendar-toggle" onClick={() => setSeason(season === destination.id ? null : destination.id)}>{season === destination.id ? "Hide best months" : "Best months"}</button>{" "}
                 <button className="calendar-toggle" onClick={() => setCalendarDestination(calendarDestination === destination.id ? null : destination.id)}>{calendarDestination === destination.id ? "Hide fare calendar" : "View fare calendar"}</button>
+                {season === destination.id && <SeasonGuide destinationId={destination.id} />}
                 {calendarDestination === destination.id && <FareCalendar destinationId={destination.id} destinationName={destination.canonical_name} />}
               </article>
             ))}
           </div>
-          <p className="muted">All prices are indicative historical observations, not live quotes or guaranteed availability. The displayed lowest fare is tied to its observed departure date; it is not a date-independent price promise.</p>
+          <p className="muted">Fares are what Ares last saw, not booking offers. Check the price with the airline before you decide.</p>
         </section>
         <footer>ARES · Global destination and fare intelligence · Origin fixed to BLR for Phase 1.</footer>
       </section>
