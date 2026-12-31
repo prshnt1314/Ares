@@ -106,6 +106,10 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 - When Google Travel Explore returns empty results, ARES displays suggestions from `data/destinations/curated_fallback_v1.json`. This catalog is maintained in-repository, origin-agnostic and not a live ranking; destination airport mappings are used only for a subsequent user-selected exact-date fare search.
 - Referral-code resolution is read-only; codes should be treated as bearer links and shared only with intended viewers.
 
+
+
+The legacy trip workspace now includes the F4 cost planner at `/legacy` after an administrator signs in and loads a trip. It lets the trip owner record full-party destination costs, evidence status and source metadata, and displays the mandatory and all-in rollups separately. The UI does not independently verify provider or official-source claims; it records the evidence attribution supplied by the user. The selected currency must match the trip currency enforced by the API.
+
 ## Product delivery status
 
 The repository contains implementation work across the PRD phases, but feature presence is distinct from release acceptance. Phase 0 is complete. Phase 1 implementation and disposable-backend browser smoke coverage are merged; live Turso, controlled provider, production configuration and staging deployment gates remain. Phase 2 true-cost/deal capabilities retain documented evidence and provider limitations; do not interpret them as a complete all-in trip budget.
