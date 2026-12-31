@@ -560,3 +560,20 @@ CREATE INDEX IF NOT EXISTS idx_cached_fare_route_date
   ON cached_fare_observation(origin_airport,destination_airport,depart_date,found_at DESC);
 CREATE INDEX IF NOT EXISTS idx_cached_fare_destination_found
   ON cached_fare_observation(destination_id,found_at DESC);
+
+-- v1.12 trip-independent global fare refresh jobs.
+-- Deliberately has no trip_search foreign key: the global BLR fare cache is
+-- refreshed for the destination catalogue, not for an individual itinerary.
+CREATE TABLE IF NOT EXISTS global_fare_refresh_job (
+  id TEXT PRIMARY KEY,
+  origin_airport TEXT NOT NULL DEFAULT 'BLR',
+  status TEXT NOT NULL,
+  requested_at TEXT NOT NULL,
+  started_at TEXT,
+  finished_at TEXT,
+  progress_message TEXT,
+  summary_json TEXT NOT NULL DEFAULT '{}',
+  error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_global_fare_refresh_requested
+  ON global_fare_refresh_job(requested_at DESC);

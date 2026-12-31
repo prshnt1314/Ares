@@ -36,6 +36,52 @@ class ApiTests(unittest.TestCase):
         resolved=self.client.get(f'/api/share/{code}')
         self.assertEqual(resolved.status_code,200); self.assertEqual(resolved.json()['trip']['id'],trip)
 
+    def test_global_discover_is_trip_independent_and_returns_lowest_observed_fare(self):
+        import sqlite3
+        c=sqlite3.connect(self.db)
+        c.execute("""INSERT INTO destination
+            (id,canonical_name,country_name,country_code,latitude,longitude,airport_codes_json,created_at,updated_at)
+            VALUES ('dest_bali','Bali','Indonesia','ID',-8.4,115.2,'["DPS"]','2026-12-31','2026-12-31')""")
+        c.execute("""INSERT INTO cached_fare_observation
+            (id,provider,origin_airport,destination_airport,destination_id,depart_date,return_date,
+             trip_duration_days,trip_class,price,currency,stops,provider_agent,found_at,retrieved_at,actual,source_payload_json)
+            VALUES ('fare_1','test','BLR','DPS','dest_bali','2027-02-10','2027-02-17',7,0,18500,'INR',1,
+                    'Test Airline','2026-12-30T10:00:00+00:00','2026-12-31T01:00:00+00:00',0,'{}')""")
+        c.execute("""INSERT INTO cached_fare_observation
+            (id,provider,origin_airport,destination_airport,destination_id,depart_date,return_date,
+             trip_duration_days,trip_class,price,currency,stops,provider_agent,found_at,retrieved_at,actual,source_payload_json)
+            VALUES ('fare_2','test','BLR','DPS','dest_bali','2027-03-10','2027-03-17',7,0,22000,'INR',0,
+                    'Test Airline','2026-12-30T11:00:00+00:00','2026-12-31T01:00:00+00:00',0,'{}')""")
+        c.commit(); c.close()
+        response=self.client.get('/api/discover')
+        self.assertEqual(response.status_code,200,response.text)
+        body=response.json()
+        self.assertEqual(body['origin_airport'],'BLR')
+        self.assertEqual(body['total_destinations'],1)
+        self.assertEqual(body['destinations_with_fares'],1)
+        self.assertEqual(body['items'][0]['lowest_observed_price'],18500)
+        self.assertEqual(body['items'][0]['observation_count'],2)
+        self.assertEqual(body['items'][0]['observed_departure_date'],'2027-02-10')
+        self.assertEqual(body['items'][0]['fare_currency'],'INR')
+
+    def test_global_fare_refresh_api_is_trip_independent_and_admin_protected(self):
+        import sqlite3
+        from types import SimpleNamespace
+        manager = SimpleNamespace(
+            enqueue=lambda: "gfr_test123",
+            latest=lambda: {"id":"gfr_test123","status":"completed"},
+            get=lambda job_id: {"id":job_id,"status":"completed"} if job_id=="gfr_test123" else None,
+        )
+        self.client.app.state.global_fare_refresh_manager = manager
+        response = self.client.post('/api/global-fare-refresh')
+        self.assertEqual(response.status_code,202,response.text)
+        self.assertEqual(response.json()['origin_airport'],'BLR')
+        self.assertEqual(response.json()['job_id'],'gfr_test123')
+        self.assertEqual(self.client.get('/api/global-fare-refresh/gfr_test123').json()['status'],'completed')
+        self.assertEqual(self.client.get('/api/global-fare-refresh/latest').json()['job']['id'],'gfr_test123')
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM trip_search").fetchone()[0],0)
+
     def test_destination_not_found(self):
         self.assertEqual(self.client.get('/api/destinations/nope').status_code,404)
 

@@ -54,3 +54,29 @@ The Next.js app under `frontend/` provides trip create/load, Discover, selected-
 - Cross-origin cookies require exact CORS origins and browser-compatible cookie settings. A custom same-site domain for frontend/API is recommended.
 - Provider integrations and Turso have not been live-verified in this change. Automated tests must remain mocked and must not spend provider credits.
 - No production deployment is included.
+
+
+## Global BLR destination snapshot (v1.10 direction)
+
+GET /api/discover?limit=500&offset=0&sort=price is the primary trip-independent discovery read model.
+
+- Origin is fixed to BLR for Phase 1; clients cannot override it.
+- Returns the global destination catalogue, including destinations with no qualifying fare observation.
+- For each destination, returns the lowest positive cached fare observed from BLR, the departure/return dates attached to that observation, provider, observation count and latest import timestamp.
+- Supports sort=price|name|freshness and pagination.
+- Response summary includes destination counts and the latest fare import timestamp.
+- A missing fare remains null and is explicitly not interpreted as flight unavailability.
+- Prices are cached observations, not live quotes or guaranteed availability. The lowest observed fare remains tied to its recorded departure/return dates.
+
+The global endpoint does not accept or require a trip ID. Existing trip-linked APIs remain temporarily for the legacy planning experience and are not part of the new Discover entry point.
+
+
+## Global fare refresh jobs (v1.12 direction)
+
+- `POST /api/global-fare-refresh` queues an administrator-authenticated BLR refresh. It does not create or require a trip.
+- `GET /api/global-fare-refresh/{job_id}` returns persisted status, progress, summary and any error.
+- `GET /api/global-fare-refresh/latest` returns the most recently requested global refresh.
+- Only one global fare refresh may be queued or running in a process at a time. A second request receives HTTP 409 and the active job ID in `X-Active-Fare-Refresh-Job`.
+- The refresh manager stores its lifecycle in `global_fare_refresh_job`, which intentionally has no foreign key to `trip_search`.
+- Refresh uses the cached Travelpayouts/Aviasales Data API only; it does not perform live flight searches. Provider token is required.
+- Interrupted queued/running jobs are marked failed on process startup; they are not silently reported as completed.

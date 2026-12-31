@@ -1,52 +1,263 @@
 "use client";
-import { FormEvent, useCallback, useEffect, useState } from "react";
-const API=(process.env.NEXT_PUBLIC_ARES_API_URL||"http://127.0.0.1:8000").replace(/\/$/,"");
-type Dest={id:string;canonical_name:string;country_name?:string;airport_codes?:string[];desirability_score?:number;catalogue_rank?:number;catalogue_segment?:"domestic"|"international"};
-type Deal={destination_id:string;canonical_name:string;quoted_total:number;currency:string;assessment?:{classification:string;confidence?:string};explanation?:string[];freshness?:string;fetched_at?:string;budget_qualification?:{status:string};evidence?:{provider?:string;source_observation_id?:string;comparable_observation_dates?:number}};
-type CachedFare={destination_id:string;canonical_name:string;origin_airport?:string;destination_airport?:string;depart_date?:string|null;return_date?:string|null;price?:number|null;currency?:string|null;stops?:number|null;provider_agent?:string|null;found_at?:string|null;retrieved_at?:string|null;actual?:boolean|number|null;actual_status?:"actual"|"not_actual"|"unknown";provider?:string|null};
-type Job={id:string;status:string;progress_percent:number;current_stage?:string;progress_message?:string;error_message?:string;tasks?:{stage:string;status:string}[]};
-async function api<T>(path:string,init:RequestInit={}):Promise<T>{const r=await fetch(API+path,{...init,credentials:"include",headers:{"Content-Type":"application/json",...(init.headers||{})}});const b=await r.json().catch(()=>({}));if(!r.ok)throw Error(b.detail||"Request failed ("+r.status+")");return b as T}
-const inr=(n:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
-export default function Home(){
- const [trip,setTrip]=useState("");const [shareCode,setShareCode]=useState("");const [shared,setShared]=useState<any>(null);const [createdShare,setCreatedShare]=useState("");const [origin,setOrigin]=useState("BLR");const [out,setOut]=useState("2027-04-12");const [ret,setRet]=useState("2027-04-18");
- const [adults,setAdults]=useState(2);const [children,setChildren]=useState(2);const [ages,setAges]=useState("8,2");
- const [dest,setDest]=useState<Dest[]>([]);const [deals,setDeals]=useState<Deal[]>([]);const [cachedFares,setCachedFares]=useState<CachedFare[]>([]);const [history,setHistory]=useState<any[]>([]);const [costs,setCosts]=useState<any[]>([]);const [selected,setSelected]=useState<string[]>([]);const [syncHistory,setSyncHistory]=useState<any[]>([]);const [profile,setProfile]=useState<any>({adults:2,children:2,child_ages:[8,2],rooms:1,preferred_occupancy:"unspecified"});
- const [destinationSegment,setDestinationSegment]=useState<"domestic"|"international">("domestic");const [tab,setTab]=useState("discover");const [admin,setAdmin]=useState(false);const [username,setUsername]=useState("admin");const [password,setPassword]=useState("");
- const [job,setJob]=useState<Job|null>(null);const [globalStatus,setGlobalStatus]=useState<any>(null);const [error,setError]=useState("");const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);
- const [settings,setSettings]=useState<any>({home_airport:"BLR",travel_months:[],date_flexibility_days:0,nonstop_preference:"any",hotel_tier:"any"});const [watchItems,setWatchItems]=useState<any[]>([]);const [alerts,setAlerts]=useState<any[]>([]);const [longWeekends,setLongWeekends]=useState<any[]>([]);const [holidayMeta,setHolidayMeta]=useState<any>(null);const [leaveLimit,setLeaveLimit]=useState(3);const [itineraries,setItineraries]=useState<any[]>([]);const [selectedItinerary,setSelectedItinerary]=useState<any>(null);const [itemDrafts,setItemDrafts]=useState<Record<string,any>>({});
- const [seasonData,setSeasonData]=useState<any>(null);const [trendData,setTrendData]=useState<any>(null);const [forexData,setForexData]=useState<any>(null);const [realityData,setRealityData]=useState<any>(null);const [expenseData,setExpenseData]=useState<any>(null);
- const [insightDestination,setInsightDestination]=useState("");const [fxQuote,setFxQuote]=useState("JPY");const [fxSpend,setFxSpend]=useState(100000);const [fxMarkup,setFxMarkup]=useState(3.5);const [fxAtm,setFxAtm]=useState(0);const [fxWithdrawal,setFxWithdrawal]=useState(0);const [expenseDraft,setExpenseDraft]=useState<any>({expense_date:"2027-04-13",category:"food",description:"",amount:"",currency:"INR"});
- const load=useCallback(async(id:string)=>{if(!id)return;setBusy(true);try{const [d,x,h,cost,cache]=await Promise.all([api<any>(`/api/trips/${id}/destinations?limit=500`),api<any>(`/api/trips/${id}/deals`),api<any>(`/api/trips/${id}/fare-history`),api<any>(`/api/trips/${id}/cost-estimates`),api<any>(`/api/trips/${id}/cached-fares`)]);setDest(d.items||[]);setDeals(x.items||[]);setCachedFares(cache.items||[]);setHistory(h.trend_groups||[]);setCosts(cost.items||[]);setSelected([]);if(admin){const [w,a,i]=await Promise.all([api<any>(`/api/watchlist?trip_id=${id}`),api<any>(`/api/watchlist/alerts?trip_id=${id}`),api<any>(`/api/trips/${id}/itineraries`)]);setWatchItems(w.items||[]);setAlerts(a.items||[]);setItineraries(i.items||[])}setNotice("Trip data refreshed.");setError("")}catch(e){setError((e as Error).message)}finally{setBusy(false)}},[admin]);
- useEffect(()=>{api<any>("/api/admin/session").then(async x=>{setAdmin(!!x.authenticated);if(x.authenticated){const savedSettings=await api<any>("/api/settings");setSettings(savedSettings);setOrigin(savedSettings.home_airport||"BLR");const prof=await api<any>("/api/traveller-profile");setProfile(prof);setAdults(prof.adults);setChildren(prof.children);setAges((prof.child_ages||[]).join(","))}}).catch(()=>setAdmin(false))},[]);
- useEffect(()=>{if(admin&&trip)load(trip)},[admin,trip,load]);
- useEffect(()=>{if(admin&&trip){api<any>(`/api/trips/${trip}/sync-jobs`).then(x=>{const items=x.items||[];setSyncHistory(items);if(items[0])setJob(items[0])}).catch(()=>setSyncHistory([]))}if(admin){api<any>("/api/sync-status").then(setGlobalStatus).catch(()=>setGlobalStatus(null))}},[admin,trip,job?.status]);
- useEffect(()=>{if(!job||!["queued","running"].includes(job.status))return;let dead=false;let timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{const next=await api<Job>(`/api/sync-jobs/${job.id}`);if(dead)return;setJob(next);if(["queued","running"].includes(next.status))timer=setTimeout(poll,1800);else {setNotice("Sync " + next.status.replaceAll("_"," ") + ".");api<any>("/api/sync-status").then(setGlobalStatus).catch(()=>{});if(trip){try{if(admin&&next.status==="completed"){await api("/api/watchlist/evaluate?trip_id="+encodeURIComponent(trip),{method:"POST"});const [w,a]=await Promise.all([api<any>(`/api/watchlist?trip_id=${trip}`),api<any>(`/api/watchlist/alerts?trip_id=${trip}`)]);setWatchItems(w.items||[]);setAlerts(a.items||[])}}catch(e){setError("Watchlist evaluation failed: "+(e as Error).message)}load(trip)}}}catch(e){if(!dead)setError((e as Error).message)}};timer=setTimeout(poll,1200);return()=>{dead=true;clearTimeout(timer)}},[job,trip,load]);
- useEffect(()=>{if(!job||!["queued","running"].includes(job.status)||!trip)return;let cancelled=false;let timer:ReturnType<typeof setTimeout>;const refreshCards=async()=>{try{const [d,x,cache]=await Promise.all([api<any>(`/api/trips/${trip}/destinations?limit=500`),api<any>(`/api/trips/${trip}/deals`),api<any>(`/api/trips/${trip}/cached-fares`)]);if(!cancelled){setDest(d.items||[]);setDeals(x.items||[]);setCachedFares(cache.items||[])}}catch{/* Keep the last rendered cards during transient polling failures. */}if(!cancelled)timer=setTimeout(refreshCards,1800)};refreshCards();return()=>{cancelled=true;clearTimeout(timer)}},[job?.id,job?.status,trip]);
- const createTrip=async(e:FormEvent)=>{e.preventDefault();try{const x=await api<any>("/api/trips",{method:"POST",body:JSON.stringify({origin_airport:origin,outbound_date:out,return_date:ret,currency:"INR",adults,children,child_ages:ages.split(",").filter(Boolean).map(Number)})});setTrip(x.trip_id);setNotice("Trip created. Sign in to start syncing.");await load(x.trip_id)}catch(e){setError((e as Error).message)}};
- const findLongWeekends=async()=>{try{const r=await api<any>("/api/calendar/long-weekends?year=2027&max_leave_days="+leaveLimit+"&date_flexibility_days="+(settings.date_flexibility_days||0));setLongWeekends(r.items||[]);setHolidayMeta({source:r.holiday_source,source_url:r.holiday_source_url,weekend_note:r.weekend_note});setNotice("Loaded "+(r.items?.length||0)+" Karnataka long-weekend options.")}catch(e){setError((e as Error).message)}};const loadItineraries=async(id:string)=>{const r=await api<any>("/api/trips/"+id+"/itineraries");setItineraries(r.items||[])};const loadItinerary=async(id:string)=>{try{setSelectedItinerary(await api<any>("/api/itineraries/"+id))}catch(e){setError((e as Error).message)}};const createItinerary=async(destinationId:string)=>{try{const r=await api<any>("/api/trips/"+trip+"/itineraries",{method:"POST",body:JSON.stringify({destination_id:destinationId})});await loadItineraries(trip);await loadItinerary(r.id);setTab("itineraries");setNotice("Draft itinerary created. Add your own activities and estimates.")}catch(e){setError((e as Error).message)}};const addItineraryItem=async(dayId:string)=>{const draft=itemDrafts[dayId]||{};if(!draft.title?.trim()){setError("Enter an activity name first.");return}try{await api("/api/itinerary-days/"+dayId+"/items",{method:"POST",body:JSON.stringify({title:draft.title,category:"activity",estimated_cost:draft.cost===""||draft.cost==null?null:Number(draft.cost),currency:"INR",notes:draft.notes||null})});if(selectedItinerary)await loadItinerary(selectedItinerary.id);setItemDrafts(old=>({...old,[dayId]:{}}))}catch(e){setError((e as Error).message)}};const login=async(e:FormEvent)=>{e.preventDefault();try{await api("/api/admin/session",{method:"POST",body:JSON.stringify({username,password})});setAdmin(true);setPassword("");const savedSettings=await api<any>("/api/settings");setSettings(savedSettings);setOrigin(savedSettings.home_airport||"BLR");const prof=await api<any>("/api/traveller-profile");setProfile(prof);setAdults(prof.adults);setChildren(prof.children);setAges((prof.child_ages||[]).join(","));setGlobalStatus(await api<any>("/api/sync-status"));if(trip){const h=await api<any>(`/api/trips/${trip}/sync-jobs`);const items=h.items||[];setSyncHistory(items);if(items[0])setJob(items[0])}setNotice("Administrator session started.");setError("")}catch(e){setError((e as Error).message)}};
- const logout=async()=>{await api("/api/admin/session",{method:"DELETE"});setAdmin(false);setSyncHistory([]);setNotice("Signed out.")};
- const makeShare=async()=>{try{const x=await api<any>(`/api/trips/${trip}/share`,{method:"POST",body:JSON.stringify({})});setCreatedShare(x.code);setNotice("Read-only referral code created.")}catch(e){setError((e as Error).message)}};
- const openShare=async(e:FormEvent)=>{e.preventDefault();try{setShared(await api<any>(`/api/share/${shareCode.trim().toUpperCase()}`));setTab("shared");setError("")}catch(e){setError((e as Error).message)}};
- const calculateCosts=async()=>{try{await api(`/api/trips/${trip}/cost-estimates`,{method:"POST"});const result=await api<any>(`/api/trips/${trip}/cost-estimates`);setCosts(result.items||[]);setNotice("Partial known-cost estimates saved.");setError("")}catch(e){setError((e as Error).message)}};
- const sync=async(scopes:string[],destination_ids:string[]=[])=>{try{const x=await api<any>(`/api/trips/${trip}/sync`,{method:"POST",body:JSON.stringify({scopes,destination_ids})});setJob({id:x.job_id,status:"queued",progress_percent:0,progress_message:"Sync queued"});setError("");setNotice("Sync queued.")}catch(e){setError((e as Error).message)}};
- const saveSettings=async(e:FormEvent)=>{e.preventDefault();try{const savedSettings=await api<any>("/api/settings",{method:"PUT",body:JSON.stringify(settings)});setSettings(savedSettings);setOrigin(savedSettings.home_airport||"BLR");const prof=await api<any>("/api/traveller-profile",{method:"PUT",body:JSON.stringify(profile)});setProfile(prof);setAdults(prof.adults);setChildren(prof.children);setAges((prof.child_ages||[]).join(","));setNotice("Settings and household profile saved.");setError("")}catch(e){setError((e as Error).message)}};
- return <main className="shell"><aside className="rail"><div className="brand"><b>A</b><span><strong>ARES</strong><small>PERSONAL FARE RADAR</small></span></div><nav><button onClick={()=>setTab("discover")}>◈ Discover</button><button onClick={()=>setTab("history")}>⌁ Fare history</button><button onClick={()=>setTab("calendar")}>▦ Long weekends</button><button onClick={()=>setTab("watchlist")}>☆ Watchlist</button><button onClick={()=>setTab("itineraries")}>▤ My trips</button><button onClick={()=>setTab("enrichment")}>✧ Travel insights</button><button onClick={()=>setTab("shared")}>⇧ Shared view</button><button onClick={async()=>{try{const savedSettings=await api<any>("/api/settings");setSettings(savedSettings);setOrigin(savedSettings.home_airport||"BLR");setProfile(await api<any>("/api/traveller-profile"));setTab("settings")}catch(e){setError((e as Error).message)}}}>⚙ Settings</button></nav><small className="rail-note">ON-DEMAND DATA<br/>No scheduled scans</small></aside>
- <section className="main"><header><div><small>YOUR NEXT JOURNEY STARTS HERE</small><h1>Travel, with better signals.</h1></div><span className={admin?"pill good":"pill"}>{admin?"Administrator":"Viewer"}</span></header>
- {error&&<div className="message error">{error}<button onClick={()=>setError("")}>×</button></div>}{notice&&<div className="message">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
- <section className="panel"><div className="heading"><div><small>SEARCH CONTEXT</small><h2>Plan a fare search</h2></div><span>INR · BLR DEFAULT</span></div><form className="tripform" onSubmit={createTrip}>
- <label>Origin<input value={origin} maxLength={3} onChange={e=>setOrigin(e.target.value.toUpperCase())}/></label><label>Outbound<input type="date" value={out} onChange={e=>setOut(e.target.value)}/></label><label>Return<input type="date" value={ret} onChange={e=>setRet(e.target.value)}/></label><label>Adults<input type="number" min="1" max="12" value={adults} onChange={e=>setAdults(+e.target.value)}/></label><label>Children<input type="number" min="0" max="10" value={children} onChange={e=>setChildren(+e.target.value)}/></label><label>Child ages<input value={ages} onChange={e=>setAges(e.target.value)}/></label><button className="primary" disabled={busy}>Create trip</button></form>
- <div className="load"><label>Existing trip ID<input value={trip} onChange={e=>setTrip(e.target.value)} placeholder="Paste trip ID"/></label><button onClick={()=>load(trip)} disabled={!trip||busy}>Load trip data</button></div></section>
- {job&&<section className="panel sync"><div className="heading"><div><small>DATA REFRESH</small><h2>Sync activity</h2></div><span>{job.status.replaceAll("_"," ")}</span></div><div className="bar"><i style={{width:(job.progress_percent||0)+"%"}}/></div><div className="meta"><b>{job.progress_percent||0}%</b>{job.current_stage||"—"}</div><p>{job.progress_message||"Waiting for worker…"}</p>{job.tasks?.map(t=><span className={"task "+t.status} key={t.stage}>{t.stage}: {t.status}</span>)}{job.error_message&&<p className="muted">{job.error_message}</p>}{globalStatus&&<p className="muted">Last successful sync: {globalStatus.last_successful_sync_at||"Never"} · Latest failure: {globalStatus.latest_failure?.error_message||"None"}</p>}{admin&&syncHistory.length>0&&<div className="job-history"><b>Recent syncs</b>{syncHistory.slice(0,5).map((h:any)=><span key={h.id}>{h.requested_at?.slice(0,16).replace("T"," ")} · {h.status} · {h.progress_percent}%</span>)}</div>}</section>}
- <section className="panel"><div className="heading"><div><small>FARE RADAR</small><h2>{tab==="discover"?"Destination opportunities":tab==="history"?"Fare history":tab==="settings"?"Travel settings":tab==="watchlist"?"Watchlist & alerts":tab==="calendar"?"Long-weekend finder":tab==="itineraries"?"My trips & itineraries":tab==="enrichment"?"Season, forex & trends":"Shared trip"}</h2></div>{tab==="discover"&&<span>{dest.length} destinations · {deals.length} fares</span>}</div>
- {tab==="discover"&&<><div className="actions"><button className="primary" disabled={!admin||!trip||!!job&&["queued","running"].includes(job.status)} onClick={()=>sync(["destination_discovery","flights","stays","attractions","scoring"])}>Run master sync</button><small>Master sync refreshes the destination catalogue, cached flight fares for every mapped destination, and available enrichment. Cards update progressively while it runs. No live flight or hotel searches are made.</small><button onClick={calculateCosts} disabled={!admin||!trip||!deals.length}>Calculate partial trip costs</button>{!admin&&<small>Administrator sign-in required to sync.</small>}</div><p className="muted">Popularity order is a curated city-level proxy based on official Indian domestic state/UT visit volumes and international outbound country departures; it is not an official city-by-city visitor ranking.</p><div className="destination-nav" role="tablist" aria-label="Destination region"><button type="button" role="tab" aria-selected={destinationSegment==="domestic"} className={destinationSegment==="domestic"?"active":""} onClick={()=>setDestinationSegment("domestic")}>Domestic India <span>25</span></button><button type="button" role="tab" aria-selected={destinationSegment==="international"} className={destinationSegment==="international"?"active":""} onClick={()=>setDestinationSegment("international")}>International <span>25</span></button></div>{destinationSegment==="domestic"&&(<section className="destination-group"><div className="group-heading"><h3>Domestic destinations</h3><span>25 · fixed popularity order</span></div><div className="cards">{dest.filter(d=>d.catalogue_segment==="domestic"&&d.canonical_name.trim().toLowerCase()!=="bengaluru").map(d=>{const f=deals.filter(x=>x.destination_id===d.id).sort((a,b)=>a.quoted_total-b.quoted_total)[0];const cached=cachedFares.find(x=>x.destination_id===d.id);const cost=costs.find(x=>x.destination_id===d.id);return <article key={d.id}><div className="card-tools"><button onClick={async()=>{try{await api(`/api/trips/${trip}/watchlist`,{method:"POST",body:JSON.stringify({destination_id:d.id})});const w=await api<any>(`/api/watchlist?trip_id=${trip}`);setWatchItems(w.items||[]);setNotice(`${d.canonical_name} saved.`)}catch(e){setError((e as Error).message)}}} disabled={!admin||!trip||watchItems.some(w=>w.destination_id===d.id)}>☆ Save</button></div><small>#{d.catalogue_rank||"—"} · {d.country_name||"DESTINATION"}</small><h3>{d.canonical_name}</h3><div className="feedback-actions"><button disabled={!admin||!trip} onClick={async()=>{try{await api(`/api/trips/${trip}/feedback`,{method:"POST",body:JSON.stringify({destination_id:d.id,feedback_type:"interested",reason_code:"positive_interest"})});await sync(["scoring"],[d.id]);setNotice("Interest saved; ranking refresh queued.")}catch(e){setError((e as Error).message)}}}>Interested</button><button disabled={!admin||!trip} onClick={async()=>{try{await api(`/api/trips/${trip}/feedback`,{method:"POST",body:JSON.stringify({destination_id:d.id,feedback_type:"not_interested",reason_code:"not_a_fit"})});await sync(["scoring"],[d.id]);setNotice("Preference saved; ranking refresh queued.")}catch(e){setError((e as Error).message)}}}>Not interested</button></div><p className="muted">{d.airport_codes?.join(" · ")||"Airport mapping unavailable"}</p><strong className="fare">{f?inr(f.quoted_total):cached?.price!=null?"Cached observation":"No fare observed"}</strong>{!f&&cached?.price!=null&&<div className="family-fare-estimate"><p><b>Indicative round trip · per adult</b></p><strong>{new Intl.NumberFormat("en-IN",{style:"currency",currency:cached.currency||"INR",maximumFractionDigits:0}).format(cached.price)}</strong><p><b>Estimated family total ({adults} adults + {children} children)</b></p><strong>{new Intl.NumberFormat("en-IN",{style:"currency",currency:cached.currency||"INR",maximumFractionDigits:0}).format(cached.price*(adults+children))}</strong><small>Planning estimate assumes each child pays the same fare as an adult. Actual child fares, taxes, baggage and seat fees may differ; this is not a family quote.</small></div>}{!f&&cached&&<><p className="muted">Cached fare · {cached.depart_date||"departure date unavailable"}{cached.return_date?" – "+cached.return_date:""} · {cached.stops==null?"stops unknown":cached.stops+" stop(s)"}</p><p className="muted">Source: {cached.provider||"provider unavailable"} · found {cached.found_at||"timestamp unavailable"} · imported {cached.retrieved_at||"import timestamp unavailable"}{cached.actual_status==="actual"?" · provider marks this fare actual":cached.actual_status==="not_actual"?" · provider marks this fare not actual":" · provider actuality status unavailable"}</p></>}{cost&&<p className="cost-note">Known cost estimate: {cost.estimated_total==null?"Partial / unavailable":inr(cost.estimated_total)} · {cost.cost_status} · {cost.cost_freshness?.status||"unverified"}<br/>Flight + stay only; not an all-in holiday budget.</p>}{f&&<><p><span className="tag">{f.assessment?.classification?.replaceAll("_"," ")||"unclassified"}</span> <span className="muted">{f.freshness||"unverified"}</span></p><small>{f.evidence?.comparable_observation_dates||0} comparable dates · confidence {f.assessment?.confidence||"unverified"} · budget {f.budget_qualification?.status||"unknown"}</small><p className="muted">Source: {f.evidence?.provider||"unknown"} · observation {f.evidence?.source_observation_id||"unavailable"} · fetched {f.fetched_at||"unknown"}</p><ul>{f.explanation?.slice(0,3).map((x,i)=><li key={i}>{x}</li>)}</ul></>}</article>})}</div></section>)}{destinationSegment==="international"&&(<section className="destination-group"><div className="group-heading"><h3>International destinations</h3><span>25 · fixed popularity order</span></div><div className="cards">{dest.filter(d=>d.catalogue_segment==="international").map(d=>{const f=deals.filter(x=>x.destination_id===d.id).sort((a,b)=>a.quoted_total-b.quoted_total)[0];const cached=cachedFares.find(x=>x.destination_id===d.id);const cost=costs.find(x=>x.destination_id===d.id);return <article key={d.id}><div className="card-tools"><button onClick={async()=>{try{await api(`/api/trips/${trip}/watchlist`,{method:"POST",body:JSON.stringify({destination_id:d.id})});const w=await api<any>(`/api/watchlist?trip_id=${trip}`);setWatchItems(w.items||[]);setNotice(`${d.canonical_name} saved.`)}catch(e){setError((e as Error).message)}}} disabled={!admin||!trip||watchItems.some(w=>w.destination_id===d.id)}>☆ Save</button></div><small>#{d.catalogue_rank||"—"} · {d.country_name||"DESTINATION"}</small><h3>{d.canonical_name}</h3><div className="feedback-actions"><button disabled={!admin||!trip} onClick={async()=>{try{await api(`/api/trips/${trip}/feedback`,{method:"POST",body:JSON.stringify({destination_id:d.id,feedback_type:"interested",reason_code:"positive_interest"})});await sync(["scoring"],[d.id]);setNotice("Interest saved; ranking refresh queued.")}catch(e){setError((e as Error).message)}}}>Interested</button><button disabled={!admin||!trip} onClick={async()=>{try{await api(`/api/trips/${trip}/feedback`,{method:"POST",body:JSON.stringify({destination_id:d.id,feedback_type:"not_interested",reason_code:"not_a_fit"})});await sync(["scoring"],[d.id]);setNotice("Preference saved; ranking refresh queued.")}catch(e){setError((e as Error).message)}}}>Not interested</button></div><p className="muted">{d.airport_codes?.join(" · ")||"Airport mapping unavailable"}</p><strong className="fare">{f?inr(f.quoted_total):cached?.price!=null?"Cached observation":"No fare observed"}</strong>{!f&&cached?.price!=null&&<div className="family-fare-estimate"><p><b>Indicative round trip · per adult</b></p><strong>{new Intl.NumberFormat("en-IN",{style:"currency",currency:cached.currency||"INR",maximumFractionDigits:0}).format(cached.price)}</strong><p><b>Estimated family total ({adults} adults + {children} children)</b></p><strong>{new Intl.NumberFormat("en-IN",{style:"currency",currency:cached.currency||"INR",maximumFractionDigits:0}).format(cached.price*(adults+children))}</strong><small>Planning estimate assumes each child pays the same fare as an adult. Actual child fares, taxes, baggage and seat fees may differ; this is not a family quote.</small></div>}{!f&&cached&&<><p className="muted">Cached fare · {cached.depart_date}{cached.return_date?" – "+cached.return_date:""} · {cached.stops==null?"stops unknown":cached.stops+" stop(s)"}</p><p className="muted">Source: {cached.provider} · found {cached.found_at} · imported {cached.retrieved_at}{cached.actual?" · marked actual by provider":" · provider actual status not confirmed"}</p></>}{cost&&<p className="cost-note">Known cost estimate: {cost.estimated_total==null?"Partial / unavailable":inr(cost.estimated_total)} · {cost.cost_status} · {cost.cost_freshness?.status||"unverified"}<br/>Flight + stay only; not an all-in holiday budget.</p>}{f&&<><p><span className="tag">{f.assessment?.classification?.replaceAll("_"," ")||"unclassified"}</span> <span className="muted">{f.freshness||"unverified"}</span></p><small>{f.evidence?.comparable_observation_dates||0} comparable dates · confidence {f.assessment?.confidence||"unverified"} · budget {f.budget_qualification?.status||"unknown"}</small><p className="muted">Source: {f.evidence?.provider||"unknown"} · observation {f.evidence?.source_observation_id||"unavailable"} · fetched {f.fetched_at||"unknown"}</p><ul>{f.explanation?.slice(0,3).map((x,i)=><li key={i}>{x}</li>)}</ul></>}</article>})}</div></section>)}{!dest.length&&<div className="empty">No destinations yet. Create a trip, sign in and refresh destination data.</div>}</>}
- {tab==="calendar"&&<><div className="actions"><label className="inline-field">Annual leave limit <input type="number" min="0" max="15" value={leaveLimit} onChange={e=>setLeaveLimit(Math.max(0,Math.min(15,+e.target.value)))}/></label><button className="primary" onClick={findLongWeekends}>Find 2027 long weekends</button></div><p className="muted">Karnataka general holidays · weekends assumed Saturday/Sunday. {holidayMeta?.weekend_note||"Confirm your employer’s holiday policy before booking."} {holidayMeta?.source_url&&<a href={holidayMeta.source_url} target="_blank" rel="noreferrer">View government notification</a>}</p><div className="cards">{longWeekends.map((w:any,i:number)=><article key={w.start_date+"-"+w.end_date}><small>OPTION {i+1} · {w.calendar_days} DAYS OFF</small><h3>{new Date(w.start_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})} – {new Date(w.end_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</h3><p><b>{w.leave_days===0?"No leave required":w.leave_days+" leave day"+(w.leave_days===1?"":"s")}</b> · {w.days_off_per_leave==null?"No leave needed":w.days_off_per_leave+" days off per leave"}</p><p className="muted">{w.holidays.map((h:any)=>h.name).join(" · ")}</p><p className="muted">Flexible search range: {w.flexible_search_start} – {w.flexible_search_end}</p><button onClick={()=>{setOut(w.start_date);setRet(w.end_date);setTab("discover");setNotice("Dates copied to the trip search form. Create a trip to continue.")}}>Use these dates</button></article>)}</div>{!longWeekends.length&&<div className="empty">Select your leave limit and find the best 2027 windows.</div>}</>}{tab==="watchlist"&&<><h3>Saved destinations</h3><div className="cards">{watchItems.map(w=><article key={w.id}><small>{w.country_name||"DESTINATION"}</small><h3>{w.canonical_name}</h3><p className="muted">Last observed: {w.last_observed_at||"Not yet observed"}</p><button disabled={!admin} onClick={()=>createItinerary(w.destination_id)}>Create itinerary</button> <button disabled={!admin||!!job&&["queued","running"].includes(job.status)} onClick={async()=>{try{const x=await api<any>(`/api/watchlist/${w.id}/refresh`,{method:"POST"});setJob({id:x.job_id,status:"queued",progress_percent:0,progress_message:"Watchlist refresh queued"});setNotice("Cached observations checked for "+w.canonical_name)}catch(e){setError((e as Error).message)}}}>Refresh now</button> <button onClick={async()=>{try{await api(`/api/watchlist/${w.id}`,{method:"DELETE"});setWatchItems(old=>old.filter(x=>x.id!==w.id))}catch(e){setError((e as Error).message)}}} disabled={!admin}>Remove</button></article>)}</div>{!watchItems.length&&<div className="empty">No saved destinations. Use ☆ Save on a destination in Discover.</div>}<h3>Fare-change alerts</h3>{alerts.length?<div className="alert-list">{alerts.map(a=><article key={a.id}><b>{a.title}</b><p>{a.message}</p><small>{a.created_at}</small></article>)}</div>:<div className="empty">No fare-change alerts yet. Alerts are evaluated after a user-triggered refresh.</div>}</>}{tab==="history"&&<div className="tablebox"><table><thead><tr><th>Destination</th><th>Route</th><th>Month</th><th>Duration</th><th>Party</th><th>Snapshots</th><th>Dates</th><th>Min</th><th>Median</th><th>Max</th></tr></thead><tbody>{history.map((h,i)=><tr key={i}><td>{h.destination}</td><td>{h.origin_airport} → {h.destination_airport}</td><td>{h.travel_month}</td><td>{h.trip_duration_days}d</td><td>{h.adults}A · {h.children}C</td><td>{h.sample_count}</td><td>{h.distinct_observation_dates}</td><td>{inr(h.minimum)}</td><td>{inr(h.median)}</td><td>{inr(h.maximum)}</td></tr>)}</tbody></table>{!history.length&&<div className="empty">No comparable party-specific fare history yet. Cached fare observations are displayed separately when available.</div>}</div>}
- {tab==="itineraries"&&<><h3>Saved draft itineraries</h3><div className="cards">{itineraries.map(i=><article key={i.id}><small>{i.day_count} DAYS · DRAFT</small><h3>{i.title}</h3><p className="muted">{i.destination} · {i.start_date} – {i.end_date}</p><button onClick={()=>loadItinerary(i.id)}>Open itinerary</button></article>)}</div>{!itineraries.length&&<div className="empty">No itineraries yet. Save a destination in Watchlist, then choose Create itinerary.</div>}{selectedItinerary&&<section className="itinerary-editor"><div className="heading"><div><small>USER-EDITED PLAN</small><h3>{selectedItinerary.title} · {selectedItinerary.destination}</h3></div><span>{selectedItinerary.days.length} days</span></div><p className="budget-summary">Known flight + stay: {selectedItinerary.known_flight_accommodation_total==null?"Unavailable":inr(selectedItinerary.known_flight_accommodation_total)} · Added estimates: {inr(selectedItinerary.user_added_estimates_total)} · Planned known total: {selectedItinerary.planned_known_total==null?"Partial / unavailable":inr(selectedItinerary.planned_known_total)}</p><p className="muted">Not an all-in budget. Unknown components remain unknown; add your own food, local transport and activity estimates.</p><div className="actions"><button onClick={async()=>{try{setRealityData(await api<any>("/api/itineraries/"+selectedItinerary.id+"/reality-check"));setExpenseData(await api<any>("/api/itineraries/"+selectedItinerary.id+"/expenses"));setError("")}catch(e){setError((e as Error).message)}}}>Run travel reality check & load spend</button></div>{realityData&&<article className="day-editor"><h3>Travel reality check</h3><p>{realityData.status==="unavailable"?"Flight timing evidence is not available yet.":(realityData.recorded_flight_minutes+" recorded flight minutes · "+realityData.flight_day_equivalent+" day equivalent")}</p>{realityData.warnings.map((w:string)=><p key={w}>⚠ {w}</p>)}<small>{realityData.note}</small></article>}{expenseData&&<article className="day-editor"><h3>Actual vs estimate</h3><p>Known flight + stay estimate: {expenseData.estimated_flight_accommodation==null?"Unavailable":inr(expenseData.estimated_flight_accommodation)} · Logged spend: {inr(expenseData.actual_totals_by_currency?.INR||0)}</p><p className="muted">{expenseData.note}</p><div className="tripform"><label>Date<input type="date" value={expenseDraft.expense_date} onChange={e=>setExpenseDraft({...expenseDraft,expense_date:e.target.value})}/></label><label>Category<input value={expenseDraft.category} onChange={e=>setExpenseDraft({...expenseDraft,category:e.target.value})}/></label><label>Description<input value={expenseDraft.description} onChange={e=>setExpenseDraft({...expenseDraft,description:e.target.value})}/></label><label>Amount<input type="number" min="0" value={expenseDraft.amount} onChange={e=>setExpenseDraft({...expenseDraft,amount:e.target.value})}/></label><button disabled={!expenseDraft.description||expenseDraft.amount===""} onClick={async()=>{try{await api("/api/itineraries/"+selectedItinerary.id+"/expenses",{method:"POST",body:JSON.stringify({...expenseDraft,amount:Number(expenseDraft.amount)})});setExpenseData(await api<any>("/api/itineraries/"+selectedItinerary.id+"/expenses"));setExpenseDraft({...expenseDraft,description:"",amount:""});setNotice("Expense logged.")}catch(e){setError((e as Error).message)}}}>Log expense</button></div>{expenseData.items.map((x:any)=><p key={x.id}>{x.expense_date} · {x.category} · {x.description} · {x.currency} {x.amount}</p>)}</article>}{selectedItinerary.days.map((day:any)=><article className="day-editor" key={day.id}><small>DAY {day.day_number} · {day.travel_date}</small><input className="day-title" defaultValue={day.title} aria-label="Day title" onBlur={async e=>{await api("/api/itinerary-days/"+day.id,{method:"PUT",body:JSON.stringify({title:e.target.value})});}}/><textarea defaultValue={day.notes} placeholder="Your notes, timings, reservations or reminders…" onBlur={async e=>{await api("/api/itinerary-days/"+day.id,{method:"PUT",body:JSON.stringify({notes:e.target.value})});}}/><div className="planned-items">{day.items.map((item:any)=><div className="planned-item" key={item.id}><input defaultValue={item.title} aria-label="Activity name" onBlur={async e=>{await api("/api/itinerary-items/"+item.id,{method:"PUT",body:JSON.stringify({title:e.target.value})});}}/><input type="number" min="0" defaultValue={item.estimated_cost??""} aria-label="Activity estimate in INR" placeholder="INR" onBlur={async e=>{await api("/api/itinerary-items/"+item.id,{method:"PUT",body:JSON.stringify({estimated_cost:e.target.value===""?null:Number(e.target.value)})});await loadItinerary(selectedItinerary.id)}}/><button onClick={async()=>{await api("/api/itinerary-items/"+item.id,{method:"DELETE"});await loadItinerary(selectedItinerary.id)}}>Remove</button></div>)}</div><div className="add-item"><input placeholder="Add activity / meal / transfer" value={itemDrafts[day.id]?.title||""} onChange={e=>setItemDrafts(old=>({...old,[day.id]:{...old[day.id],title:e.target.value}}))}/><input type="number" min="0" placeholder="Cost (INR)" value={itemDrafts[day.id]?.cost??""} onChange={e=>setItemDrafts(old=>({...old,[day.id]:{...old[day.id],cost:e.target.value}}))}/><button onClick={()=>addItineraryItem(day.id)}>Add</button></div></article>)}</section>}</>}{tab==="shared"&&<><form className="load" onSubmit={openShare}><label>Six-character referral code<input value={shareCode} maxLength={6} onChange={e=>setShareCode(e.target.value.toUpperCase())} placeholder="ABC123"/></label><button className="primary">Open shared trip</button></form>{shared&&<><p className="muted">Read-only shared trip · {shared.trip.origin_airport} · {shared.trip.outbound_date} to {shared.trip.return_date}</p><div className="cards">{shared.destinations.map((d:any)=><article key={d.id}><small>{d.country_name||"DESTINATION"}</small><h3>{d.canonical_name}</h3><strong className="fare">{d.latest_fare==null?"No fare observed":new Intl.NumberFormat("en-IN",{style:"currency",currency:d.fare_currency||"INR",maximumFractionDigits:0}).format(d.latest_fare)}</strong><p className="muted">Observed: {d.fare_fetched_at||"Not available"}</p><p className="muted">Read-only · indicative fare</p></article>)}</div></>}</>}
 
- {tab==="enrichment"&&<><div className="actions"><label>Destination<select value={insightDestination} onChange={e=>setInsightDestination(e.target.value)}><option value="">Choose destination</option>{dest.map(d=><option key={d.id} value={d.id}>{d.canonical_name}{d.country_name?" · "+d.country_name:""}</option>)}</select></label><button disabled={!insightDestination} onClick={async()=>{try{setSeasonData(await api<any>(`/api/destinations/${insightDestination}/season-score?year=2027`));setError("")}catch(e){setError((e as Error).message)}}}>Load season score</button><button disabled={!trip} onClick={async()=>{try{setTrendData(await api<any>(`/api/trips/${trip}/trending-destinations`));setError("")}catch(e){setError((e as Error).message)}}}>Load trending signals</button></div>
- {seasonData&&<article className="day-editor"><h3>Season score · {seasonData.destination}</h3><p className="muted">{seasonData.method}</p><div className="tablebox"><table><thead><tr><th>Month</th><th>Weather score</th><th>Avg temp °C</th><th>Precipitation</th><th>Confidence</th></tr></thead><tbody>{seasonData.months.map((m:any)=><tr key={m.month}><td>{new Date(2027,m.month-1,1).toLocaleString("en",{month:"short"})}</td><td>{m.weather_score??"Unavailable"}</td><td>{m.mean_temp_c??"—"}</td><td>{m.precipitation_mm??"—"}</td><td>{m.confidence}</td></tr>)}</tbody></table></div><p className="muted">Crowd and closure data are not currently sourced and are not scored.</p></article>}
- <article className="day-editor"><h3>Forex & cash estimate</h3><p className="muted">Reference FX rate plus editable assumptions; this is not a card quote.</p><div className="tripform"><label>Currency<input maxLength={3} value={fxQuote} onChange={e=>setFxQuote(e.target.value.toUpperCase())}/></label><label>Local spend<input type="number" min="0" value={fxSpend} onChange={e=>setFxSpend(+e.target.value)}/></label><label>Card markup %<input type="number" min="0" max="20" step=".1" value={fxMarkup} onChange={e=>setFxMarkup(+e.target.value)}/></label><label>ATM withdrawal (foreign)<input type="number" min="0" value={fxWithdrawal} onChange={e=>setFxWithdrawal(+e.target.value)}/></label><label>ATM fee (foreign)<input type="number" min="0" value={fxAtm} onChange={e=>setFxAtm(+e.target.value)}/></label><button onClick={async()=>{try{setForexData(await api<any>(`/api/forex/estimate?base=INR&quote=${fxQuote}&local_spend=${fxSpend}&card_markup_percent=${fxMarkup}&atm_withdrawal_foreign=${fxWithdrawal}&atm_fee_foreign=${fxAtm}`));setError("")}catch(e){setError((e as Error).message)}}}>Calculate FX estimate</button></div>{forexData&&<p><b>{inr(forexData.estimated_total_base)}</b> estimated including ATM · Reference rate {forexData.reference_rate} · {forexData.rate_date}<br/><span className="muted">{forexData.disclaimer}</span></p>}</article>
- {trendData&&<article className="day-editor"><h3>Trending signals</h3><p className="muted">{trendData.note}</p>{trendData.items.length?trendData.items.map((x:any)=><p key={x.id}><b>{x.canonical_name}</b> · +{Math.round(x.growth_ratio*100)}% · {x.reason} <small>{x.confidence} confidence</small></p>):<p>No destinations meet the minimum growth threshold yet.</p>}</article>}</>}
- {tab==="settings"&&<form className="settings" onSubmit={saveSettings}><label>Home airport<input value={settings.home_airport||"BLR"} onChange={e=>setSettings({...settings,home_airport:e.target.value.toUpperCase()})}/></label><label>Passport nationality<input value={settings.passport_nationality||""} onChange={e=>setSettings({...settings,passport_nationality:e.target.value.toUpperCase()})}/></label><label>Domestic budget INR<input type="number" value={settings.domestic_budget_inr??""} onChange={e=>setSettings({...settings,domestic_budget_inr:e.target.value?+e.target.value:null})}/></label><label>International budget INR<input type="number" value={settings.international_budget_inr??""} onChange={e=>setSettings({...settings,international_budget_inr:e.target.value?+e.target.value:null})}/></label><label>Domestic duration min days<input type="number" value={settings.domestic_duration_min_days??""} onChange={e=>setSettings({...settings,domestic_duration_min_days:e.target.value?+e.target.value:null})}/></label><label>Domestic duration max days<input type="number" value={settings.domestic_duration_max_days??""} onChange={e=>setSettings({...settings,domestic_duration_max_days:e.target.value?+e.target.value:null})}/></label><label>International duration min days<input type="number" value={settings.international_duration_min_days??""} onChange={e=>setSettings({...settings,international_duration_min_days:e.target.value?+e.target.value:null})}/></label><label>International duration max days<input type="number" value={settings.international_duration_max_days??""} onChange={e=>setSettings({...settings,international_duration_max_days:e.target.value?+e.target.value:null})}/></label><label>Preferred travel months (1–12)<input value={(settings.travel_months||[]).join(",")} onChange={e=>setSettings({...settings,travel_months:e.target.value.split(",").map((v:string)=>Number(v.trim())).filter((v:number)=>v>=1&&v<=12)})}/></label><label>Date flexibility days<input type="number" value={settings.date_flexibility_days??0} onChange={e=>setSettings({...settings,date_flexibility_days:+e.target.value})}/></label><label>Nonstop preference<select value={settings.nonstop_preference||"any"} onChange={e=>setSettings({...settings,nonstop_preference:e.target.value})}><option value="any">Any</option><option value="prefer">Prefer</option><option value="require">Require</option></select></label><label>Hotel tier<select value={settings.hotel_tier||"any"} onChange={e=>setSettings({...settings,hotel_tier:e.target.value})}><option value="any">Any</option><option value="budget">Budget</option><option value="midscale">Midscale</option><option value="upscale">Upscale</option><option value="luxury">Luxury</option></select></label><label>Default travel class<select value={settings.default_travel_class||"economy"} onChange={e=>setSettings({...settings,default_travel_class:e.target.value})}><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></label><label>General travel preferences<input value={settings.general_preferences?.notes||""} onChange={e=>setSettings({...settings,general_preferences:{...(settings.general_preferences||{}),notes:e.target.value}})} placeholder="Parks, cafés, relaxed pace…"/></label><label>Adults<input type="number" min="1" max="12" value={profile.adults??2} onChange={e=>setProfile({...profile,adults:+e.target.value})}/></label><label>Children<input type="number" min="0" max="10" value={profile.children??0} onChange={e=>setProfile({...profile,children:+e.target.value})}/></label><label>Child ages<input value={(profile.child_ages||[]).join(",")} onChange={e=>setProfile({...profile,child_ages:e.target.value.split(",").filter(Boolean).map((v:string)=>Number(v.trim()))})}/></label><label>Rooms<input type="number" min="1" max="8" value={profile.rooms??1} onChange={e=>setProfile({...profile,rooms:+e.target.value})}/></label><label>Preferred occupancy<input value={profile.preferred_occupancy||"unspecified"} onChange={e=>setProfile({...profile,preferred_occupancy:e.target.value})}/></label><button className="primary">Save settings</button></form>}</section>
- <section className="panel admin"><div><small>CONTROL PLANE</small><h2>Administrator access</h2><p className="muted">Password is held only in page memory and sent to the API; it is not saved in browser storage.</p>{createdShare&&<p className="share-result">Referral code: <b>{createdShare}</b></p>}</div>{admin?<><button onClick={makeShare} disabled={!trip}>Create read-only share code</button><button onClick={logout}>Sign out</button></>:<form onSubmit={login}><input value={username} onChange={e=>setUsername(e.target.value)} aria-label="Username"/><input type="password" value={password} onChange={e=>setPassword(e.target.value)} aria-label="Password" placeholder="Password"/><button className="primary">Sign in</button></form>}</section>
- <footer>ARES · Indicative observations, not live availability or a booking guarantee.</footer></section></main>;
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+
+const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+
+type Destination = {
+  id: string;
+  canonical_name: string;
+  country_name?: string | null;
+  image_url?: string | null;
+  destination_airport?: string | null;
+  lowest_observed_price?: number | null;
+  fare_currency?: string | null;
+  observed_departure_date?: string | null;
+  observed_return_date?: string | null;
+  fare_found_at?: string | null;
+  fare_provider?: string | null;
+  observation_count: number;
+  latest_retrieved_at?: string | null;
+  has_observed_fare: boolean;
+};
+
+type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
+
+type Snapshot = {
+  origin_airport: string;
+  total_destinations: number;
+  destinations_with_fares: number;
+  destinations_without_fares: number;
+  last_refresh_at?: string | null;
+  items: Destination[];
+};
+
+function formatPrice(value: number, currency = "INR") {
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(value);
+  } catch {
+    return currency + " " + Math.round(value).toLocaleString("en-IN");
+  }
+}
+
+function formatDate(value?: string | null) {
+  if (!value) return "Date not supplied";
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : parsed.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function formatTimestamp(value?: string | null) {
+  if (!value) return "No fare refresh recorded";
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : parsed.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export default function Home() {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [sort, setSort] = useState<"price" | "name" | "freshness">("price");
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [adminChecked, setAdminChecked] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [adminError, setAdminError] = useState("");
+  const [refreshJob, setRefreshJob] = useState<RefreshJob | null>(null);
+  const [refreshBusy, setRefreshBusy] = useState(false);
+
+  const load = useCallback(async (selectedSort: string) => {
+    setLoading(true);
+    try {
+      const response = await fetch(API + "/api/discover?limit=1000&sort=" + selectedSort, {
+        cache: "no-store",
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Could not load the destination snapshot.");
+      setSnapshot(body as Snapshot);
+      setError("");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load(sort);
+    const timer = window.setInterval(() => void load(sort), 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [load, sort]);
+
+  const loadLatestRefresh = useCallback(async () => {
+    const response = await fetch(API + "/api/global-fare-refresh/latest", { credentials: "include", cache: "no-store" });
+    if (!response.ok) return;
+    const body = await response.json();
+    setRefreshJob(body.job || null);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(API + "/api/admin/session", { credentials: "include", cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { authenticated: false })
+      .then(async (body) => {
+        if (!active) return;
+        setAdmin(!!body.authenticated);
+        if (body.authenticated) await loadLatestRefresh();
+      })
+      .catch(() => undefined)
+      .finally(() => { if (active) setAdminChecked(true); });
+    return () => { active = false; };
+  }, [loadLatestRefresh]);
+
+  useEffect(() => {
+    if (!admin || !refreshJob || !["queued", "running"].includes(refreshJob.status)) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const response = await fetch(API + "/api/global-fare-refresh/" + refreshJob.id, { credentials: "include", cache: "no-store" });
+        if (!response.ok) return;
+        const body = await response.json();
+        setRefreshJob(body);
+        if (!["queued", "running"].includes(body.status)) {
+          setRefreshBusy(false);
+          await load(sort);
+        }
+      } catch { /* The next poll retries transient network errors. */ }
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [admin, refreshJob?.id, refreshJob?.status, load, sort]);
+
+  const signIn = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAdminError("");
+    try {
+      const response = await fetch(API + "/api/admin/session", {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Administrator sign-in failed.");
+      setAdmin(true); setPassword(""); await loadLatestRefresh();
+    } catch (err) { setAdminError((err as Error).message); }
+  };
+
+  const startRefresh = async () => {
+    setRefreshBusy(true); setAdminError("");
+    try {
+      const response = await fetch(API + "/api/global-fare-refresh", { method: "POST", credentials: "include" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Could not queue the global fare refresh.");
+      setRefreshJob({ id: body.job_id, status: body.status, progress_message: "Waiting for fare refresh worker" });
+    } catch (err) { setAdminError((err as Error).message); setRefreshBusy(false); }
+  };
+
+  const signOut = async () => {
+    await fetch(API + "/api/admin/session", { method: "DELETE", credentials: "include" }).catch(() => undefined);
+    setAdmin(false); setRefreshJob(null);
+  };
+
+  const destinations = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return (snapshot?.items || []).filter((item) =>
+      !needle ||
+      item.canonical_name.toLocaleLowerCase().includes(needle) ||
+      (item.country_name || "").toLocaleLowerCase().includes(needle)
+    );
+  }, [snapshot, query]);
+
+  return (
+    <main className="shell">
+      <aside className="rail">
+        <div className="brand"><b>A</b><span><strong>ARES</strong><small>TRAVEL FARE RADAR</small></span></div>
+        <nav><button className="active">◈ Discover</button></nav>
+        <small className="rail-note">GLOBAL SNAPSHOT<br />ORIGIN: BLR</small>
+      </aside>
+      <section className="main">
+        <header>
+          <div><small>YOUR NEXT JOURNEY STARTS HERE</small><h1>Where can you go?</h1></div>
+          <span className="pill good">BLR · INR</span>
+        </header>
+
+        <section className="panel admin-panel">
+          <div className="heading"><div><small>DATA OPERATIONS</small><h2>Global fare refresh</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
+          {!adminChecked ? <p className="muted">Checking administrator session…</p> : admin ? (
+            <>
+              <div className="actions">
+                <button className="primary" onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
+                  {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh all BLR fares"}
+                </button>
+                <button onClick={signOut}>Sign out</button>
+              </div>
+              {refreshJob && <div className="refresh-status"><b>{refreshJob.status.replaceAll("_", " ")}</b><p className="muted">{refreshJob.progress_message || "No progress details"}</p>{refreshJob.error_message && <p className="message error">{refreshJob.error_message}</p>}{refreshJob.summary && <small>{refreshJob.summary.routes_fetched ?? 0} routes · {refreshJob.summary.observations_inserted ?? 0} observations inserted · {(refreshJob.summary.errors || []).length} route errors</small>}</div>}
+            </>
+          ) : (
+            <form className="admin-login" onSubmit={signIn}>
+              <label>Admin username<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required /></label>
+              <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
+              <button className="primary" type="submit">Sign in to refresh</button>
+              <small>Administrator authentication is required to trigger provider requests.</small>
+            </form>
+          )}
+          {adminError && <div className="message error">{adminError}</div>}
+        </section>
+
+        <section className="panel">
+          <div className="heading">
+            <div><small>GLOBAL DESTINATION SNAPSHOT</small><h2>Explore indicative airfares</h2></div>
+            <span>{snapshot?.total_destinations ?? "—"} destinations</span>
+          </div>
+          <p className="muted">A continuously refreshed view of destinations from Bengaluru. No trip creation, travel dates or passenger details required.</p>
+          <div className="snapshot-stats">
+            <article><small>DESTINATIONS</small><strong>{snapshot?.total_destinations ?? "—"}</strong></article>
+            <article><small>WITH OBSERVED FARES</small><strong>{snapshot?.destinations_with_fares ?? "—"}</strong></article>
+            <article><small>WITHOUT FARE DATA</small><strong>{snapshot?.destinations_without_fares ?? "—"}</strong></article>
+          </div>
+          <div className="actions">
+            <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" /></label>
+            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="price">Lowest observed fare</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
+            <button onClick={() => void load(sort)} disabled={loading}>{loading ? "Loading…" : "Refresh snapshot"}</button>
+          </div>
+          <p className="muted">Last data import: {formatTimestamp(snapshot?.last_refresh_at)}</p>
+          {error && <div className="message error">{error}</div>}
+        </section>
+
+        <section className="panel">
+          <div className="heading"><div><small>FROM BENGALURU · BLR</small><h2>Destination opportunities</h2></div><span>{destinations.length} shown</span></div>
+          {loading && !snapshot && <div className="empty">Loading the latest destination snapshot…</div>}
+          {!loading && !error && destinations.length === 0 && <div className="empty">No destinations match your search.</div>}
+          <div className="cards">
+            {destinations.map((destination) => (
+              <article key={destination.id}>
+                {destination.image_url && <img className="destination-image" src={destination.image_url} alt={destination.canonical_name} loading="lazy" />}
+                <small>{destination.country_name || "DESTINATION"}{destination.destination_airport ? " · " + destination.destination_airport : ""}</small>
+                <h3>{destination.canonical_name}</h3>
+                {destination.has_observed_fare && destination.lowest_observed_price != null ? (
+                  <>
+                    <div className="fare">{formatPrice(destination.lowest_observed_price, destination.fare_currency || "INR")}</div>
+                    <p className="muted">Lowest observed return fare</p>
+                    <p className="muted">Observed departure: {formatDate(destination.observed_departure_date)}{destination.observed_return_date ? " – " + formatDate(destination.observed_return_date) : ""}</p>
+                    <p className="muted">{destination.observation_count} cached observation{destination.observation_count === 1 ? "" : "s"} · last imported {formatTimestamp(destination.latest_retrieved_at)}</p>
+                    <small>Source: {destination.fare_provider || "Provider not specified"}</small>
+                  </>
+                ) : (
+                  <><div className="fare unavailable">No fare observed yet</div><p className="muted">ARES has no qualifying cached fare for this destination from BLR. This does not mean flights are unavailable.</p></>
+                )}
+              </article>
+            ))}
+          </div>
+          <p className="muted">All prices are indicative historical observations, not live quotes or guaranteed availability. The displayed lowest fare is tied to its observed departure date; it is not a date-independent price promise.</p>
+        </section>
+        <footer>ARES · Global destination and fare intelligence · Origin fixed to BLR for Phase 1.</footer>
+      </section>
+    </main>
+  );
 }

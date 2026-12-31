@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
 from ares.sync import SyncManager
+from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import load_destination_catalog
 from ares.identity import normalize_name
 from ares.database import connect_database, execute_script, is_remote_database, database_target_from_env
@@ -278,6 +279,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"destinations_processed":len(scores),"destinations_scored":sum(x.desirability_score is not None for x in scores),"score_version":version}
         handlers["scoring"] = score_handler
     app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
+    app.state.global_fare_refresh_manager = GlobalFareRefreshManager(db_path)
 
     def _session_hash(session_id: str) -> str:
         return hashlib.sha256(session_id.encode("utf-8")).hexdigest()
@@ -716,6 +718,96 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 r["catalogue_rank"]=ranks.get(key)
                 r["catalogue_segment"]=segments.get(key)
             return {"trip_id":trip_id,"total":len(catalog),"available":len(rows),"limit":limit,"offset":offset,"sort":sort,"items":rows}
+
+    @app.get("/api/discover")
+    def global_discover(limit: int = Query(default=500, ge=1, le=1000),
+                        offset: int = Query(default=0, ge=0),
+                        sort: str = Query(default="price", pattern="^(price|name|freshness)$")):
+        """Return the global BLR-origin destination fare snapshot; no trip context required."""
+        origin_airport = "BLR"
+        with connect() as c:
+            total = one(c, "SELECT COUNT(*) AS n FROM destination")["n"]
+            priced = one(c, """SELECT COUNT(DISTINCT destination_id) AS n
+                FROM cached_fare_observation
+                WHERE origin_airport=? AND price>0""", (origin_airport,))["n"]
+            order_by = {
+                "price": "CASE WHEN lowest_observed_price IS NULL THEN 1 ELSE 0 END, lowest_observed_price ASC, canonical_name COLLATE NOCASE ASC",
+                "name": "canonical_name COLLATE NOCASE ASC",
+                "freshness": "CASE WHEN latest_retrieved_at IS NULL THEN 1 ELSE 0 END, latest_retrieved_at DESC, canonical_name COLLATE NOCASE ASC",
+            }[sort]
+            rows = many(c, f"""SELECT d.id,d.canonical_name,d.country_name,d.country_code,
+                d.latitude,d.longitude,d.image_url,d.airport_codes_json,
+                (SELECT cf.destination_airport FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS destination_airport,
+                (SELECT cf.price FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS lowest_observed_price,
+                (SELECT cf.currency FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_currency,
+                (SELECT cf.depart_date FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_departure_date,
+                (SELECT cf.return_date FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS observed_return_date,
+                (SELECT cf.found_at FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_found_at,
+                (SELECT cf.provider FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0
+                 ORDER BY cf.price ASC,cf.found_at DESC LIMIT 1) AS fare_provider,
+                (SELECT COUNT(*) FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=? AND cf.price>0) AS observation_count,
+                (SELECT MAX(cf.retrieved_at) FROM cached_fare_observation cf
+                 WHERE cf.destination_id=d.id AND cf.origin_airport=?) AS latest_retrieved_at
+                FROM destination d ORDER BY {order_by} LIMIT ? OFFSET ?""",
+                (origin_airport,)*8 + (origin_airport, limit, offset))
+            for row in rows:
+                row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
+                row["has_observed_fare"] = row["lowest_observed_price"] is not None
+            latest_refresh = one(c, """SELECT MAX(retrieved_at) AS refreshed_at
+                FROM cached_fare_observation WHERE origin_airport=?""", (origin_airport,))
+            return {
+                "origin_airport": origin_airport,
+                "currency_default": "INR",
+                "total_destinations": total,
+                "destinations_with_fares": priced,
+                "destinations_without_fares": max(0, total - priced),
+                "last_refresh_at": latest_refresh["refreshed_at"] if latest_refresh else None,
+                "sort": sort,
+                "limit": limit,
+                "offset": offset,
+                "price_semantics": "Lowest positive cached fare observed for this route; not a live quote or guaranteed availability. Departure and return dates are the dates attached to that observation.",
+                "items": rows,
+            }
+
+    @app.post("/api/global-fare-refresh", status_code=202)
+    def start_global_fare_refresh(_auth: bool = Depends(require_sync_auth)):
+        """Queue the BLR global fare-cache refresh; no trip is created or required."""
+        try:
+            job_id = app.state.global_fare_refresh_manager.enqueue()
+        except RuntimeError as exc:
+            message = str(exc)
+            if message.startswith("global_fare_refresh_already_active:"):
+                active_id = message.split(":", 1)[1]
+                raise HTTPException(409, "A global fare refresh is already queued or running",
+                                    headers={"X-Active-Fare-Refresh-Job": active_id})
+            raise HTTPException(503, message)
+        return {"job_id": job_id, "origin_airport": "BLR", "status": "queued",
+                "status_url": f"/api/global-fare-refresh/{job_id}"}
+
+    @app.get("/api/global-fare-refresh/latest")
+    def latest_global_fare_refresh(_auth: bool = Depends(require_sync_auth)):
+        return {"job": app.state.global_fare_refresh_manager.latest()}
+
+    @app.get("/api/global-fare-refresh/{job_id}")
+    def get_global_fare_refresh(job_id: str, _auth: bool = Depends(require_sync_auth)):
+        job = app.state.global_fare_refresh_manager.get(job_id)
+        if not job:
+            raise HTTPException(404, "Global fare refresh job not found")
+        return job
 
     @app.get("/api/destinations/{destination_id}")
     def destination_detail(destination_id: str):
@@ -1521,6 +1613,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     @app.on_event("shutdown")
     def shutdown_sync_manager():
         app.state.sync_manager.shutdown(wait=True)
+        app.state.global_fare_refresh_manager.shutdown(wait=True)
 
     return app
 
