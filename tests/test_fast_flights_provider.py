@@ -106,6 +106,22 @@ class FastFlightsProviderTests(unittest.TestCase):
                 return_date="2027-04-12", adults=1, children=0,
             )
 
+    def test_infant_seat_and_lap_counts_are_passed_to_provider(self):
+        library = FakeLibrary([])
+        FastFlightsClient(library=library).search_round_trip(
+            origin="BLR", destination="BKK", outbound_date="2027-04-12",
+            return_date="2027-04-18", adults=1, children=0,
+            infants_in_seat=1, infants_on_lap=0,
+        )
+        self.assertEqual(library.query_args["passengers"].infants_in_seat, 1)
+        self.assertEqual(library.query_args["passengers"].infants_on_lap, 0)
+        with self.assertRaises(ValueError):
+            FastFlightsClient(library=library).search_round_trip(
+                origin="BLR", destination="BKK", outbound_date="2027-04-12",
+                return_date="2027-04-18", adults=1, children=0,
+                infants_on_lap=2,
+            )
+
     def test_invalid_provider_timestamp_is_rejected(self):
         broken = SimpleNamespace(
             from_airport=airport("BLR"), to_airport=airport("BKK"),
