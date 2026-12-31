@@ -294,3 +294,12 @@ python -m unittest discover -s tests -p 'test_turso_live.py' -v
 ```
 
 The test verifies that each remote connection enables foreign-key enforcement and that multi-statement transactions commit and roll back as expected. It creates uniquely named temporary tables and drops them on completion. The normal CI suite skips this test when the dedicated test URL is not configured; a passing mocked-driver test is not a substitute for this live check.
+
+
+### Maintained visa source registry and due rechecks (v1.17)
+
+F7 now supports an operator-curated registry of official source URLs keyed by passport nationality (ISO alpha-3) and destination country (ISO alpha-2). Add a registry entry from the legacy visa panel after independently verifying the issuing authority and exact official hostname. The host must be present in the backend-only `ARES_VISA_OFFICIAL_HOSTS` allowlist. Registry entries store source authority/type, URL, hostname, enabled state, recheck interval (1–8,760 hours), and last retrieval outcome. ARES does not seed or guess government URLs, nationality-specific policy, or country mappings.
+
+The protected `POST /api/trips/{trip_id}/visa/source-observations/recheck-due` endpoint checks registered entries matching the trip's destination country and requested passport nationality whose interval has elapsed. It fetches the registered URL without requiring the operator to re-enter it, records an immutable source observation linked to its registry entry, and updates the last-check timestamp/status even on failure. A second call before the interval expires returns no due sources. The panel exposes this as **Recheck due registered sources**. The endpoint is operator-triggered; it is not a background scheduler or automatic legal-policy update. The default interval is seven days and can be configured per entry.
+
+Registry and capture APIs are administrator-protected. Captured source text remains untrusted evidence and does not update visa assessments. Operators must review source changes and separately save passport-specific policy snapshots. A fetch success only confirms that a page was retrieved; it does not prove the page's legal authority, applicability or correctness.
