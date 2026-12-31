@@ -137,6 +137,8 @@ class LiveFlightSearchRequest(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
     travel_class: str = Field(default="economy", pattern="^(economy|premium_economy|business|first)$")
     max_results: int = Field(default=10, ge=1, le=20)
+    infants_in_seat: int = Field(default=0, ge=0, le=9)
+    infants_on_lap: int = Field(default=0, ge=0, le=9)
 
 
 class VisaAssessmentCreate(BaseModel):
@@ -1497,8 +1499,21 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 destination_airport = airport_codes[0]
                 if len(destination_airport) != 3:
                     raise HTTPException(422, "Destination's primary airport mapping is invalid")
-                if int(trip["adults"]) + int(trip["children"]) > 9:
+                total_children = int(trip["children"])
+                infant_count = body.infants_in_seat + body.infants_on_lap
+                if infant_count > total_children:
+                    raise HTTPException(422, "Infant passenger counts cannot exceed the saved child count")
+                child_ages = _json(trip.get("child_ages_json"), [])
+                under_two_count = sum(
+                    1 for age in child_ages
+                    if isinstance(age, int) and not isinstance(age, bool) and 0 <= age < 2
+                ) if isinstance(child_ages, list) else 0
+                if under_two_count > infant_count:
+                    raise HTTPException(422, "This trip includes a child under 2. Specify whether each infant travels in a seat or on an adult's lap.")
+                if int(trip["adults"]) + total_children > 9:
                     raise HTTPException(422, "fast-flights supports at most 9 passengers; this trip's party is larger")
+                if body.infants_on_lap > int(trip["adults"]):
+                    raise HTTPException(422, "There must be at least one adult per infant travelling on a lap")
 
                 recent_rows = many(c, """SELECT requested_at,metadata_json FROM api_call_log
                     WHERE provider='fast_flights' AND trip_search_id=?
@@ -1536,7 +1551,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 offers = client.search_round_trip(
                     origin=trip["origin_airport"], destination=destination_airport,
                     outbound_date=trip["outbound_date"], return_date=trip["return_date"],
-                    adults=int(trip["adults"]), children=int(trip["children"]),
+                    adults=int(trip["adults"]),
+                    children=total_children - infant_count,
+                    infants_in_seat=body.infants_in_seat,
+                    infants_on_lap=body.infants_on_lap,
                     currency=trip["currency"], travel_class=body.travel_class,
                     max_results=body.max_results,
                 )
@@ -1561,7 +1579,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 "request_key": request_key,
                 "result_count": len(offers),
                 "travel_class": body.travel_class,
-                "passengers": {"adults": int(trip["adults"]), "children": int(trip["children"])},
+                "passengers": {
+                    "adults": int(trip["adults"]),
+                    "children": total_children - infant_count,
+                    "infants_in_seat": body.infants_in_seat,
+                    "infants_on_lap": body.infants_on_lap,
+                },
                 "timestamp_semantics": "Google Flights local wall-clock values; timezone offset not supplied by fast-flights",
                 "provider_note": "Scraped Google Flights data; fares and schedules are indicative and may change.",
             }
