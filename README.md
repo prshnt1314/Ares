@@ -257,9 +257,11 @@ Important data limitations:
 - This is scraped Google Flights data, not an official Google or airline API. Requests can be blocked, challenged, rate-limited or broken by upstream page changes. A provider error is not evidence that no flights exist.
 - A successful empty result means only that this provider returned no options for that request; it is not a universal availability conclusion.
 - The package returns airport-local date/time values without UTC offsets. ARES stores those timestamps as naive local wall-clock values; F6 elapsed-time and destination-window calculations remain unknown until a separately verified airport-timezone enrichment is available.
-- The provider's returned price scope is not independently established as a per-person or full-party total. ARES marks it `provider_unspecified` and `unverified`; do not use it as a verified full-party F4 cost without further fare validation.
+- Each price is stored as the round-trip total for the whole party (`round_trip_total`), so F4 flight cost can use it. This was checked live on one route (BLR-BKK, 31 December 2026): the price for four travellers was exactly four times the one-adult price. Prices stay `unverified`, because the airline's checkout price can differ. Searches saved before this change keep `provider_unspecified` and are not used for F4.
+- ARES reads both of Google's result lists, because fast-flights 3.1.0 reads only the second and so misses most nonstop flights. Results without a price are left out and counted in `skipped_unpriced`; unreadable ones are counted in `skipped_unreadable`.
+- Google can block cloud servers. ARES then reports a provider error, never an empty result.
 - Baggage allowance, self-transfer status, terminal changes and overnight-connection status are not inferred from the search result. They remain unknown unless separately evidenced.
-- Return-leg segments are stored only when the provider actually returns them. A missing return leg is not synthesized.
+- Round-trip searches currently return outbound flights only. Return-leg segments are stored only when the provider actually returns them. A missing return leg is not synthesized.
 - This endpoint is an on-demand operator action, not a background refresh. Review airline booking conditions and the final checkout price before purchase.
 
 A mock-based test suite covers query construction, segment grouping, validation, persistence, disabled mode, empty results and request throttling. CI does not make live Google requests. For a controlled live smoke test, enable the setting on a non-production deployment and submit one request for a destination with a known airport mapping.

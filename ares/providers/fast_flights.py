@@ -10,6 +10,7 @@ import json
 import os
 from dataclasses import dataclass
 from datetime import datetime
+from types import SimpleNamespace
 from typing import Any, Callable
 
 
@@ -58,15 +59,26 @@ class LiveFlightOffer:
     legs: list[NormalizedFlightLeg]
     stops: int | None
     total_duration_minutes: int | None
-    quote_scope: str = "provider_unspecified"
+    # Google Flights quotes one price for the whole party and, on a round-trip
+    # search, for both directions (checked live on BLR-BKK, 31 December 2026).
+    quote_scope: str = "round_trip_total"
     price_confidence: str = "unverified"
+
+
+class LiveFlightResults(list):
+    """Priced offers, with counts of the provider results that were left out."""
+
+    def __init__(self, offers=(), skipped_unpriced: int = 0, skipped_unreadable: int = 0):
+        super().__init__(offers)
+        self.skipped_unpriced = skipped_unpriced
+        self.skipped_unreadable = skipped_unreadable
 
 
 class FastFlightsClient:
     """Thin adapter around fast-flights 3.x, with an injectable library for tests."""
 
     PROVIDER = "fast_flights"
-    PARSER_VERSION = "fast-flights-3.x-v1"
+    PARSER_VERSION = "ares-google-flights-v2"
 
     def __init__(self, library=None, proxy: str | None = None):
         self._library = library
@@ -82,6 +94,67 @@ class FastFlightsClient:
                 ) from exc
             self._library = fast_flights
         return self._library
+
+    @staticmethod
+    def _result_groups(html: str) -> list[list]:
+        """Return Google's two result lists: its top flights, then the others.
+
+        fast-flights 3.1.0 reads only the second list, which leaves out most
+        nonstop flights, and fails on the whole page when one result has no
+        price. ARES therefore uses the package to build and send the search and
+        reads the returned page itself.
+        """
+        from selectolax.lexbor import LexborHTMLParser
+
+        script = LexborHTMLParser(html).css_first(r"script.ds\:1")
+        if script is None:
+            raise FastFlightsProviderError(
+                "Google returned a page without flight data; it may have blocked the request"
+            )
+        try:
+            data = script.text().split("data:", 1)[1].rsplit(",", 1)[0]
+            payload = json.loads(data)
+        except (IndexError, ValueError) as exc:
+            raise FastFlightsProviderError("Google returned flight data ARES cannot read") from exc
+        if not isinstance(payload, list) or len(payload) < 4:
+            raise FastFlightsProviderError(
+                "Google returned a page without flight results; it may have limited the request"
+            )
+        return [
+            group[0] if isinstance(group, list) and group and isinstance(group[0], list) else []
+            for group in (payload[2], payload[3])
+        ]
+
+    @staticmethod
+    def _price(item: Any) -> float | None:
+        """Return the result's price, or None when Google supplied none."""
+        try:
+            price = item[1][0][1]
+        except (IndexError, TypeError):
+            return None
+        if price is None:
+            return None
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price < 0:
+            raise FastFlightsProviderError("Google returned an invalid price")
+        return float(price)
+
+    @classmethod
+    def _raw_segment(cls, raw: Any) -> NormalizedFlightSegment:
+        def clock(value):
+            # Google omits zero components: [8] is 08:00 and [None, 31] is 00:31.
+            padded = [*(value or []), None, None]
+            return (padded[0] or 0, padded[1] or 0)
+
+        try:
+            return cls._segment(SimpleNamespace(
+                from_airport=SimpleNamespace(code=raw[3]),
+                to_airport=SimpleNamespace(code=raw[6]),
+                departure=SimpleNamespace(date=raw[20], time=clock(raw[8])),
+                arrival=SimpleNamespace(date=raw[21], time=clock(raw[10])),
+                duration=raw[11], plane_type=raw[17],
+            ))
+        except (IndexError, TypeError) as exc:
+            raise FastFlightsProviderError("Google returned an unreadable flight segment") from exc
 
     @staticmethod
     def _timestamp(value: Any) -> str:
@@ -176,7 +249,7 @@ class FastFlightsClient:
         currency: str = "INR",
         travel_class: str = "economy",
         max_results: int = 10,
-    ) -> list[LiveFlightOffer]:
+    ) -> LiveFlightResults:
         origin = origin.strip().upper()
         destination = destination.strip().upper()
         if len(origin) != 3 or len(destination) != 3 or origin == destination:
@@ -216,31 +289,25 @@ class FastFlightsClient:
             currency=currency.lower(),
         )
         try:
-            results = lib.get_flights(query, proxy=self.proxy)
-            offers = []
-            for index, result in enumerate(list(results)[:max_results]):
-                raw_segments = [
-                    self._segment(item) for item in (getattr(result, "flights", None) or [])
-                ]
+            groups = self._result_groups(lib.fetch_flights_html(query, proxy=self.proxy))
+            offers, seen = [], set()
+            unpriced = unreadable = 0
+            for item in (item for group in groups for item in group):
+                try:
+                    price = self._price(item)
+                    if price is None:
+                        unpriced += 1
+                        continue
+                    raw_segments = [self._raw_segment(raw) for raw in item[0][2]]
+                    if not raw_segments:
+                        raise FastFlightsProviderError("Google returned a result without flights")
+                    airlines = [str(name) for name in (item[0][1] or [])]
+                except (FastFlightsProviderError, IndexError, TypeError):
+                    # One damaged result must not hide the readable ones.
+                    unreadable += 1
+                    continue
                 legs = self._group_legs(raw_segments, origin, destination)
-                airlines = [
-                    str(item) for item in (getattr(result, "airlines", None) or [])
-                ]
-                price = getattr(result, "price", None)
-                if price is not None:
-                    try:
-                        price = float(price)
-                    except (TypeError, ValueError) as exc:
-                        raise FastFlightsProviderError("fast-flights returned an invalid price") from exc
-                    if price < 0:
-                        raise FastFlightsProviderError("fast-flights returned a negative price")
                 durations = [leg.duration_minutes for leg in legs]
-                total_duration = (
-                    sum(durations) if durations and all(x is not None for x in durations) else None
-                )
-                stops = sum(
-                    max(0, len(leg.segments) - 1) for leg in legs
-                ) if legs else None
                 fingerprint = {
                     "origin": origin, "destination": destination,
                     "price": price, "currency": currency.upper(),
@@ -248,21 +315,28 @@ class FastFlightsClient:
                     "legs": [
                         {"type": leg.leg_type, "segments": leg.segments} for leg in legs
                     ],
-                    "result_index": index,
                 }
                 key = hashlib.sha256(
                     json.dumps(fingerprint, sort_keys=True, separators=(",", ":")).encode()
                 ).hexdigest()
+                if key in seen:
+                    continue
+                seen.add(key)
                 offers.append(LiveFlightOffer(
                     provider_option_key=key,
                     quoted_total=price,
                     currency=currency.upper(),
                     airlines=airlines,
                     legs=legs,
-                    stops=stops,
-                    total_duration_minutes=total_duration,
+                    stops=sum(max(0, len(leg.segments) - 1) for leg in legs) if legs else None,
+                    total_duration_minutes=(
+                        sum(durations) if durations and all(x is not None for x in durations) else None
+                    ),
                 ))
-            return offers
+            if unreadable and not offers:
+                raise FastFlightsProviderError("Google returned results, but ARES could not read any of them")
+            offers.sort(key=lambda offer: offer.quoted_total)
+            return LiveFlightResults(offers[:max_results], unpriced, unreadable)
         except FastFlightsProviderError:
             raise
         except Exception as exc:
