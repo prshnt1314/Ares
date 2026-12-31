@@ -29,6 +29,11 @@ class PersistentAdminSecurityTests(unittest.TestCase):
         self.env.stop()
         self.tmp.cleanup()
 
+    def test_health_reports_argon2_session_authentication_as_configured(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["sync_auth_configured"])
+
     def test_admin_session_survives_new_app_instance_and_logout_revokes_it(self):
         login = self.client.post("/api/admin/session", json={"username":"admin","password":"test-password-strong"})
         self.assertEqual(login.status_code, 200, login.text)
