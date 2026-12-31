@@ -110,3 +110,6 @@
 
 .visa-registry-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .visa-registry-actions .visa-entry-note{flex-basis:100%}
+.visa-answer{display:grid;gap:4px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#f8faf9;font-size:11px;line-height:1.5}
+.visa-answer b{font-size:12px}.visa-answer .visa-alert{color:#80521d;font-weight:700}
+.visa-answer summary{cursor:pointer;color:var(--muted)}.visa-answer details p{margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}.visa-answer a{color:#245f8b;text-decoration:underline}

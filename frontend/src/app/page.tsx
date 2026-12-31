@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import FareCalendar from "./FareCalendar";
+import VisaAnswer, { type VisaTableAnswer } from "./VisaAnswer";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
@@ -21,6 +22,7 @@ type Destination = {
   observation_count: number;
   latest_retrieved_at?: string | null;
   has_observed_fare: boolean;
+  visa?: VisaTableAnswer | null;
 };
 
 type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
@@ -253,6 +255,7 @@ export default function Home() {
                 ) : (
                   <><div className="fare unavailable">No fare observed yet</div><p className="muted">ARES has no qualifying cached fare for this destination from BLR. This does not mean flights are unavailable.</p></>
                 )}
+                <VisaAnswer answer={destination.visa} />
                 <button className="calendar-toggle" onClick={() => setCalendarDestination(calendarDestination === destination.id ? null : destination.id)}>{calendarDestination === destination.id ? "Hide fare calendar" : "View fare calendar"}</button>
                 {calendarDestination === destination.id && <FareCalendar destinationId={destination.id} destinationName={destination.canonical_name} />}
               </article>

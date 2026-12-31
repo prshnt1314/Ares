@@ -17,6 +17,7 @@ from ares.sync import SyncManager
 from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import backfill_country_codes, load_destination_catalog
 from ares.identity import normalize_name
+from ares.visa_table import PASSPORT, visa_answer
 from ares.visa_sources import fetch_official_source, VisaSourceFetchError
 from ares.database import add_missing_columns, connect_database, execute_script, is_remote_database, database_target_from_env
 from fastapi.middleware.cors import CORSMiddleware
@@ -853,6 +854,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for row in rows:
                 row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
                 row["has_observed_fare"] = row["lowest_observed_price"] is not None
+                row["visa"] = visa_answer(row["country_code"], row["country_name"], row["observed_departure_date"])
             latest_refresh = one(c, """SELECT MAX(retrieved_at) AS refreshed_at
                 FROM cached_fare_observation WHERE origin_airport=?""", (origin_airport,))
             return {
@@ -1365,7 +1367,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 nationality = ((settings or {}).get("passport_nationality") or "").upper()
             if nationality and (len(nationality) != 3 or not nationality.isalpha()):
                 raise HTTPException(422, "passport_nationality must be a three-letter country code")
-            destinations = many(c, """SELECT DISTINCT d.id AS destination_id,d.canonical_name,d.country_name
+            destinations = many(c, """SELECT DISTINCT d.id AS destination_id,d.canonical_name,d.country_name,d.country_code
                 FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
                 WHERE sd.trip_search_id=? ORDER BY d.canonical_name""", (trip_id,))
             items = []
@@ -1413,6 +1415,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 items.append({**dest,
                     "passport_nationality": nationality or None,
                     "assessment": row,
+                    "table_answer": visa_answer(dest["country_code"], dest["country_name"], trip.get("outbound_date"))
+                        if nationality in ("", PASSPORT) else None,
                     "freshness": freshness,
                     "freshness_window_days": freshness_days,
                     "days_until_departure": days_until_departure,

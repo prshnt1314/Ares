@@ -13,6 +13,8 @@ test("Discover renders backend data and opens an observed fare calendar", async 
   await expect(page.getByRole("heading", { name: "Bali" })).toBeVisible();
   await expect(page.getByText("₹18,500", { exact: true }).first()).toBeVisible();
 
+  await expect(page.getByText("Visa on arrival", { exact: true })).toBeVisible();
+
   await page.getByRole("button", { name: "View fare calendar" }).click();
   await expect(page.getByText("OBSERVED FARE CALENDAR")).toBeVisible();
   await expect(page.getByText(/1 of \d+ days have stored fares/)).toBeVisible();
