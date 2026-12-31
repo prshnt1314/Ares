@@ -41,6 +41,7 @@ class GlobalFareCoverageTests(unittest.TestCase):
         execute_script(conn, (ROOT / "schema.sql").read_text(encoding="utf-8"))
         for dest_id, name, airport in (
             ("dest_singapore", "Singapore", "SIN"),
+            ("dest_singapore_alt", "Singapore Island", "SIN"),
             ("dest_bali", "Bali", "DPS"),
             ("dest_bangkok", "Bangkok", "BKK"),
         ):
@@ -76,6 +77,10 @@ class GlobalFareCoverageTests(unittest.TestCase):
             self.assertEqual(conn.execute(
                 "SELECT COUNT(*) FROM cached_fare_observation"
             ).fetchone()[0], 1)
+            self.assertEqual(conn.execute(
+                """SELECT COUNT(*) FROM cached_fare_destination_map
+                   WHERE destination_id IN ('dest_singapore','dest_singapore_alt')"""
+            ).fetchone()[0], 2)
 
     def test_recently_checked_routes_are_not_requested_again(self):
         client = FakeClient()
