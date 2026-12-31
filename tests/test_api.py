@@ -71,6 +71,57 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(mapped['lowest_observed_price'],18500)
         self.assertEqual(mapped['destination_airport'],'DPS')
 
+    def test_destination_fare_calendar_returns_observed_dates_and_explicit_gaps(self):
+        import sqlite3
+        c=sqlite3.connect(self.db)
+        c.execute("""INSERT INTO destination
+            (id,canonical_name,country_name,country_code,airport_codes_json,created_at,updated_at)
+            VALUES ('dest_bali','Bali','Indonesia','ID','["DPS"]','2026-12-31','2026-12-31')""")
+        rows = (
+            ("fare_1","2027-02-10","2027-02-17",18500,0,7,"2026-12-30T10:00:00+00:00","2026-12-31T01:00:00+00:00"),
+            ("fare_2","2027-02-10","2027-02-17",18000,0,7,"2026-12-30T11:00:00+00:00","2026-12-31T02:00:00+00:00"),
+            ("fare_3","2027-02-12","2027-02-19",22000,0,7,"2026-12-30T12:00:00+00:00","2026-12-31T03:00:00+00:00"),
+            ("fare_other_duration","2027-02-11","2027-02-18",15000,0,10,"2026-12-30T12:00:00+00:00","2026-12-31T03:00:00+00:00"),
+        )
+        for fare_id, depart, returned, price, trip_class, duration, found, retrieved in rows:
+            c.execute("""INSERT INTO cached_fare_observation
+                (id,provider,origin_airport,destination_airport,destination_id,depart_date,return_date,
+                 trip_duration_days,trip_class,price,currency,found_at,retrieved_at,source_payload_json)
+                VALUES(?, 'test','BLR','DPS','dest_bali',?,?,?,?,?,'INR',?,?, '{}')""",
+                (fare_id,depart,returned,duration,trip_class,price,found,retrieved))
+        c.execute("""INSERT INTO fare_route_coverage
+            (id,provider,origin_airport,destination_airport,request_signature,status,attempted_at,
+             succeeded_at,provider_row_count,request_params_json)
+            VALUES('coverage_1','test','BLR','DPS','sig','success_with_rows',
+                   '2026-12-31T02:00:00+00:00','2026-12-31T02:00:00+00:00',3,'{}')""")
+        c.commit(); c.close()
+
+        response=self.client.get(
+            '/api/destinations/dest_bali/fare-calendar',
+            params={'from_date':'2027-02-10','to_date':'2027-02-13'}
+        )
+        self.assertEqual(response.status_code,200,response.text)
+        body=response.json()
+        self.assertEqual(body['summary']['calendar_days'],4)
+        self.assertEqual(body['summary']['days_with_observations'],2)
+        self.assertEqual(body['summary']['days_without_observations'],2)
+        self.assertEqual(body['summary']['observation_count'],3)
+        self.assertEqual(body['route_coverage']['status'],'success_with_rows')
+        self.assertEqual(body['days'][0]['status'],'observed')
+        self.assertEqual(body['days'][0]['fare']['lowest_observed_price'],18000)
+        self.assertEqual(body['days'][0]['fare']['return_date'],'2027-02-17')
+        self.assertEqual(body['days'][0]['fare']['observation_count'],2)
+        self.assertEqual(body['days'][1]['status'],'unobserved')
+        self.assertIsNone(body['days'][1]['fare'])
+        self.assertEqual(body['days'][2]['fare']['lowest_observed_price'],22000)
+        self.assertEqual(body['days'][3]['status'],'unobserved')
+
+    def test_destination_fare_calendar_validates_range_and_destination(self):
+        self.assertEqual(self.client.get('/api/destinations/missing/fare-calendar').status_code,404)
+        too_wide=self.client.get('/api/destinations/missing/fare-calendar',
+            params={'from_date':'2027-01-01','to_date':'2028-01-02'})
+        self.assertEqual(too_wide.status_code,422)
+
     def test_global_fare_refresh_api_is_trip_independent_and_admin_protected(self):
         import sqlite3
         from types import SimpleNamespace

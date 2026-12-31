@@ -222,3 +222,10 @@ Coverage distinguishes:
 Refreshes skip recently checked routes for the same request signature. Default retry windows are 24 hours after a response with rows, 6 hours after an empty response, and 30 minutes after a failed request. Request signature includes currency, market, trip duration, cabin class and the provider's yearly/round-trip query shape. These are operational retry windows, not claims about provider cache retention or fare validity.
 
 The coverage ledger is route-level and records provider row counts, inserted observation counts, attempt/success timestamps, request parameters and errors. It does not synthesize missing dates or create a daily fare matrix. Existing cached fare observations remain append-only. When multiple catalogue destinations share a primary gateway airport, one provider response is stored once and associated to each destination through `cached_fare_destination_map`; the global Discover read model resolves those shared observations.
+
+
+## Date-level fare calendar read model
+
+The destination fare calendar endpoint, `GET /api/destinations/{destination_id}/fare-calendar`, groups stored BLR cached fare observations by departure date. It supports a date range (up to 366 days), currency, cabin class and trip duration filters. The default calendar spans 91 days from today.
+
+Days with qualifying stored observations are marked `observed` and show the lowest stored fare for that date and the associated return date. Days without a qualifying observation are marked `unobserved`, not sold out or unavailable. The provider's yearly cached-data response is sparse and does not certify that every date was checked, so ARES does not create synthetic daily prices or treat gaps as negative availability evidence.

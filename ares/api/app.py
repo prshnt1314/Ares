@@ -791,6 +791,107 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 "items": rows,
             }
 
+    @app.get("/api/destinations/{destination_id}/fare-calendar")
+    def destination_fare_calendar(
+        destination_id: str,
+        from_date: date | None = Query(default=None),
+        to_date: date | None = Query(default=None),
+        trip_duration: int = Query(default=7, ge=1, le=30),
+        trip_class: int = Query(default=0, ge=0, le=2),
+        currency: str = Query(default="INR", min_length=3, max_length=3),
+    ):
+        """Return observed BLR fares by departure date; gaps remain explicitly unobserved."""
+        start = from_date or date.today()
+        end = to_date or (start + timedelta(days=90))
+        if end < start:
+            raise HTTPException(422, "to_date must be on or after from_date")
+        if (end - start).days > 365:
+            raise HTTPException(422, "Fare calendar range cannot exceed 366 days")
+        currency = currency.upper()
+        origin_airport = "BLR"
+        with connect() as c:
+            destination = one(c, """SELECT id,canonical_name,airport_codes_json
+                FROM destination WHERE id=?""", (destination_id,))
+            if not destination:
+                raise HTTPException(404, "Destination not found")
+            airport_codes = _json(destination.get("airport_codes_json"), [])
+            destination_airport = str(airport_codes[0]).strip().upper() if airport_codes else None
+            coverage = None
+            if destination_airport:
+                coverage = one(c, """SELECT provider,status,attempted_at,succeeded_at,
+                    provider_row_count,error_message,request_params_json
+                    FROM fare_route_coverage
+                    WHERE origin_airport=? AND destination_airport=?
+                    ORDER BY attempted_at DESC LIMIT 1""", (origin_airport, destination_airport))
+            observations = many(c, """SELECT cf.id,cf.depart_date,cf.return_date,cf.price,
+                    cf.currency,cf.stops,cf.provider_agent,cf.found_at,cf.retrieved_at,cf.actual
+                FROM cached_fare_observation cf
+                WHERE cf.origin_airport=? AND cf.destination_airport=?
+                  AND cf.depart_date>=? AND cf.depart_date<=?
+                  AND cf.currency=? AND cf.trip_class=?
+                  AND cf.trip_duration_days=?
+                  AND (cf.destination_id=? OR EXISTS (
+                    SELECT 1 FROM cached_fare_destination_map fm
+                    WHERE fm.fare_observation_id=cf.id AND fm.destination_id=?
+                  ))
+                ORDER BY cf.depart_date ASC,cf.price ASC,cf.found_at DESC""",
+                (origin_airport, destination_airport, start.isoformat(), end.isoformat(),
+                 currency, trip_class, trip_duration, destination_id, destination_id))
+        by_date = {}
+        for item in observations:
+            key = item["depart_date"]
+            current = by_date.get(key)
+            if current is None:
+                by_date[key] = {
+                    "departure_date": key,
+                    "lowest_observed_price": item["price"],
+                    "currency": item["currency"],
+                    "return_date": item["return_date"],
+                    "stops": item["stops"],
+                    "provider_agent": item["provider_agent"],
+                    "fare_found_at": item["found_at"],
+                    "latest_retrieved_at": item["retrieved_at"],
+                    "actual": bool(item["actual"]),
+                    "observation_count": 1,
+                }
+            else:
+                current["observation_count"] += 1
+                if item["retrieved_at"] > current["latest_retrieved_at"]:
+                    current["latest_retrieved_at"] = item["retrieved_at"]
+        observed = set(by_date)
+        days = []
+        cursor = start
+        while cursor <= end:
+            key = cursor.isoformat()
+            fare = by_date.get(key)
+            days.append({
+                "date": key,
+                "status": "observed" if fare else "unobserved",
+                "fare": fare,
+            })
+            cursor += timedelta(days=1)
+        return {
+            "destination_id": destination_id,
+            "destination": destination["canonical_name"],
+            "origin_airport": origin_airport,
+            "destination_airport": destination_airport,
+            "date_range": {"from": start.isoformat(), "to": end.isoformat()},
+            "query": {"trip_duration_days": trip_duration, "trip_class": trip_class, "currency": currency},
+            "summary": {
+                "calendar_days": len(days),
+                "days_with_observations": len(observed),
+                "days_without_observations": len(days) - len(observed),
+                "observation_count": len(observations),
+            },
+            "route_coverage": coverage,
+            "days": days,
+            "coverage_semantics": {
+                "observed": "At least one qualifying cached fare observation exists for this departure date.",
+                "unobserved": "No qualifying observation is stored for this date. This does not establish that the provider checked the date or that flights are unavailable.",
+                "freshness": "Observation timestamps describe provider-found and locally-retrieved times; an observation is not a live quote."
+            }
+        }
+
     @app.post("/api/global-fare-refresh", status_code=202)
     def start_global_fare_refresh(_auth: bool = Depends(require_sync_auth)):
         """Queue the BLR global fare-cache refresh; no trip is created or required."""
