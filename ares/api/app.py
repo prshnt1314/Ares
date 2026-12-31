@@ -1484,11 +1484,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         registry_id = "vreg_" + secrets.token_hex(12)
         now = datetime.now(timezone.utc).isoformat()
         with connect() as c:
-            if not one(c, "SELECT id FROM country WHERE country_code=?", (country_code,)):
-                # Destination country codes are the supported reference for matching; the registry
-                # does not invent a country or infer a nationality mapping.
-                if not one(c, "SELECT id FROM destination WHERE country_code=? LIMIT 1", (country_code,)):
-                    raise HTTPException(422, "Destination country code is not present in the ARES destination master")
+            # Destination country codes are the supported reference for matching; the registry
+            # does not invent a country or infer a nationality mapping.
+            if not one(c, "SELECT id FROM destination WHERE country_code=? LIMIT 1", (country_code,)):
+                raise HTTPException(422, "Destination country code is not present in the ARES destination master")
             try:
                 c.execute("""INSERT INTO visa_source_registry
                     (id,passport_nationality,destination_country_code,source_authority,source_type,
