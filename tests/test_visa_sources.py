@@ -43,7 +43,7 @@ class VisaSourceFetcherTests(unittest.TestCase):
         connection = _Connection(_Response(body))
         result = fetch_official_source(
             "https://immigration.example.gov/entry?lang=en",
-            allowed_hosts={"example.gov"},
+            allowed_hosts={"immigration.example.gov"},
             resolver=lambda *args, **kwargs: [(None, None, None, None, ("8.8.8.8", 443))],
             connection_factory=lambda host, address, timeout: connection,
         )
@@ -57,11 +57,11 @@ class VisaSourceFetcherTests(unittest.TestCase):
 
     def test_rejects_unlisted_host_and_private_dns(self):
         with self.assertRaisesRegex(VisaSourceFetchError, "not in ARES_VISA_OFFICIAL_HOSTS"):
-            fetch_official_source("https://evil.example/visa", allowed_hosts={"example.gov"})
+            fetch_official_source("https://evil.example/visa", allowed_hosts={"immigration.example.gov"})
         with self.assertRaisesRegex(VisaSourceFetchError, "non-public"):
             fetch_official_source(
                 "https://immigration.example.gov/visa",
-                allowed_hosts={"example.gov"},
+                allowed_hosts={"immigration.example.gov"},
                 resolver=lambda *args, **kwargs: [(None, None, None, None, ("127.0.0.1", 443))],
             )
 
@@ -73,7 +73,7 @@ class VisaSourceFetcherTests(unittest.TestCase):
         with self.assertRaisesRegex(VisaSourceFetchError, "Redirects are not followed"):
             fetch_official_source(
                 "https://immigration.example.gov/visa",
-                allowed_hosts={"example.gov"},
+                allowed_hosts={"immigration.example.gov"},
                 resolver=lambda *args, **kwargs: [(None, None, None, None, ("8.8.8.8", 443))],
                 connection_factory=lambda *args: connection,
             )
@@ -109,7 +109,7 @@ class VisaSourceCaptureApiTests(unittest.TestCase):
         self.client.__enter__()
         token = base64.b64encode(b"admin:secret").decode()
         self.client.headers.update({"Authorization":"Basic " + token})
-        self.env = patch.dict("os.environ", {"ARES_VISA_OFFICIAL_HOSTS":"example.gov"})
+        self.env = patch.dict("os.environ", {"ARES_VISA_OFFICIAL_HOSTS":"immigration.example.gov"})
         self.env.start()
 
     def tearDown(self):
@@ -124,7 +124,7 @@ class VisaSourceCaptureApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         self.assertEqual(response.json()["fetch_status"], "success")
         self.assertIn("official page", response.json()["extracted_text"])
-        self.assertEqual(self.fake_calls[0][1], {"example.gov"})
+        self.assertEqual(self.fake_calls[0][1], {"immigration.example.gov"})
         listed = self.client.get(f"/api/trips/{self.trip}/visa/source-observations?passport_nationality=IND")
         self.assertEqual(listed.status_code, 200, listed.text)
         self.assertEqual(len(listed.json()["items"]), 1)
