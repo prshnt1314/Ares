@@ -240,6 +240,22 @@ ARES performs a trip-independent global refresh from the maintained destination 
 
 Configure `TRAVELPAYOUTS_TOKEN` only in the backend environment or local `.env`; never commit the token. The provider endpoint returns cached Aviasales observations, not live flight searches. Empty results are cache misses, and missing dates are unobserved—not proof that flights are unavailable. See the route-level coverage and fare-calendar sections below for the status semantics and freshness model.
 
+## Daily live fares from your own computer
+
+Google does not give flight results to the Render server, but fast-flights works from a home computer. `scripts/daily_fares.py` searches all 50 destinations there, for the dates and travellers saved on Discover, and saves the fares straight to the live database.
+
+1. Install once: `python -m pip install -r requirements.txt`.
+2. Create `.env` in the repository folder (Git ignores it) with the two values Render has: `ARES_DATABASE_URL=...` and `TURSO_AUTH_TOKEN=...`. The token can change the live database, so keep it private.
+3. On Discover, sign in, choose dates and travellers, and press "Save dates only".
+4. Try two destinations with `python scripts/daily_fares.py --limit 2`, then run it without `--limit`. A full run takes roughly 10 to 15 minutes.
+
+Searches are 10 seconds apart and stop after two failures in a row. Fares are saved one by one, so running it again continues where it stopped. To run it every day at 9 AM:
+
+- **Windows** (from the repository folder, in Command Prompt): `schtasks /create /tn "Ares daily fares" /sc daily /st 09:00 /tr "cmd /c cd /d \"%cd%\" && python scripts\daily_fares.py > daily_fares.log 2>&1"`
+- **macOS or Linux** (add with `crontab -e`): `0 9 * * * cd /path/to/ares && python3 scripts/daily_fares.py > daily_fares.log 2>&1`
+
+The computer must be on and awake at that time. If you installed the packages in a virtual environment, use its Python in place of `python`.
+
 ## On-demand live flight search (fast-flights)
 
 ARES includes an optional Google Flights search adapter using the MIT-licensed `fast-flights==3.1.0` package. It is separate from Travelpayouts: Travelpayouts remains the cached global fare radar, while fast-flights performs an explicit, trip-specific round-trip search.
