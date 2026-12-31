@@ -102,21 +102,13 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 - F5 baggage/friction and F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
 - F7 visa evidence is manually/source supplied and must be checked against official government sources.
 - Admin sessions and login rate limiting are in process memory. Run one backend worker/instance; use a shared session store and distributed rate limiting before horizontal scaling.
-- Live cached-fare coverage, live Turso migration/transaction checks, Cloudflare deployment and end-to-end browser testing are not claimed by CI. No production deployment is included.
+- PR #37 adds a Playwright browser smoke test that starts a disposable SQLite FastAPI backend and exercises Discover → observed fare → fare calendar in Chromium before the Cloudflare worker build. This is CI integration coverage, not a live Turso/provider test or production deployment.
 - When Google Travel Explore returns empty results, ARES displays suggestions from `data/destinations/curated_fallback_v1.json`. This catalog is maintained in-repository, origin-agnostic and not a live ranking; destination airport mappings are used only for a subsequent user-selected exact-date fare search.
 - Referral-code resolution is read-only; codes should be treated as bearer links and shared only with intended viewers.
 
 ## Product delivery status
 
-The approved PRD v0.3 feature sequence is implemented through Phase 5:
-- Phase 0 — data feasibility: completed.
-- Phase 1 — Fare Radar MVP (F1–F3, F17–F18): delivered.
-- Phase 2 — true-cost and deal intelligence (F4–F7): delivered with documented provider-data limitations.
-- Phase 3 — watchlist and feedback (F8/F16): delivered.
-- Phase 4 — long-weekend finder and itinerary builder (F9/F10): delivered.
-- Phase 5 — enrichment (F11–F15): delivered.
-
-Feature completion does not mean production release acceptance. Remaining work is release readiness: live provider verification, live Turso migration/transaction validation, production security configuration, deployment, and browser end-to-end testing. No production deployment is claimed by CI.
+The repository contains implementation work across the PRD phases, but feature presence is distinct from release acceptance. Phase 0 is complete. Phase 1 implementation and disposable-backend browser smoke coverage are merged; live Turso, controlled provider, production configuration and staging deployment gates remain. Phase 2 true-cost/deal capabilities retain documented evidence and provider limitations; do not interpret them as a complete all-in trip budget.
 
 ## Release readiness and operating constraints
 
@@ -178,37 +170,19 @@ creating duplicate destination records. No external fare or hotel searches are m
 script. The curated catalogue is the current repository master, not a claim
 that all global destinations are covered.
 
+## Schema initialization and upgrade model
+
+`schema.sql` is the canonical idempotent schema definition and is applied by the application at startup to an existing local or remote database. Some additive compatibility helpers also handle older table/column shapes. The numbered files in `migrations/` (001–006) are historical SQL files; the current startup path does not execute them through a numbered migration runner, and there is no migration ledger or required migration 007. Do not apply or invent a numbered migration based on the old checkpoint. Before a production upgrade, compare the target database with the canonical schema and verify the startup compatibility path using a dedicated disposable Turso database.
+
 ## Database mode
 
 Set `ARES_DATABASE_MODE=local` to use SQLite at `ARES_DB_PATH`. Set `ARES_DATABASE_MODE=turso` to use the remote database at `ARES_DATABASE_URL` with `TURSO_AUTH_TOKEN`. If the mode is omitted, legacy auto-selection remains: a configured remote URL selects Turso; otherwise ARES uses local SQLite.
 
-## Destination shortlist
+## Global cached fare refresh (Travelpayouts)
 
-ARES maintains a fixed 50-destination shortlist: 25 domestic and 25 international. Card order is a curated popularity proxy for Indian travellers, not an official city-level ranking. Domestic selection is informed by Ministry of Tourism state/UT visit volumes; international selection is informed by Indian outbound departures by country. The order is fixed in `data/destinations/curated_fallback_v1.json`; fare refreshes update card values, not card order.
+ARES performs a trip-independent global refresh from the maintained destination master. It requests each unique primary mapped airport route from the BLR origin and records route coverage independently of fare rows. It is not limited to the historical 50-destination shortlist.
 
-## Cached flight fare refresh (Travelpayouts)
-
-ARES ingests cached Aviasales fare observations as part of the **Run
-master sync** action in the Discover screen. Configure `TRAVELPAYOUTS_TOKEN`
-only in the backend environment or local `.env`; never commit the token.
-Master sync processes the fixed 50-destination shortlist (25 domestic and 25 international) and makes
-one cached-data request per mapped destination, using the configured home
-airport (default BLR), India market, INR, economy class and a seven-day trip
-duration. It does not issue live flight or hotel searches.
-
-Cached rows are stored in `cached_fare_observation` with provider-found and
-locally-retrieved timestamps. Only rows with a valid route/date/price/found
-timestamp are imported. Provider `actual` status is retained and must be
-respected by consumers. The Discover screen lists the full destination master,
-shows an explicit no-cache state where no observation exists, and refreshes
-cards progressively while master sync is running.
-
-The Aviasales Data API cache is based on Aviasales user searches and its
-documented retention varies by query (roughly 2–7 days). A successful empty
-response is a cache miss, not a reason to invoke a live-search provider.
-Hotel prices are not included in this integration; ARES must not infer hotel
-prices from flight data or show an unverified stay amount.
-
+Configure `TRAVELPAYOUTS_TOKEN` only in the backend environment or local `.env`; never commit the token. The provider endpoint returns cached Aviasales observations, not live flight searches. Empty results are cache misses, and missing dates are unobserved—not proof that flights are unavailable. See the route-level coverage and fare-calendar sections below for the status semantics and freshness model.
 
 ## Route-level fare coverage (v1.13)
 
