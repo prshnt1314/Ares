@@ -26,16 +26,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export default function LiveFlightSearch({
-  tripId, destinations, onSearchComplete,
+  tripId, destinations, childAges = [], onSearchComplete,
 }: {
   tripId: string;
   destinations: Destination[];
+  childAges?: number[];
   onSearchComplete?: () => void;
 }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [destinationId, setDestinationId] = useState("");
   const [travelClass, setTravelClass] = useState("economy");
   const [maxResults, setMaxResults] = useState(10);
+  const [infantsInSeat, setInfantsInSeat] = useState(0);
+  const [infantsOnLap, setInfantsOnLap] = useState(0);
+  const underTwoCount = childAges.filter(age => Number.isInteger(age) && age >= 0 && age < 2).length;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
@@ -66,6 +70,7 @@ export default function LiveFlightSearch({
         "/api/trips/" + encodeURIComponent(tripId) + "/live-flights",
         { method: "POST", body: JSON.stringify({
           destination_id: destinationId, travel_class: travelClass, max_results: maxResults,
+          infants_in_seat: infantsInSeat, infants_on_lap: infantsOnLap,
         }) },
       );
       setResult(data);
@@ -101,10 +106,23 @@ export default function LiveFlightSearch({
           <option value={5}>5</option><option value={10}>10</option><option value={20}>20</option>
         </select>
       </label>
+      {underTwoCount > 0 && <>
+        <label>Infants in own seat
+          <select value={infantsInSeat} onChange={e => setInfantsInSeat(Number(e.target.value))} disabled={loading}>
+            {Array.from({length: underTwoCount + 1}, (_, i) => <option value={i} key={i}>{i}</option>)}
+          </select>
+        </label>
+        <label>Infants on adult lap
+          <select value={infantsOnLap} onChange={e => setInfantsOnLap(Number(e.target.value))} disabled={loading}>
+            {Array.from({length: underTwoCount + 1}, (_, i) => <option value={i} key={i}>{i}</option>)}
+          </select>
+        </label>
+      </>}
       <button className="primary" type="button" onClick={() => void search()} disabled={!enabled || !destinationId || loading}>
         {loading ? "Searching Google Flights…" : "Search live flights"}
       </button>
     </div>
+    {underTwoCount > 0 && <p className="live-flight-hint">This trip has {underTwoCount} traveller(s) under age 2. Select each infant's seat arrangement before searching; the saved child age is not used to guess lap versus seat.</p>}
     {!available.length && <p className="live-flight-hint">No trip destinations currently have a mapped airport code.</p>}
     {error && <p className="message error">{error}</p>}
     {result && <>
