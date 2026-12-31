@@ -96,7 +96,23 @@ class FastFlightsClient:
         return self._library
 
     @staticmethod
-    def _result_groups(html: str) -> list[list]:
+    def _page_facts(html: str, payload: Any = None) -> str:
+        """Describe an unusable page, so a failed search shows why it failed."""
+        from selectolax.lexbor import LexborHTMLParser
+
+        title = LexborHTMLParser(html).css_first("title")
+        facts = [f'page title "{title.text().strip()[:80]}"' if title else "page without a title",
+                 f"{len(html) // 1024} KB"]
+        if isinstance(payload, list):
+            facts.append(f"{len(payload)} data parts")
+        if "unusual traffic" in html:
+            facts.append("Google reports unusual traffic from this server")
+        if "consent.google.com" in html:
+            facts.append("page mentions Google's cookie consent")
+        return ", ".join(facts)
+
+    @classmethod
+    def _result_groups(cls, html: str) -> list[list]:
         """Return Google's two result lists: its top flights, then the others.
 
         fast-flights 3.1.0 reads only the second list, which leaves out most
@@ -109,7 +125,7 @@ class FastFlightsClient:
         script = LexborHTMLParser(html).css_first(r"script.ds\:1")
         if script is None:
             raise FastFlightsProviderError(
-                "Google returned a page without flight data; it may have blocked the request"
+                "Google returned a page without flight data; " + cls._page_facts(html)
             )
         try:
             data = script.text().split("data:", 1)[1].rsplit(",", 1)[0]
@@ -118,7 +134,8 @@ class FastFlightsClient:
             raise FastFlightsProviderError("Google returned flight data ARES cannot read") from exc
         if not isinstance(payload, list) or len(payload) < 4:
             raise FastFlightsProviderError(
-                "Google returned a page without flight results; it may have limited the request"
+                "Google returned a page without flight results; "
+                + cls._page_facts(html, payload)
             )
         return [
             group[0] if isinstance(group, list) and group and isinstance(group[0], list) else []
@@ -286,7 +303,8 @@ class FastFlightsClient:
                 infants_in_seat=infants_in_seat, infants_on_lap=infants_on_lap,
             ),
             language="en",
-            currency=currency.lower(),
+            # Sent in capitals, as in the searches checked against Google on 31 December 2026.
+            currency=currency.upper(),
         )
         try:
             groups = self._result_groups(lib.fetch_flights_html(query, proxy=self.proxy))
