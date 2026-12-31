@@ -54,6 +54,13 @@ test("Discover estimates fares for a month without exact dates", async ({ page }
   await expect(card.getByRole("cell", { name: "₹21,000" })).toBeVisible();
 });
 
+test("Destinations follow the month filter and the admin section comes last", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".cards h3")).toHaveCount(50);
+  await expect(page.locator(".main > section h2")).toHaveText(
+    ["Usual fares by month", "Destination opportunities", "Fare data on this page", "Resync"]);
+});
+
 test("The trip planner is hidden", async ({ page }) => {
   await page.goto("/legacy");
   await expect(page).toHaveURL("http://127.0.0.1:3000/");
