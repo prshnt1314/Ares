@@ -401,6 +401,14 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         except KeyError:
             raise HTTPException(404, "Trip not found") from None
 
+    def link_destination(c, trip_id: str, destination_id: str) -> None:
+        """Every catalogue destination is on the trip page, also before the first master sync links it."""
+        if not one(c, "SELECT id FROM destination WHERE id=?", (destination_id,)):
+            raise HTTPException(422, "Unknown destination")
+        if not one(c, "SELECT id FROM search_destination WHERE trip_search_id=? AND destination_id=?", (trip_id, destination_id)):
+            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES(?,?,?,'trip_page')",
+                      ("sd_" + secrets.token_hex(10), trip_id, destination_id))
+
     @app.get("/api/watchlist")
     def list_watchlist(trip_id: str | None = None, _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
@@ -418,9 +426,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def add_watchlist_item(trip_id: str, body: WatchlistCreate, _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            dest=one(c,"SELECT id FROM destination WHERE id=? AND EXISTS(SELECT 1 FROM search_destination WHERE trip_search_id=? AND destination_id=?)",
-                     (body.destination_id,trip_id,body.destination_id))
-            if not dest: raise HTTPException(422,"Destination must belong to this trip")
+            link_destination(c,trip_id,body.destination_id)
             existing=one(c,"SELECT id,active FROM watchlist_item WHERE trip_search_id=? AND destination_id=?",(trip_id,body.destination_id))
             if existing and existing["active"]: return {"id":existing["id"],"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":True}
             now=datetime.now(timezone.utc).isoformat()
@@ -477,8 +483,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def create_trip_feedback(trip_id: str, body: TripFeedbackCreate, _auth: bool = Depends(require_sync_auth)):
         with connect() as c:
             if not one(c,"SELECT id FROM trip_search WHERE id=?",(trip_id,)): raise HTTPException(404,"Trip not found")
-            if not one(c,"SELECT id FROM search_destination WHERE trip_search_id=? AND destination_id=?",(trip_id,body.destination_id)):
-                raise HTTPException(422,"Destination must belong to this trip")
+            link_destination(c,trip_id,body.destination_id)
             feedback_id="feedback_"+secrets.token_hex(10)
             c.execute("""INSERT INTO trip_feedback(id,trip_search_id,destination_id,feedback_type,reason_code,free_text,created_at)
               VALUES(?,?,?,?,?,?,?)""",(feedback_id,trip_id,body.destination_id,body.feedback_type,body.reason_code,body.free_text,datetime.now(timezone.utc).isoformat()))
@@ -1259,10 +1264,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 raise HTTPException(404, "Trip not found")
             if body.currency.upper() != str(trip["currency"]).upper():
                 raise HTTPException(422, "Cost component currency must match the trip currency")
-            linked = one(c, "SELECT id FROM search_destination WHERE trip_search_id=? AND destination_id=?",
-                         (trip_id, body.destination_id))
-            if not linked:
-                raise HTTPException(422, "destination_id must belong to this trip")
+            link_destination(c, trip_id, body.destination_id)
             component_id = "tcc_" + secrets.token_hex(12)
             c.execute("""INSERT INTO trip_cost_component
                 (id,trip_search_id,destination_id,category,scope,label,amount,currency,evidence_status,
@@ -1721,11 +1723,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             if infants["in_seat"] + infants["on_lap"] != under_two(fares.party):
                 raise HTTPException(422, "Say whether each child under 2 travels in a seat or on a lap")
             c.execute("UPDATE trip_search SET preferences_json=? WHERE id=?", (json.dumps(preferences), trip_id))
-            linked = {r["destination_id"] for r in many(c, "SELECT destination_id FROM search_destination WHERE trip_search_id=?", (trip_id,))}
             for did in ids:
-                if did not in linked:
-                    c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES(?,?,?,'resync')",
-                              ("sd_" + secrets.token_hex(10), trip_id, did))
+                link_destination(c, trip_id, did)
         try:
             job_id = app.state.sync_manager.enqueue(trip_id, list(RESYNC_STAGES), ids)
         except RuntimeError as exc:

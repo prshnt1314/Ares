@@ -1,15 +1,16 @@
 """Seed a disposable local SQLite database for the browser smoke test."""
 import os
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = Path(os.environ["ARES_DB_PATH"])
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-today = date.today()
-departure = today.replace(day=min(15, today.day))
-returned = departure.fromordinal(departure.toordinal() + 7)
+# Bengaluru's date, because Ares hides fares that have already departed there.
+departure = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+returned = departure + timedelta(days=7)
 now = datetime.now(timezone.utc).isoformat()
 
 with sqlite3.connect(DB_PATH) as conn:
@@ -17,10 +18,13 @@ with sqlite3.connect(DB_PATH) as conn:
     conn.executescript((ROOT / "schema.sql").read_text(encoding="utf-8"))
     conn.execute(
         """INSERT INTO destination
-        (id,canonical_name,country_name,country_code,airport_codes_json,created_at,updated_at)
-        VALUES(?,?,?,?,?,?,?)""",
+        (id,canonical_name,country_name,country_code,latitude,longitude,airport_codes_json,created_at,updated_at)
+        VALUES(?,?,?,?,-8.65,115.22,?,?,?)""",
         ("e2e_bali", "Bali", "Indonesia", "ID", '["DPS"]', now, now),
     )
+    conn.execute(
+        """INSERT INTO destination_alias(id,destination_id,alias,normalized_alias,source,created_at)
+        VALUES('e2e_alias','e2e_bali','Denpasar (Bali)','denpasar bali','fixture',?)""", (now,))
     conn.execute(
         """INSERT INTO cached_fare_observation
         (id,provider,origin_airport,destination_airport,destination_id,depart_date,return_date,
@@ -31,4 +35,18 @@ with sqlite3.connect(DB_PATH) as conn:
          departure.isoformat(), returned.isoformat(), 7, 0, 18500, "INR", 0,
          "Fixture Airline", now, now, 0, "{}"),
     )
+    # A trip with a two-hour-old live fare for the whole party.
+    conn.execute(
+        """INSERT INTO trip_search(id,origin_airport,outbound_date,return_date,currency,created_at,preferences_json,status)
+        VALUES('trip_e2e','BLR',?,?,'INR',?,'{}','draft')""", (departure.isoformat(), returned.isoformat(), now))
+    conn.execute(
+        "INSERT INTO travel_party(id,trip_search_id,adults,children,child_ages_json,created_at) VALUES('party_e2e','trip_e2e',2,2,'[8, 2]',?)", (now,))
+    conn.execute(
+        """INSERT INTO flight_search(id,trip_search_id,destination_id,party_id,origin_airport,destination_airport,
+        outbound_date,return_date,adults,children,child_ages_json,travel_class,currency,provider,searched_at)
+        VALUES('fs_e2e','trip_e2e','e2e_bali','party_e2e','BLR','DPS',?,?,2,2,'[8, 2]','economy','INR','fast_flights',?)""",
+        (departure.isoformat(), returned.isoformat(), (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()))
+    conn.execute(
+        """INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
+        VALUES('fi_e2e','fs_e2e','one',81200,'INR','round_trip_total',1)""")
 print(f"Seeded {DB_PATH} with Bali and one fare observation for {departure.isoformat()}")

@@ -3,3 +3,7 @@ __pycache__/
 /ares.sqlite
 node_modules/
 .next/
+frontend/test-results/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+frontend/AGENTS.md

@@ -182,7 +182,7 @@ export default function Home() {
     <main className="shell">
       <aside className="rail">
         <div className="brand"><b>A</b><span><strong>ARES</strong><small>TRAVEL FARE RADAR</small></span></div>
-        <nav><button className="active">◈ Discover</button></nav>
+        <nav><button className="active">◈ Discover</button><a href="/legacy">▤ Plan a trip</a></nav>
         <small className="rail-note">GLOBAL SNAPSHOT<br />ORIGIN: BLR</small>
       </aside>
       <section className="main">

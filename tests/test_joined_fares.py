@@ -189,6 +189,12 @@ class JoinedFareTests(unittest.TestCase):
         self.assertEqual(job["summary"]["stages"]["live_flights"]["provider_warnings"][2]["message"],
                          "Not tried, because the searches before it failed.")
 
+    def test_a_place_not_yet_on_the_trip_can_be_saved_but_an_unknown_one_cannot(self):
+        saved = self.client.post(f"/api/trips/{self.trip}/watchlist", json={"destination_id": "sin"})
+        self.assertLess(saved.status_code, 300, saved.text)
+        unknown = self.client.post(f"/api/trips/{self.trip}/resync", json={"destination_ids": ["nowhere"]})
+        self.assertEqual(unknown.status_code, 422)
+
     def test_resync_needs_the_admin_and_at_most_ten_places(self):
         with TestClient(self.app) as anonymous:
             self.assertEqual(anonymous.post(f"/api/trips/{self.trip}/resync", json={"destination_ids": ["bkk"]}).status_code, 401)
