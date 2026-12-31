@@ -1,0 +1,322 @@
+{
+  "place": "Tbilisi",
+  "currency": "GEL",
+  "checked_at": "2026-12-31",
+  "summary": "Cheap, scenic and relaxed, with some Indian restaurants. The old town is steep, so use a carrier there.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Low prices, sulphur baths and views. About 31°C in July and 7°C in January.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 3,
+      "why": "Cable car, funicular and parks, but steep streets.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine by the river and on Rustaveli Avenue. Not in the old town or on the deep metro.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "A few Indian restaurants in the city, at about ₹900 to ₹1,800.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Airport taxis and bar bills are the main traps.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The Bridge of Peace, bath houses and hilltop views.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.07,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 9.97,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 30,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 49,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 1.05,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 13,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus 337 from the airport",
+      "amount": 1,
+      "amount_to": null,
+      "per_person": true,
+      "note": "About 7 AM to 11 PM.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 25,
+      "amount_to": 35,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One area on foot in the morning, a cable car or park later.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Rike to Narikala cable car",
+      "cost": 2.5,
+      "cost_note": "one way",
+      "tip": "The fortress itself is closed for restoration.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Mtatsminda funicular",
+      "cost": 10,
+      "cost_to": 12,
+      "cost_note": "one way, plus 2 for a card",
+      "tip": "The park at the top is free to enter.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Botanical Garden",
+      "cost": null,
+      "cost_note": "under-6s free",
+      "tip": "The main path works with a stroller, the upper trails do not.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Rike Park and Bridge of Peace",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Flat and by the river.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Sulphur baths, Abanotubani",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Very hot. Ask a doctor before taking a baby.",
+      "kids": false,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Ananuri fortress",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Outside the city.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Bridge of Peace",
+      "tip": "Around dusk, when the lights are on.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Orbeliani bath house",
+      "tip": "The coloured tiles on the front.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Abanotubani",
+      "tip": "From above, for the round bath roofs.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Clock tower on Shavteli Street",
+      "tip": "At noon or 7 PM, for the puppet show.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport taxis",
+      "what": "A \"meter\" showed 105 lari for a ride worth about 26.",
+      "do": "Book Bolt, or take bus 337.",
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Champagne bars",
+      "what": "A new friend picks the bar and the bill reached 1,770 lari.",
+      "do": "Choose the place yourself and check prices first.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Money changers near Liberty Square",
+      "what": "A hidden 28% commission.",
+      "do": "Ask about commission, or use a bank ATM.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Cheap winery tours",
+      "what": "A 50 lari tour grew to about 120.",
+      "do": "Get the stops and lunch in writing.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Protests on Rustaveli Avenue",
+      "what": "Mainly on Saturday evenings near Parliament.",
+      "do": "Keep away at that time.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency and police: 112.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/compare/istanbul-vs-tbilisi/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/tbilisi-georgia/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/tbilisi/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "30 Sundays, Indian food in Georgia",
+      "url": "https://30sundays.club/blog/georgia-vs-azerbaijan-which-is-easier-if-you-need-indian-food-daily",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Culture Trip, photo spots",
+      "url": "https://theculturetrip.com/articles/the-most-instagrammable-spots-in-tbilisi",
+      "kind": "travel site"
+    }
+  }
+}

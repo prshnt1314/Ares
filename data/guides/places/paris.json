@@ -1,0 +1,323 @@
+{
+  "place": "Paris",
+  "currency": "EUR",
+  "checked_at": "2026-12-31",
+  "summary": "Beautiful, walkable and strong for museums, with free entry for under-18s at many. Expensive, and the metro is hard with a stroller.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "World-class museums and streets. Pickpockets are the main worry.",
+      "sources": [
+        "st",
+        "sc"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Under-18s enter the Louvre, Orsay and Versailles free, and parks are good.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Every bus line works, but only metro line 14 is step-free. Montmartre is steep.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Many Indian vegetarian places near Gare du Nord. Mains cost about 6 to 24 euros.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Pickpockets, bracelet sellers and petition groups at the big sights.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "The Eiffel Tower, the Louvre Pyramid and Palais-Royal.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 0.67,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 4.97,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 18,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 35,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 2.58,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 9.47,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Train from Charles de Gaulle airport",
+      "amount": 14.9,
+      "amount_to": null,
+      "per_person": true,
+      "note": "RER B, price from 1 January 2027.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "label": "Taxi from Charles de Gaulle airport",
+      "amount": 56,
+      "amount_to": 65,
+      "per_person": false,
+      "note": "Fixed fare: 56 to the Right Bank, 65 to the Left Bank.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One big museum and one park or river walk a day. Book museum time slots.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Eiffel Tower, 2nd floor",
+      "cost": 23.5,
+      "cost_note": "per adult, 6 for ages 4 to 11",
+      "tip": "Folding strollers only, and there is no cloakroom.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Louvre",
+      "cost": 32,
+      "cost_note": "per adult from outside Europe, under-18s free",
+      "tip": "Book a time slot, even for a free ticket.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Musée d'Orsay",
+      "cost": 14,
+      "cost_to": 16,
+      "cost_note": "per adult, under-18s free",
+      "tip": "Lifts, a baby room and strollers to borrow.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Versailles",
+      "cost": 27,
+      "cost_to": 37,
+      "cost_note": "per adult, under-18s free",
+      "tip": "Book a time slot.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Seine cruise",
+      "cost": 20,
+      "cost_note": "per adult, 10 for under-13s, under-4s free",
+      "tip": "A rest for tired legs.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Luxembourg Gardens",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Easy with a stroller.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Eiffel Tower",
+      "tip": "At sunrise or sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Louvre Pyramid",
+      "tip": "In the last hour of sun.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Palais-Royal",
+      "tip": "The striped columns.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Arc de Triomphe",
+      "tip": "At night, for the light trails of the traffic.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Pickpockets on the metro",
+      "what": "They push as you board.",
+      "do": "Keep bags closed and in front of you.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Petition clipboards",
+      "what": "One person asks you to sign while another takes your phone.",
+      "do": "Do not stop or sign.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Bracelets at Sacré-Cœur",
+      "what": "Tied to your wrist, then 10 to 30 euros.",
+      "do": "Keep your hands in your pockets and walk on.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "The \"found\" gold ring",
+      "what": "They offer it to you, then ask for 10 to 20 euros.",
+      "do": "Say no and keep walking.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake police",
+      "what": "They ask to check your wallet.",
+      "do": "Offer to go to the police station, the commissariat.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Police: 17. Medical: 15.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/paris/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/paris-france/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/paris/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Alike, Indian vegetarian food",
+      "url": "https://alike.io/blog/affordable-places-to-eat-paris-indian-vegetarian",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Headout, photo spots",
+      "url": "https://www.headout.com/blog/instagrammable-places-in-paris/",
+      "kind": "travel site"
+    }
+  }
+}
