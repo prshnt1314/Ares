@@ -1508,6 +1508,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                     1 for age in child_ages
                     if isinstance(age, int) and not isinstance(age, bool) and 0 <= age < 2
                 ) if isinstance(child_ages, list) else 0
+                if isinstance(child_ages, list) and len(child_ages) == total_children and infant_count != under_two_count:
+                    raise HTTPException(422, "Infant seat/lap counts must match the saved traveller ages under 2.")
                 if under_two_count > infant_count:
                     raise HTTPException(422, "This trip includes a child under 2. Specify whether each infant travels in a seat or on an adult's lap.")
                 if int(trip["adults"]) + total_children > 9:
