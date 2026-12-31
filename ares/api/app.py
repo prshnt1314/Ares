@@ -728,8 +728,16 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         with connect() as c:
             total = one(c, "SELECT COUNT(*) AS n FROM destination")["n"]
             priced = one(c, """SELECT COUNT(DISTINCT destination_id) AS n
-                FROM cached_fare_observation
-                WHERE origin_airport=? AND price>0""", (origin_airport,))["n"]
+                FROM (
+                    SELECT cf.destination_id AS destination_id
+                    FROM cached_fare_observation cf
+                    WHERE cf.origin_airport=? AND cf.price>0 AND cf.destination_id IS NOT NULL
+                    UNION
+                    SELECT fm.destination_id AS destination_id
+                    FROM cached_fare_observation cf
+                    JOIN cached_fare_destination_map fm ON fm.fare_observation_id=cf.id
+                    WHERE cf.origin_airport=? AND cf.price>0
+                )""", (origin_airport, origin_airport))["n"]
             order_by = {
                 "price": "CASE WHEN lowest_observed_price IS NULL THEN 1 ELSE 0 END, lowest_observed_price ASC, canonical_name COLLATE NOCASE ASC",
                 "name": "canonical_name COLLATE NOCASE ASC",
