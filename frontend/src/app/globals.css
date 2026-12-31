@@ -10,3 +10,25 @@
 
 .calendar-toggle{margin-top:14px;border:1px solid #cbded6;border-radius:8px;background:#f5faf7;color:#17675d;padding:9px 12px;font-size:11px;font-weight:700}.fare-calendar{margin-top:16px;padding:14px;border:1px solid #dce8e2;border-radius:11px;background:#fff}.calendar-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.calendar-heading small,.calendar-detail small{font-size:9px;letter-spacing:1px;color:#839397;font-weight:700}.calendar-heading h4{font:700 15px Manrope;margin:5px 0}.calendar-nav{display:flex;align-items:center;gap:8px;font-size:11px}.calendar-nav button{border:1px solid var(--line);border-radius:6px;background:#f7faf8;color:var(--ink);width:28px;height:28px;font-size:18px}.calendar-filters{display:flex;gap:10px;margin:12px 0}.calendar-filters label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:#687a7d;font-weight:700}.calendar-filters select{border:1px solid var(--line);border-radius:6px;background:#fff;padding:7px;color:var(--ink);font-size:11px}.calendar-summary{font-size:10px;color:var(--muted);margin:10px 0}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calendar-weekdays{margin-bottom:4px}.calendar-weekdays span{text-align:center;font-size:9px;color:#8b999c;padding:5px 0}.calendar-day{min-width:0;min-height:49px;border:1px solid #e6ece8;border-radius:6px;background:#fafcfb;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#859397}.calendar-day span{font-size:9px}.calendar-day strong{font-size:9px;white-space:nowrap;letter-spacing:-.3px}.calendar-day.observed{background:#eaf5ef;border-color:#cce4d7;color:#176a51}.calendar-day.selected{outline:2px solid #187c70;outline-offset:1px}.calendar-day.unobserved{opacity:.55;cursor:default}.calendar-blank{min-height:49px}.calendar-detail{margin-top:12px;padding:12px;border-radius:8px;background:#f3f8f5}.calendar-detail strong{display:block;font:800 20px Manrope;margin:5px 0;color:#185d4b}.calendar-detail p{font-size:10px;margin:5px 0;color:#627477}.calendar-disclaimer,.calendar-coverage{font-size:9px;line-height:1.5;color:#7b898c;margin:12px 0 0}
 @media(max-width:650px){.calendar-heading{align-items:flex-start;flex-direction:column}.calendar-day{min-height:43px}.calendar-day strong{font-size:8px}.calendar-filters{flex-wrap:wrap}}
+
+/* Phase 2 F4 destination-level cost planner */
+.cost-planner .cost-headlines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.cost-headlines article{display:grid;gap:7px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f8faf9}
+.cost-headlines small{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:700}
+.cost-headlines strong{font:800 19px Manrope;color:var(--ink)}
+.cost-headlines span,.cost-headlines em{font-size:10px;color:var(--muted);font-style:normal;line-height:1.45}
+.cost-entry-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}
+.cost-entry-form label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#53686e;min-width:0}
+.cost-entry-form input,.cost-entry-form select{height:38px;min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:0 9px;background:white;color:var(--ink);font-size:11px}
+.cost-entry-form input:disabled{background:#f0f2f1;color:#8b999c}
+.cost-entry-form button{align-self:end}
+.cost-component-list{margin-top:18px}
+.cost-component-list h3{font-size:15px}
+.cost-component-list article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.cost-component-list article>div{display:grid;gap:4px;min-width:0}
+.cost-component-list article small,.cost-component-list article a{font-size:10px;color:var(--muted);text-transform:capitalize}
+.cost-component-list article strong{font-size:12px;white-space:nowrap}
+.cost-component-list article button{border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 9px;color:#8a4d43;font-size:10px}
+.cost-disclaimer{font-size:10px;line-height:1.55;color:var(--muted);margin-top:14px}
+@media(max-width:800px){.cost-headlines{grid-template-columns:1fr}.cost-entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.cost-entry-form{grid-template-columns:1fr}.cost-component-list article{grid-template-columns:minmax(0,1fr) auto}.cost-component-list article button{grid-column:2}}
