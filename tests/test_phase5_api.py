@@ -9,7 +9,7 @@ class FakeRates:
     def __init__(self): self.calls=0
     def rates(self,base,symbols):
         self.calls+=1
-        return {"base":base,"date":"2026-12-31","dates":{},"rates":{"NPR":1.6,"JPY":2.0}}
+        return {"base":base,"date":"2026-12-31","dates":{},"rates":{"THB":1.6,"JPY":2.0}}
 
 class Phase5ApiTests(unittest.TestCase):
     def setUp(self):
@@ -50,7 +50,7 @@ class Phase5ApiTests(unittest.TestCase):
         self.assertIsNone(guide["months"][0]["weather_score"])
 
     def test_missing_rate_is_fetched_once_and_stored(self):
-        url="/api/forex/estimate?base=INR&quote=NPR&local_spend=1600&card_markup_percent=0"
+        url="/api/forex/estimate?base=INR&quote=THB&local_spend=1600&card_markup_percent=0"
         r=self.client.get(url)
         self.assertEqual(r.status_code,200,r.text)
         self.assertEqual(r.json()["estimated_total_base"],1000)

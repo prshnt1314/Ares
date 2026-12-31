@@ -4,9 +4,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 CURRENCY_BY_COUNTRY = {
-    "AE": "AED", "AU": "AUD", "AZ": "AZN", "CA": "CAD", "DE": "EUR", "FR": "EUR", "GB": "GBP", "ID": "IDR",
-    "IN": "INR", "JP": "JPY", "LK": "LKR", "MU": "MUR", "MV": "MVR", "MY": "MYR", "NP": "NPR", "OM": "OMR",
-    "QA": "QAR", "SA": "SAR", "SG": "SGD", "TH": "THB", "US": "USD", "VN": "VND",
+    "AE": "AED", "AU": "AUD", "AZ": "AZN", "CA": "CAD", "CN": "CNY", "DE": "EUR", "FI": "EUR", "FR": "EUR",
+    "GB": "GBP", "GE": "GEL", "ID": "IDR", "IN": "INR", "JP": "JPY", "KR": "KRW", "KZ": "KZT", "LK": "LKR",
+    "MU": "MUR", "MV": "MVR", "MY": "MYR", "NZ": "NZD", "OM": "OMR", "QA": "QAR",
+    "SE": "SEK", "SG": "SGD", "TH": "THB", "TR": "TRY", "US": "USD", "VN": "VND",
 }
 CURRENCIES = tuple(sorted(set(CURRENCY_BY_COUNTRY.values())))
 REFRESH_AFTER_HOURS = 24

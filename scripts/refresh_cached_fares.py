@@ -23,7 +23,7 @@ def utc_now() -> str:
 
 
 def select_destinations(destinations: list[dict]) -> list[dict]:
-    """Return the fixed 50-destination shortlist in curated popularity order."""
+    """Return the fixed destination shortlist in curated popularity order."""
     by_name = {}
     for row in destinations:
         key = row.get("catalogue_key") or normalize_name(row.get("canonical_name"))

@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+
+const places: { segment: string }[] = JSON.parse(readFileSync("../data/destinations/curated_fallback_v1.json", "utf-8")).destinations;
+const india = places.filter((place) => place.segment === "domestic").length;
+const abroad = places.length - india;
 
 test.use({ timezoneId: "Asia/Kolkata" });
 
@@ -12,7 +17,7 @@ test("Discover renders backend data and opens an observed fare calendar", async 
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Where can you go?" })).toBeVisible();
-  await expect(page.locator(".cards h3")).toHaveCount(50);
+  await expect(page.locator(".cards h3")).toHaveCount(places.length);
   await expect(page.locator(".cards h3").first()).toHaveText("Goa");
   const bali = page.locator(".cards article").filter({ hasText: "Bali" });
   await expect(page.getByText(/Lowest cached fare on any date: ₹18,500 for one adult/)).toBeVisible();
@@ -49,16 +54,30 @@ test("Discover estimates fares for a month without exact dates", async ({ page }
   await page.getByLabel("Travellers").selectOption("2");
   await expect(card.getByText(/about ₹42,000 for 2 travellers/)).toBeVisible();
   await page.getByLabel("Sort by").selectOption("usual");
-  await expect(page.locator(".cards h3").first()).toHaveText("Bali");
+  await expect(page.locator(".cards h3").first()).toHaveText("Bali, Indonesia");
   await card.getByRole("button", { name: "Best months" }).click();
   await expect(card.getByRole("cell", { name: "₹21,000" })).toBeVisible();
 });
 
 test("Destinations follow the month filter and the admin section comes last", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".cards h3")).toHaveCount(50);
+  await expect(page.locator(".cards h3")).toHaveCount(places.length);
   await expect(page.locator(".main > section h2")).toHaveText(
     ["Usual fares by month", "Destination opportunities", "Fare data on this page", "Resync"]);
+});
+
+test("India and abroad can be shown apart, and Indian places carry no visa line", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator(".cards article");
+  await page.getByRole("button", { name: "India " + india }).click();
+  await expect(cards).toHaveCount(india);
+  await expect(cards.locator(".visa-answer")).toHaveCount(0);
+  await page.getByRole("button", { name: "Abroad " + abroad }).click();
+  await expect(cards).toHaveCount(abroad);
+  await expect(cards.first().locator("h3")).toHaveText("Dubai, United Arab Emirates");
+  await expect(page.getByRole("heading", { name: "Istanbul, Turkey" })).toBeVisible();
+  await page.getByRole("button", { name: "All " + places.length }).click();
+  await expect(cards).toHaveCount(places.length);
 });
 
 test("The trip planner is hidden", async ({ page }) => {

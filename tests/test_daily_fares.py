@@ -10,6 +10,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
+from ares.destination_catalog import load_destination_catalog
 from ares.api.app import create_app
 from ares.database import connect_database, execute_script
 from ares.fare_samples import collect_samples, monthly_estimates, plan_samples
@@ -18,6 +19,9 @@ from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffe
 from scripts import daily_fares
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+PLACES = len(load_destination_catalog())
 
 
 class FakeGoogle:
@@ -67,9 +71,9 @@ class DailyFaresTests(unittest.TestCase):
         self.save_dates()
         google = FakeGoogle()
         code, printed = self.run_script(google)
-        self.assertEqual((code, len(google.asked), google.asked[:3]), (0, 50, ["GOI", "DXB", "BOM"]))
-        self.assertIn("Saved live fares for 50 of 50", printed)
-        self.assertEqual(len(self.enriched[0]["destination_ids"]), 50)
+        self.assertEqual((code, len(google.asked), google.asked[:3]), (0, PLACES, ["GOI", "DXB", "BOM"]))
+        self.assertIn(f"Saved live fares for {PLACES} of {PLACES}", printed)
+        self.assertEqual(len(self.enriched[0]["destination_ids"]), PLACES)
         items = self.site.get("/api/discover").json()["items"]
         self.assertTrue(all(item["overview"]["fare"]["source"] == "live" for item in items))
 
@@ -78,7 +82,7 @@ class DailyFaresTests(unittest.TestCase):
         google = FakeGoogle(fail_from=3)
         code, printed = self.run_script(google, samples=50)
         self.assertEqual((code, len(google.asked)), (1, 5))  # No sampling once Google refuses.
-        self.assertIn("Saved live fares for 3 of 50", printed)
+        self.assertIn(f"Saved live fares for 3 of {PLACES}", printed)
         self.assertIn("blocked", printed)
         with mock.patch("ares.live_search.COOLDOWN_SECONDS", 0):
             google = FakeGoogle()
@@ -88,6 +92,18 @@ class DailyFaresTests(unittest.TestCase):
             again = FakeGoogle()
             self.run_script(again, limit=5, search_again=True)
             self.assertEqual(len(again.asked), 5)
+
+    def test_a_place_new_to_the_list_is_added_and_searched(self):
+        self.save_dates()
+        conn = connect_database(self.db)
+        conn.execute("DELETE FROM destination_alias WHERE destination_id IN (SELECT id FROM destination WHERE canonical_name='Dubai')")
+        conn.execute("DELETE FROM destination WHERE canonical_name='Dubai'")
+        conn.commit()
+        conn.close()
+        google = FakeGoogle()
+        code, printed = self.run_script(google, limit=2)
+        self.assertIn("Added 1 new destinations.", printed)
+        self.assertEqual((code, google.asked), (0, ["GOI", "DXB"]))
 
     def test_total_failure_is_reported_and_dates_are_required(self):
         google = FakeGoogle()
@@ -113,21 +129,21 @@ class DailyFaresTests(unittest.TestCase):
             code, printed = self.run_script(google, samples=60)
             self.assertEqual(code, 0, printed)
             self.assertIn("Save dates only", printed)
-            self.assertEqual([q["outbound_date"][:7] for q in google.queries], ["2027-01"] * 50 + ["2027-02"] * 10)
+            self.assertEqual([q["outbound_date"][:7] for q in google.queries], ["2027-01"] * PLACES + ["2027-02"] * (60 - PLACES))
             self.assertEqual(google.asked[:2], ["GOI", "DXB"])
-            self.assertGreater(len({q["outbound_date"] for q in google.queries[:50]}), 5)
+            self.assertGreater(len({q["outbound_date"] for q in google.queries[:PLACES]}), 5)
             self.assertTrue(all((q["adults"], q["children"]) == (1, 0) for q in google.queries))
             body = self.site.get("/api/fare-estimates").json()
         self.assertEqual(body["months"][:2], ["2027-01", "2027-02"])
-        self.assertEqual(len(body["items"]), 50)
+        self.assertEqual(len(body["items"]), PLACES)
 
     def test_each_month_gets_one_random_trip_and_a_new_one_after_30_days(self):
         start = datetime(2027, 1, 2, tzinfo=timezone.utc)
         conn = connect_database(self.db)
         self.addCleanup(conn.close)
         items, due = plan_samples(conn, start.date(), 5000, start, random.Random(1))
-        self.assertEqual((len(items), due), (550, 550))
-        self.assertEqual(len({(item["id"], item["depart"][:7]) for item in items}), 550)
+        self.assertEqual((len(items), due), (11 * PLACES, 11 * PLACES))
+        self.assertEqual(len({(item["id"], item["depart"][:7]) for item in items}), 11 * PLACES)
         lengths = set()
         for item in items:
             out, back = date.fromisoformat(item["depart"]), date.fromisoformat(item["return"])
@@ -165,7 +181,7 @@ class DailyFaresTests(unittest.TestCase):
         google = FakeGoogle(fail_from=1, error=RobotCheckError("robot check"))
         code, printed = self.run_script(google, samples=50)
         self.assertEqual((code, len(google.asked)), (1, 2))
-        self.assertIn("Saved live fares for 1 of 50", printed)
+        self.assertIn(f"Saved live fares for 1 of {PLACES}", printed)
         google = FakeGoogle(fail_from=0, error=RobotCheckError("robot check"))
         self.assertEqual(collect_samples(None, [{"name": "Goa", "airport": "GOI", "depart": "a", "return": "b"}] * 5, google, 0), (0, True))
         self.assertEqual(len(google.asked), 1)
