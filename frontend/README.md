@@ -8,6 +8,8 @@ The home page calls GET /api/discover and renders the shared destination catalog
 
 The previous trip-centric interface is retained temporarily at /legacy during the product migration. It is not the primary discovery experience.
 
+Administrators can sign in on the Discover page using the configured Argon2id-backed admin session and trigger the protected global fare refresh. Job progress and summary are polled from the trip-independent refresh job API. Browser requests include credentials; configure the exact frontend origin in backend ARES_CORS_ORIGINS.
+
 ## Local development
 
 Start the FastAPI backend, copy .env.local.example to .env.local, and set NEXT_PUBLIC_ARES_API_URL; copy .dev.vars.example to .dev.vars for the Cloudflare local runtime. Then run npm install and npm run dev. Set backend ARES_CORS_ORIGINS=http://localhost:3000 locally.
