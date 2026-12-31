@@ -15,10 +15,10 @@ from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Res
 from pydantic import BaseModel, Field
 from ares.sync import SyncManager
 from ares.fare_refresh import GlobalFareRefreshManager
-from ares.destination_catalog import load_destination_catalog
+from ares.destination_catalog import backfill_country_codes, load_destination_catalog
 from ares.identity import normalize_name
 from ares.visa_sources import fetch_official_source, VisaSourceFetchError
-from ares.database import connect_database, execute_script, is_remote_database, database_target_from_env
+from ares.database import add_missing_columns, connect_database, execute_script, is_remote_database, database_target_from_env
 from fastapi.middleware.cors import CORSMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -211,6 +211,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         try:
             if not is_remote_database(db_path): c0.execute("PRAGMA foreign_keys=ON")
             execute_script(c0, (ROOT / "schema.sql").read_text(encoding="utf-8"))
+            add_missing_columns(c0)
+            backfill_country_codes(c0)
             c0.commit()
         finally: c0.close()
     sync_username = sync_username if sync_username is not None else os.getenv("ARES_ADMIN_USERNAME", os.getenv("ARES_SYNC_USERNAME", ""))
@@ -451,13 +453,20 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             dest=one(c,"SELECT id FROM destination WHERE id=? AND EXISTS(SELECT 1 FROM search_destination WHERE trip_search_id=? AND destination_id=?)",
                      (body.destination_id,trip_id,body.destination_id))
             if not dest: raise HTTPException(422,"Destination must belong to this trip")
-            existing=one(c,"SELECT id FROM watchlist_item WHERE trip_search_id=? AND destination_id=? AND active=1",(trip_id,body.destination_id))
-            if existing: return {"id":existing["id"],"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":True}
-            item_id="watch_"+secrets.token_hex(10)
+            existing=one(c,"SELECT id,active FROM watchlist_item WHERE trip_search_id=? AND destination_id=?",(trip_id,body.destination_id))
+            if existing and existing["active"]: return {"id":existing["id"],"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":True}
             current=_latest_watchlist_fare(c,trip_id,body.destination_id)
-            c.execute("""INSERT INTO watchlist_item(id,trip_search_id,destination_id,created_at,last_observation_fingerprint,last_observed_at)
-              VALUES(?,?,?,?,?,?)""",(item_id,trip_id,body.destination_id,datetime.now(timezone.utc).isoformat(),
-              current["fingerprint"] if current else None,current["searched_at"] if current else None))
+            now=datetime.now(timezone.utc).isoformat()
+            baseline=(current["fingerprint"] if current else None,current["searched_at"] if current else None)
+            if existing:
+                # Removal only deactivates the row, so saving again restores it with a fresh fare baseline.
+                item_id=existing["id"]
+                c.execute("""UPDATE watchlist_item SET active=1,created_at=?,last_observation_fingerprint=?,last_observed_at=?
+                  WHERE id=?""",(now,*baseline,item_id))
+            else:
+                item_id="watch_"+secrets.token_hex(10)
+                c.execute("""INSERT INTO watchlist_item(id,trip_search_id,destination_id,created_at,last_observation_fingerprint,last_observed_at)
+                  VALUES(?,?,?,?,?,?)""",(item_id,trip_id,body.destination_id,now,*baseline))
             return {"id":item_id,"trip_id":trip_id,"destination_id":body.destination_id,"already_saved":False}
 
     @app.delete("/api/watchlist/{item_id}")

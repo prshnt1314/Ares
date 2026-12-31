@@ -114,6 +114,24 @@ class SyncManagerTests(unittest.TestCase):
             c.close()
         self.assertIn("scope_json",columns); self.assertIn("destination_ids_json",columns)
 
+    def test_restart_fails_running_job_and_replays_queued_job(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("INSERT INTO trip_search(id,origin_airport,outbound_date,return_date,created_at) VALUES('t2','BLR','2027-04-12','2027-04-18','now')")
+            c.execute("INSERT INTO sync_job(id,trip_search_id,status,requested_at) VALUES('crashed','t1','running','2026-01-01')")
+            c.execute("INSERT INTO sync_job_task(id,job_id,stage,status) VALUES('k1','crashed','flights','running')")
+            c.execute("INSERT INTO sync_job(id,trip_search_id,status,requested_at) VALUES('waiting','t2','queued','2026-01-01')")
+            c.execute("INSERT INTO sync_job_task(id,job_id,stage,status) VALUES('k2','waiting','flights','pending')")
+        calls=[]
+        m=SyncManager(self.db,handlers={"flights":lambda db,trip,progress:calls.append(trip) or {}})
+        crashed=m.get("crashed")
+        self.assertEqual(crashed["status"],"failed")
+        self.assertEqual(crashed["tasks"][0]["status"],"failed")
+        self.assertEqual(self.wait(m,"waiting")["status"],"completed")
+        self.assertEqual(self.wait(m,m.enqueue("t1",["flights"]))["status"],"completed")
+        m._run("waiting","t2")  # already claimed, so it must not run again
+        self.assertEqual(calls,["t2","t1"])
+        m.shutdown()
+
     def test_prevent_duplicate_active_job(self):
         import threading
         gate=threading.Event()

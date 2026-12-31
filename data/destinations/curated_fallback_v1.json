@@ -10,6 +10,7 @@
     {
       "name": "Varanasi",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 1,
       "gps_coordinates": {
@@ -23,6 +24,7 @@
     {
       "name": "Agra",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 2,
       "gps_coordinates": {
@@ -36,6 +38,7 @@
     {
       "name": "Ayodhya",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 3,
       "gps_coordinates": {
@@ -49,6 +52,7 @@
     {
       "name": "New Delhi",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 4,
       "gps_coordinates": {
@@ -62,6 +66,7 @@
     {
       "name": "Mumbai",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 5,
       "gps_coordinates": {
@@ -75,6 +80,7 @@
     {
       "name": "Jaipur",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 6,
       "gps_coordinates": {
@@ -88,6 +94,7 @@
     {
       "name": "Goa",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 7,
       "gps_coordinates": {
@@ -101,6 +108,7 @@
     {
       "name": "Lucknow",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 8,
       "gps_coordinates": {
@@ -114,6 +122,7 @@
     {
       "name": "Chennai",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 9,
       "gps_coordinates": {
@@ -127,6 +136,7 @@
     {
       "name": "Hyderabad",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 10,
       "gps_coordinates": {
@@ -140,6 +150,7 @@
     {
       "name": "Kochi",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 11,
       "gps_coordinates": {
@@ -153,6 +164,7 @@
     {
       "name": "Tirupati",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 12,
       "gps_coordinates": {
@@ -166,6 +178,7 @@
     {
       "name": "Kolkata",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 13,
       "gps_coordinates": {
@@ -179,6 +192,7 @@
     {
       "name": "Udaipur",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 14,
       "gps_coordinates": {
@@ -192,6 +206,7 @@
     {
       "name": "Amritsar",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 15,
       "gps_coordinates": {
@@ -205,6 +220,7 @@
     {
       "name": "Rishikesh",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 16,
       "gps_coordinates": {
@@ -218,6 +234,7 @@
     {
       "name": "Manali",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 17,
       "gps_coordinates": {
@@ -231,6 +248,7 @@
     {
       "name": "Srinagar",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 18,
       "gps_coordinates": {
@@ -244,6 +262,7 @@
     {
       "name": "Mysuru",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 19,
       "gps_coordinates": {
@@ -257,6 +276,7 @@
     {
       "name": "Munnar",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 20,
       "gps_coordinates": {
@@ -270,6 +290,7 @@
     {
       "name": "Ooty",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 21,
       "gps_coordinates": {
@@ -283,6 +304,7 @@
     {
       "name": "Shimla",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 22,
       "gps_coordinates": {
@@ -296,6 +318,7 @@
     {
       "name": "Jodhpur",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 23,
       "gps_coordinates": {
@@ -309,6 +332,7 @@
     {
       "name": "Port Blair",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 24,
       "gps_coordinates": {
@@ -322,6 +346,7 @@
     {
       "name": "Leh",
       "country": "India",
+      "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 25,
       "gps_coordinates": {
@@ -335,6 +360,7 @@
     {
       "name": "Dubai",
       "country": "United Arab Emirates",
+      "country_code": "AE",
       "segment": "international",
       "popularity_rank": 1,
       "gps_coordinates": {
@@ -348,6 +374,7 @@
     {
       "name": "Jeddah",
       "country": "Saudi Arabia",
+      "country_code": "SA",
       "segment": "international",
       "popularity_rank": 2,
       "gps_coordinates": {
@@ -361,6 +388,7 @@
     {
       "name": "Riyadh",
       "country": "Saudi Arabia",
+      "country_code": "SA",
       "segment": "international",
       "popularity_rank": 3,
       "gps_coordinates": {
@@ -374,6 +402,7 @@
     {
       "name": "Bangkok",
       "country": "Thailand",
+      "country_code": "TH",
       "segment": "international",
       "popularity_rank": 4,
       "gps_coordinates": {
@@ -387,6 +416,7 @@
     {
       "name": "New York",
       "country": "United States",
+      "country_code": "US",
       "segment": "international",
       "popularity_rank": 5,
       "gps_coordinates": {
@@ -400,6 +430,7 @@
     {
       "name": "Singapore",
       "country": "Singapore",
+      "country_code": "SG",
       "segment": "international",
       "popularity_rank": 6,
       "gps_coordinates": {
@@ -413,6 +444,7 @@
     {
       "name": "Abu Dhabi",
       "country": "United Arab Emirates",
+      "country_code": "AE",
       "segment": "international",
       "popularity_rank": 7,
       "gps_coordinates": {
@@ -426,6 +458,7 @@
     {
       "name": "Kuala Lumpur",
       "country": "Malaysia",
+      "country_code": "MY",
       "segment": "international",
       "popularity_rank": 8,
       "gps_coordinates": {
@@ -439,6 +472,7 @@
     {
       "name": "London",
       "country": "United Kingdom",
+      "country_code": "GB",
       "segment": "international",
       "popularity_rank": 9,
       "gps_coordinates": {
@@ -452,6 +486,7 @@
     {
       "name": "Doha",
       "country": "Qatar",
+      "country_code": "QA",
       "segment": "international",
       "popularity_rank": 10,
       "gps_coordinates": {
@@ -465,6 +500,7 @@
     {
       "name": "Muscat",
       "country": "Oman",
+      "country_code": "OM",
       "segment": "international",
       "popularity_rank": 11,
       "gps_coordinates": {
@@ -478,6 +514,7 @@
     {
       "name": "Phuket",
       "country": "Thailand",
+      "country_code": "TH",
       "segment": "international",
       "popularity_rank": 12,
       "gps_coordinates": {
@@ -491,6 +528,7 @@
     {
       "name": "Toronto",
       "country": "Canada",
+      "country_code": "CA",
       "segment": "international",
       "popularity_rank": 13,
       "gps_coordinates": {
@@ -504,6 +542,7 @@
     {
       "name": "Sydney",
       "country": "Australia",
+      "country_code": "AU",
       "segment": "international",
       "popularity_rank": 14,
       "gps_coordinates": {
@@ -517,6 +556,7 @@
     {
       "name": "Kathmandu",
       "country": "Nepal",
+      "country_code": "NP",
       "segment": "international",
       "popularity_rank": 15,
       "gps_coordinates": {
@@ -530,6 +570,7 @@
     {
       "name": "Colombo",
       "country": "Sri Lanka",
+      "country_code": "LK",
       "segment": "international",
       "popularity_rank": 16,
       "gps_coordinates": {
@@ -543,6 +584,7 @@
     {
       "name": "Male",
       "country": "Maldives",
+      "country_code": "MV",
       "segment": "international",
       "popularity_rank": 17,
       "gps_coordinates": {
@@ -556,6 +598,7 @@
     {
       "name": "Denpasar (Bali)",
       "country": "Indonesia",
+      "country_code": "ID",
       "segment": "international",
       "popularity_rank": 18,
       "gps_coordinates": {
@@ -569,6 +612,7 @@
     {
       "name": "Hanoi",
       "country": "Vietnam",
+      "country_code": "VN",
       "segment": "international",
       "popularity_rank": 19,
       "gps_coordinates": {
@@ -582,6 +626,7 @@
     {
       "name": "Tokyo",
       "country": "Japan",
+      "country_code": "JP",
       "segment": "international",
       "popularity_rank": 20,
       "gps_coordinates": {
@@ -595,6 +640,7 @@
     {
       "name": "Paris",
       "country": "France",
+      "country_code": "FR",
       "segment": "international",
       "popularity_rank": 21,
       "gps_coordinates": {
@@ -608,6 +654,7 @@
     {
       "name": "Frankfurt",
       "country": "Germany",
+      "country_code": "DE",
       "segment": "international",
       "popularity_rank": 22,
       "gps_coordinates": {
@@ -621,6 +668,7 @@
     {
       "name": "Port Louis",
       "country": "Mauritius",
+      "country_code": "MU",
       "segment": "international",
       "popularity_rank": 23,
       "gps_coordinates": {
@@ -634,6 +682,7 @@
     {
       "name": "Baku",
       "country": "Azerbaijan",
+      "country_code": "AZ",
       "segment": "international",
       "popularity_rank": 24,
       "gps_coordinates": {
@@ -647,6 +696,7 @@
     {
       "name": "Ho Chi Minh City",
       "country": "Vietnam",
+      "country_code": "VN",
       "segment": "international",
       "popularity_rank": 25,
       "gps_coordinates": {
