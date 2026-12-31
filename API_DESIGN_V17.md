@@ -95,3 +95,12 @@ Default retry windows are 24 hours for successful responses with rows, 6 hours f
 
 
 Shared gateway routes are stored once in `cached_fare_observation` and associated with all applicable destination records through `cached_fare_destination_map`; `/api/discover` resolves the mapping rather than duplicating the provider observation.
+
+
+## Date-level fare calendar read model
+
+`GET /api/destinations/{destination_id}/fare-calendar` returns a bounded date grid for one destination using cached BLR fare observations. Optional parameters are `from_date`, `to_date`, `trip_duration`, `trip_class` and `currency`; the default window is 91 calendar days beginning today, and the maximum range is 366 inclusive days.
+
+Each calendar day is explicitly `observed` when at least one qualifying cached fare observation exists, otherwise `unobserved`. Observed days include the lowest stored price for the selected currency/class/duration, its associated return date and carrier/stops metadata, observation count, provider-found timestamp and latest local retrieval timestamp. Route-level coverage metadata is returned separately.
+
+An `unobserved` day is not evidence that the provider checked that departure date, that no flights operate, or that a fare is unavailable. The current provider endpoint returns cached market observations over a yearly query shape, not a guaranteed exhaustive date-by-date inventory. The calendar therefore renders only actual observations and leaves all other dates unknown; it does not interpolate or synthesize prices.
