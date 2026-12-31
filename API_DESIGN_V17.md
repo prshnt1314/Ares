@@ -69,3 +69,14 @@ GET /api/discover?limit=500&offset=0&sort=price is the primary trip-independent 
 - Prices are cached observations, not live quotes or guaranteed availability. The lowest observed fare remains tied to its recorded departure/return dates.
 
 The global endpoint does not accept or require a trip ID. Existing trip-linked APIs remain temporarily for the legacy planning experience and are not part of the new Discover entry point.
+
+
+## Global fare refresh jobs (v1.12 direction)
+
+- `POST /api/global-fare-refresh` queues an administrator-authenticated BLR refresh. It does not create or require a trip.
+- `GET /api/global-fare-refresh/{job_id}` returns persisted status, progress, summary and any error.
+- `GET /api/global-fare-refresh/latest` returns the most recently requested global refresh.
+- Only one global fare refresh may be queued or running in a process at a time. A second request receives HTTP 409 and the active job ID in `X-Active-Fare-Refresh-Job`.
+- The refresh manager stores its lifecycle in `global_fare_refresh_job`, which intentionally has no foreign key to `trip_search`.
+- Refresh uses the cached Travelpayouts/Aviasales Data API only; it does not perform live flight searches. Provider token is required.
+- Interrupted queued/running jobs are marked failed on process startup; they are not silently reported as completed.
