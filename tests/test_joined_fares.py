@@ -14,6 +14,7 @@ from ares.destination_catalog import load_destination_catalog
 from ares.api.app import create_app
 from ares.climate import ClimateLoader, REQUESTS_PER_MINUTE, comfort, daily_normals
 from ares.fares import TripFares, origin_today
+from ares.identity import DestinationResolver
 from ares.journey import assess_usable_time
 from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffer, NormalizedFlightLeg
 from ares.resync import build_resync_handlers
@@ -171,6 +172,23 @@ class JoinedFareTests(unittest.TestCase):
         self.assertEqual(body["items"][3]["id"], "bkk")
         with sqlite3.connect(self.db) as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM destination").fetchone()[0], len(load_destination_catalog()) + 1)
+
+    def test_startup_survives_a_leftover_alias_and_a_place_it_cannot_store(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("PRAGMA foreign_keys=OFF")
+            c.execute("INSERT INTO destination_alias VALUES('left','gone','Istanbul','istanbul','Turkey','old','now')")
+        resolve = DestinationResolver.resolve
+        def broken(resolver, name, *args, **options):
+            if name == "Tbilisi":
+                raise RuntimeError("database refused")
+            return resolve(resolver, name, *args, **options)
+        with mock.patch.object(DestinationResolver, "resolve", broken), self.assertLogs("ares.identity", "ERROR") as logs:
+            app = create_app(self.db, sync_username="admin", sync_password="secret", load_catalogue=True)
+        names = {item["canonical_name"] for item in TestClient(app).get("/api/discover").json()["items"]}
+        app.state.sync_manager.shutdown()
+        self.assertEqual(len(names), len(load_destination_catalog()) - 1)
+        self.assertIn("Istanbul", names)
+        self.assertIn("Tbilisi", logs.output[0])
 
     def test_discover_dates_can_change_and_come_back(self):
         first = self.choose().json()["trip_id"]
