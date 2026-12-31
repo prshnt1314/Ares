@@ -159,6 +159,29 @@ def connect_database(database: str | Path, timeout: int = 30):
     return conn
 
 
+# Columns added to existing tables after their first release. CREATE TABLE IF NOT
+# EXISTS never alters an existing table, so startup adds any that are missing.
+ADDITIVE_COLUMNS = (
+    ("flight_itinerary", "baggage_status", "TEXT NOT NULL DEFAULT 'unknown'"),
+    ("flight_itinerary", "baggage_evidence_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("flight_itinerary", "friction_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("trip_cost_estimate", "flight_observed_at", "TEXT"),
+    ("trip_cost_estimate", "accommodation_observed_at", "TEXT"),
+    ("visa_source_observation", "registry_id",
+     "TEXT REFERENCES visa_source_registry(id) ON DELETE SET NULL"),
+)
+
+
+def add_missing_columns(conn) -> None:
+    """Upgrade older databases in place; run after schema.sql has been applied."""
+    existing: dict[str, set[str]] = {}
+    for table, column, definition in ADDITIVE_COLUMNS:
+        if table not in existing:
+            existing[table] = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        if column not in existing[table]:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
 def execute_script(conn, script: str) -> None:
     """Execute ordinary DDL statements on SQLite or the remote Turso driver."""
     buffer = ""

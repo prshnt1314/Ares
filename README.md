@@ -214,7 +214,7 @@ that all global destinations are covered.
 
 ## Schema initialization and upgrade model
 
-`schema.sql` is the canonical idempotent schema definition and is applied by the application at startup to an existing local or remote database. Some additive compatibility helpers also handle older table/column shapes. The numbered files in `migrations/` (001–006) are historical SQL files; the current startup path does not execute them through a numbered migration runner, and there is no migration ledger or required migration 007. Do not apply or invent a numbered migration based on the old checkpoint. Before a production upgrade, compare the target database with the canonical schema and verify the startup compatibility path using a dedicated disposable Turso database.
+`schema.sql` is the canonical idempotent schema definition and is applied by the application at startup to an existing local or remote database. Some additive compatibility helpers also handle older table/column shapes. When a column is added to an existing table, also list it in `ADDITIVE_COLUMNS` in `ares/database.py` so that existing databases receive it at startup. The numbered files in `migrations/` (001–006) are historical SQL files; the current startup path does not execute them through a numbered migration runner, and there is no migration ledger or required migration 007. Do not apply or invent a numbered migration based on the old checkpoint. Before a production upgrade, compare the target database with the canonical schema and verify the startup compatibility path using a dedicated disposable Turso database.
 
 ## Database mode
 

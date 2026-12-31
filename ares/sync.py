@@ -65,13 +65,14 @@ class SyncManager:
         self.retry_backoff_seconds = max(0, retry_backoff_seconds)
         self.pool = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="ares-sync")
         self._lock = threading.Lock()
+        # A crashed process never reaches shutdown(), so recovery must run at startup.
+        if is_remote_database(self.db_path) or Path(self.db_path).exists():
+            ensure_job_schema(self.db_path)
+            self._recover_interrupted_jobs()
 
     def shutdown(self, wait: bool = True) -> None:
         """Stop accepting sync work and wait for submitted jobs to finish."""
         self.pool.shutdown(wait=wait, cancel_futures=False)
-        if is_remote_database(self.db_path) or Path(self.db_path).exists():
-            ensure_job_schema(self.db_path)
-            self._recover_interrupted_jobs()
 
     def _recover_interrupted_jobs(self):
         # A process restart cannot safely resume a provider call mid-flight.
@@ -126,7 +127,11 @@ class SyncManager:
             c.commit()
 
     def _run(self, job_id: str, trip_id: str):
-        started=utcnow(); self._update_job(job_id,status="running",started_at=started,progress_percent=0)
+        # Claim the job so a replayed queue entry can never run twice.
+        with _connect(self.db_path) as c:
+            claimed=c.execute("UPDATE sync_job SET status='running',started_at=?,progress_percent=0 WHERE id=? AND status='queued'",(utcnow(),job_id)).rowcount
+            c.commit()
+        if not claimed: return
         results={}; failures=[]; provider_warnings=[]
         with _connect(self.db_path) as c:
             selected_stages = [r["stage"] for r in c.execute("SELECT stage FROM sync_job_task WHERE job_id=? ORDER BY rowid", (job_id,)).fetchall()]

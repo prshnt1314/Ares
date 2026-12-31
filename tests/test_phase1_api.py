@@ -414,6 +414,10 @@ class Phase1ApiTests(unittest.TestCase):
         self.assertEqual(len(items.json()["items"]),1)
         self.assertEqual(self.client.delete(f"/api/watchlist/{saved.json()['id']}").status_code,200)
         self.assertEqual(self.client.get(f"/api/watchlist?trip_id={self.trip}").json()["items"],[])
+        again=self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"watch-d1"})
+        self.assertEqual(again.status_code,201,again.text)
+        self.assertFalse(again.json()["already_saved"])
+        self.assertEqual(len(self.client.get(f"/api/watchlist?trip_id={self.trip}").json()["items"]),1)
         self.assertEqual(self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"missing"}).status_code,422)
 
     def test_watchlist_alerts_are_created_only_for_changed_observations_and_deduplicated(self):

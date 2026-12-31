@@ -6,6 +6,7 @@ coordinates are used only as corroborating evidence; ambiguous cases are queued.
 from __future__ import annotations
 import hashlib, json, math, re, unicodedata
 from datetime import datetime, timezone
+from ares.destination_catalog import country_code_for
 
 def _now(): return datetime.now(timezone.utc).isoformat()
 def normalize_name(value):
@@ -53,8 +54,8 @@ class DestinationResolver:
             else:
                 stable=(provider+":"+str(external_id)) if provider and external_id else (("iata:"+airport_code.upper()) if airport_code else (norm+"|"+country_norm))
                 did=_id("dst",stable)
-                c.execute("INSERT OR IGNORE INTO destination (id,canonical_name,country_name,country_code,latitude,longitude,airport_codes_json,image_url,created_at,updated_at) VALUES (?,?,?,NULL,?,?,?, ?,?,?)",
-                    (did,name,country,latitude,longitude,json.dumps([airport_code.upper()] if airport_code else []),image_url,now,now))
+                c.execute("INSERT OR IGNORE INTO destination (id,canonical_name,country_name,country_code,latitude,longitude,airport_codes_json,image_url,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (did,name,country,country_code_for(country),latitude,longitude,json.dumps([airport_code.upper()] if airport_code else []),image_url,now,now))
                 method="new_destination"
             if airport_code:
                 row=c.execute("SELECT airport_codes_json FROM destination WHERE id=?",(did,)).fetchone()
