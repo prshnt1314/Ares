@@ -1,5 +1,7 @@
 import base64, sqlite3, tempfile, unittest
 from pathlib import Path
+from unittest import mock
+from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
 from ares.pricing import evaluate_fare, percentile
@@ -7,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class Phase1ApiTests(unittest.TestCase):
     def setUp(self):
+        clock=mock.patch("ares.fares.utc_now",return_value=datetime(2026,12,31,9,tzinfo=timezone.utc)); clock.start(); self.addCleanup(clock.stop)
         self.tmp=tempfile.TemporaryDirectory(); self.db=Path(self.tmp.name)/'phase1.sqlite'
         c=sqlite3.connect(self.db); c.executescript((ROOT/'schema.sql').read_text()); c.close()
         self.app=create_app(self.db,sync_username="admin",sync_password="test-admin-secret"); self.client=TestClient(self.app); self.client.headers.update({"Authorization":"Basic "+base64.b64encode(b"admin:test-admin-secret").decode("ascii")}); self.client.__enter__()
@@ -18,9 +21,10 @@ class Phase1ApiTests(unittest.TestCase):
     def test_settings_roundtrip_and_validation(self):
         r=self.client.put('/api/settings',json={'home_airport':'blr','passport_nationality':'IND','domestic_budget_inr':100000,
             'international_budget_inr':300000,'travel_months':[3,4,12],'date_flexibility_days':5,
-            'nonstop_preference':'prefer','hotel_tier':'midscale'})
+            'nonstop_preference':'prefer'})
         self.assertEqual(r.status_code,200,r.text)
         self.assertEqual(r.json()['travel_months'],[3,4,12])
+        self.assertNotIn('hotel_tier',r.json())
         self.assertEqual(r.json()['home_airport'],'BLR')
         self.assertEqual(self.client.get('/api/settings').json()['passport_nationality'],'IND')
         bad=self.client.put('/api/settings',json={'travel_months':[4,4]})
@@ -137,14 +141,12 @@ class Phase1ApiTests(unittest.TestCase):
     def test_deals_returns_explainable_insufficient_history(self):
         with sqlite3.connect(self.db) as c:
             c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('d1','Goa','India','IN','now','now')")
-            c.execute("INSERT INTO flight_search(id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,adults,children,currency,provider,searched_at) VALUES('fs1',?,'d1','BLR','GOI','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-29T10:00:00Z')",(self.trip,))
+            c.execute("INSERT INTO flight_search(id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,adults,children,currency,provider,searched_at) VALUES('fs1',?,'d1','BLR','GOI','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-31T08:00:00Z')",(self.trip,))
             c.execute("INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops) VALUES('fi1','fs1','option1',50000,'INR','round_trip',0)")
         r=self.client.get(f"/api/trips/{self.trip}/deals")
         self.assertEqual(r.status_code,200,r.text)
         self.assertEqual(r.json()['items'][0]['assessment']['classification'],'insufficient_history')
-        self.assertEqual(r.json()['items'][0]['trip_cost_status'],'not_available')
-        self.assertEqual(r.json()['items'][0]['budget_qualification']['status'],'unknown')
-        self.assertEqual(r.json()['items'][0]['budget_qualification']['reason'],'no_saved_cost_estimate')
+        self.assertEqual(r.json()['items'][0]['fare']['price_covers'],'whole_party')
 
     def test_deal_comparisons_do_not_count_multiple_date_windows_from_same_fetch_date(self):
         with sqlite3.connect(self.db) as c:
@@ -152,7 +154,7 @@ class Phase1ApiTests(unittest.TestCase):
             c.execute("""INSERT INTO flight_search
                 (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
                  adults,children,travel_class,currency,provider,searched_at)
-                VALUES('dedupe-current',?,'dedupe-d1','BLR','GOI','2027-04-12','2027-04-18',2,2,'economy','INR','test','2026-12-30T10:00:00Z')""",(self.trip,))
+                VALUES('dedupe-current',?,'dedupe-d1','BLR','GOI','2027-04-12','2027-04-18',2,2,'economy','INR','test','2026-12-31T08:00:00Z')""",(self.trip,))
             c.execute("""INSERT INTO flight_itinerary
                 (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
                 VALUES('dedupe-current-fi','dedupe-current','current',50000,'INR','round_trip',0)""")
@@ -171,60 +173,9 @@ class Phase1ApiTests(unittest.TestCase):
                     VALUES(?,?,?,60000,'INR','round_trip',0)""",(fsid,fsid,"history"))
         response=self.client.get(f"/api/trips/{self.trip}/deals")
         self.assertEqual(response.status_code,200,response.text)
-        deal=next(x for x in response.json()["items"] if x["itinerary_id"]=="dedupe-current-fi")
+        deal=next(x for x in response.json()["items"] if x["fare"]["itinerary_id"]=="dedupe-current-fi")
         self.assertEqual(deal["assessment"]["classification"],"limited_history_signal")
-        self.assertEqual(deal["evidence"]["comparable_observation_dates"],1)
-
-    def test_trip_cost_estimates_match_party_dates_and_persist_snapshot(self):
-        c=sqlite3.connect(self.db)
-        try:
-            party_id=c.execute("SELECT id FROM travel_party WHERE trip_search_id=?",(self.trip,)).fetchone()[0]
-            c.execute("INSERT INTO destination(id,canonical_name,country_name,country_code,created_at,updated_at) VALUES('cost-d1','Goa','India','IN','now','now')")
-            c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('cost-sd1',?,'cost-d1','test')",(self.trip,))
-            c.execute("""INSERT INTO flight_search
-              (id,trip_search_id,destination_id,party_id,origin_airport,destination_airport,outbound_date,return_date,
-               adults,children,child_ages_json,currency,provider,searched_at)
-              VALUES('cost-fs1',?,'cost-d1',?,'BLR','GOI','2027-04-12','2027-04-18',2,2,'[8, 2]','INR','test','2026-12-29T10:00:00Z')""",
-              (self.trip,party_id))
-            c.execute("""INSERT INTO flight_itinerary
-              (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops,price_confidence)
-              VALUES('cost-fi1','cost-fs1','roundtrip',50000,'INR','round_trip',0,'provider_reported_unverified')""")
-            c.execute("""INSERT INTO accommodation_property
-              (id,canonical_name,provider,provider_property_id,created_at,updated_at)
-              VALUES('cost-p1','Family Stay','test','hotel-1','now','now')""")
-            c.execute("""INSERT INTO accommodation_destination
-              (property_id,destination_id,association_method,confidence,created_at)
-              VALUES('cost-p1','cost-d1','provider_search',0.95,'now')""")
-            c.execute("""INSERT INTO accommodation_offer
-              (id,property_id,trip_search_id,party_id,check_in,check_out,adults,children,child_ages_json,
-               total_price,currency,tax_status,occupancy_status,price_state,retrieved_at)
-              VALUES('cost-o1','cost-p1',?,?,'2027-04-12','2027-04-18',2,2,'[8, 2]',
-               30000,'INR','unknown','confirmed','observed','2026-12-29T10:00:00Z')""",
-              (self.trip,party_id))
-            c.commit()
-        finally:
-            c.close()
-        created=self.client.post(f"/api/trips/{self.trip}/cost-estimates")
-        self.assertEqual(created.status_code,201,created.text)
-        body=created.json()
-        self.assertEqual(body["snapshot_count"],1)
-        self.assertEqual(body["items"][0]["cost_status"],"flight_and_stay")
-        self.assertEqual(body["items"][0]["estimated_total"],80000)
-        self.assertEqual(body["items"][0]["estimate_completeness"],"partial")
-        self.assertTrue(any("tax inclusion is not confirmed" in x for x in body["items"][0]["warnings"]))
-        saved=self.client.get(f"/api/trips/{self.trip}/cost-estimates")
-        self.assertEqual(saved.status_code,200,saved.text)
-        self.assertEqual(saved.json()["batch_id"],body["batch_id"])
-        self.assertEqual(saved.json()["items"][0]["estimated_total"],80000)
-        self.assertEqual(saved.json()["items"][0]["cost_freshness"]["status"],"fresh")
-        self.client.put("/api/settings",json={"domestic_budget_inr":100000})
-        deals=self.client.get(f"/api/trips/{self.trip}/deals")
-        self.assertEqual(deals.status_code,200,deals.text)
-        deal=next(x for x in deals.json()["items"] if x["destination_id"]=="cost-d1")
-        self.assertEqual(deal["budget_qualification"]["status"],"within_budget")
-        self.assertEqual(deal["budget_qualification"]["estimated_total"],80000)
-        self.assertEqual(deal["trip_cost_status"],"flight_and_stay")
-        self.assertEqual(deal["cost_freshness"]["status"],"fresh")
+        self.assertEqual(deal["assessment"]["comparable_observation_count"],1)
 
     def test_trip_cost_estimate_excludes_unspecified_flight_scope(self):
         c=sqlite3.connect(self.db)
@@ -243,10 +194,12 @@ class Phase1ApiTests(unittest.TestCase):
             c.commit()
         finally:
             c.close()
-        result=self.client.post(f"/api/trips/{self.trip}/cost-estimates")
-        self.assertEqual(result.status_code,201,result.text)
-        self.assertEqual(result.json()["items"],[])
-        self.assertEqual(result.json()["unpriced_destinations"][0]["destination"],"Unknown Route")
+        result=self.client.get(f"/api/trips/{self.trip}/cost-estimates")
+        self.assertEqual(result.status_code,200,result.text)
+        item=result.json()["items"][0]
+        self.assertEqual(item["destination"],"Unknown Route")
+        self.assertIsNone(item["flight"]["amount"])
+        self.assertIn("flight",item["missing"])
 
     def test_journey_evidence_api_exposes_baggage_and_friction_with_unknowns(self):
         import json
@@ -357,7 +310,6 @@ class Phase1ApiTests(unittest.TestCase):
             estimate=client.get(f"/api/trips/{self.trip}/sync-estimate?scopes=destination_discovery",headers=headers)
             self.assertEqual(estimate.status_code,200)
             self.assertEqual(estimate.json()["live_flight_searches"],0)
-            self.assertEqual(estimate.json()["live_hotel_searches"],0)
             started=client.post(f"/api/trips/{self.trip}/sync",headers=headers,json={"scopes":["destination_discovery"]})
             self.assertEqual(started.status_code,202,started.text)
             job_id=started.json()["job_id"]
@@ -426,7 +378,7 @@ class Phase1ApiTests(unittest.TestCase):
             c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('watch-sd2',?,'watch-d2','test')",(self.trip,))
             c.execute("""INSERT INTO flight_search(id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
                 adults,children,currency,provider,searched_at) VALUES('watch-fs1',?,'watch-d2','BLR','GOI','2027-04-12','2027-04-18',2,2,'INR','test','2026-12-28T10:00:00Z')""",(self.trip,))
-            c.execute("INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency) VALUES('watch-fi1','watch-fs1','one',50000,'INR')")
+            c.execute("INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope) VALUES('watch-fi1','watch-fs1','one',50000,'INR','round_trip')")
         saved=self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"watch-d2"}).json()
         self.assertEqual(self.client.post("/api/watchlist/evaluate",params={"trip_id":self.trip}).json()["alerts"],[])
         # A new fetch timestamp with the same quote is not a fare change.
@@ -472,7 +424,7 @@ class Phase1ApiTests(unittest.TestCase):
         with sqlite3.connect(self.db) as c:
             c.execute("INSERT INTO destination(id,canonical_name,country_name,created_at,updated_at) VALUES('itin-d1','Goa','India','now','now')")
             c.execute("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('itin-sd1',?,'itin-d1','test')",(self.trip,))
-            c.execute("INSERT INTO trip_cost_estimate(id,batch_id,trip_search_id,destination_id,currency,flight_cost,accommodation_cost,estimated_total,cost_status,created_at) VALUES('itin-ce1','batch1',?,'itin-d1','INR',25000,12000,37000,'partial','2026-12-29')",(self.trip,))
+            c.execute("INSERT INTO cached_fare_observation(id,provider,origin_airport,destination_airport,destination_id,depart_date,return_date,trip_class,price,currency,found_at,retrieved_at) VALUES('itin-cf','test','BLR','GOI','itin-d1','2027-04-12','2027-04-18',0,9250,'INR','2026-12-29','2026-12-29')")
         self.assertEqual(self.client.post(f"/api/trips/{self.trip}/itineraries",json={"destination_id":"itin-d1"}).status_code,422)
         self.client.post(f"/api/trips/{self.trip}/watchlist",json={"destination_id":"itin-d1"})
         created=self.client.post(f"/api/trips/{self.trip}/itineraries",json={"destination_id":"itin-d1"})
@@ -480,7 +432,7 @@ class Phase1ApiTests(unittest.TestCase):
         itinerary_id=created.json()["id"]
         detail=self.client.get(f"/api/itineraries/{itinerary_id}").json()
         self.assertEqual(len(detail["days"]),7)
-        self.assertEqual(detail["known_flight_accommodation_total"],37000)
+        self.assertEqual(detail["known_flight_total"],37000)
         day_id=detail["days"][0]["id"]
         item=self.client.post(f"/api/itinerary-days/{day_id}/items",json={"title":"Beach visit","category":"activity","estimated_cost":1500})
         self.assertEqual(item.status_code,201,item.text)

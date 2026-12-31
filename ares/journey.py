@@ -4,6 +4,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from ares.airports import localize_legs
+
 
 def _aware_datetime(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value.strip():
@@ -63,8 +65,6 @@ def _night_events(rows: list[dict], direction: str) -> list[dict]:
     for index, leg in enumerate(rows):
         for field, label in (("departure_at", "departure"), ("arrival_at", "arrival")):
             parsed = _parsed_datetime(leg.get(field))
-            # The provider's wall-clock time is retained. Do not convert it to
-            # another timezone or claim it is the airport's local time.
             if parsed and (parsed.hour >= 22 or parsed.hour < 6):
                 events.append({
                     "direction": direction,
@@ -84,6 +84,8 @@ def assess_usable_time(legs: list[dict], trip_outbound_date: str | None = None,
     departure and final arrival in a direction carry explicit UTC offsets.
     Provider-reported segment durations remain separately visible.
     """
+    # Schedules store each airport's own clock time, so add that airport's offset first.
+    legs = localize_legs(legs)
     outbound = sorted(
         (x for x in legs if x.get("leg_type") == "outbound"),
         key=lambda x: x.get("leg_order") or 0,
@@ -135,7 +137,7 @@ def assess_usable_time(legs: list[dict], trip_outbound_date: str | None = None,
     if any(x["status"] == "provider_time_falls_in_late_night_window" for x in night_events):
         warnings.append({
             "code": "late_night_schedule",
-            "message": "One or more provider timestamps fall between 22:00 and 06:00; check local airport time and ground transport.",
+            "message": "One or more provider timestamps fall between 22:00 and 06:00; check ground transport.",
         })
     if (outbound_elapsed is not None and outbound_minutes is not None and outbound_elapsed < outbound_minutes) or (
         return_elapsed is not None and return_minutes is not None and return_elapsed < return_minutes
@@ -173,9 +175,9 @@ def assess_usable_time(legs: list[dict], trip_outbound_date: str | None = None,
             "Journey durations are provider-reported leg durations; they are not independently verified.",
             "Elapsed journey time is measured from first departure to final arrival when both timestamps carry explicit UTC offsets.",
             "Connection time is elapsed journey time minus the sum of provider-reported leg durations; it is withheld if the result is negative or incomplete.",
-            "Late-night flags use the timestamp's displayed clock time and are prompts to verify airport-local time, not timezone conversions.",
+            "Late-night flags use the airport's own clock time.",
             "The destination window is elapsed time from outbound arrival to return departure, not sightseeing time.",
-            "A complete window requires both leg schedules with explicit UTC offsets; naive local timestamps are not converted.",
+            "Schedule times are local to each airport; the airport's time zone supplies the UTC offset.",
             "Missing return-leg evidence is not estimated from the outbound leg.",
         ],
     }

@@ -12,20 +12,31 @@ ARES is a destination discovery and airfare-intelligence application. Phase 1 us
 
 ## Phase 1 functionality
 
-- Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences and household traveller profile.
+- Editable passport nationality, budgets, travel duration/months, date flexibility, stops, cabin class, general preferences and household traveller profile. Bengaluru is the only origin, so the home airport setting is hidden.
 - Global destination discovery from the maintained ARES curated catalogue; the public /api/discover snapshot is independent of trip IDs and reports the lowest positive cached fare observed from BLR where available.
 - Destinations without qualifying fare observations remain visible and are explicitly labelled; absence of a cached fare is not interpreted as absence of flights.
 - Administrator-triggered global BLR fare refresh is queued and tracked independently of trip creation through the protected `/api/global-fare-refresh` job API.
-- Cached flight fare observations are imported separately from the Travelpayouts/Aviasales Data API. A cache miss remains unavailable; no live flight search is performed.
+- Cached flight fare observations are imported separately from the Travelpayouts/Aviasales Data API. A cache miss remains unavailable. Live fares are searched only by an administrator's Resync.
 - The legacy trip-based planning and itinerary workflows are retained temporarily under /legacy while the product migration proceeds; they are not required for global destination discovery.
-- Hotel prices are unavailable until a supported cached source is integrated; no live hotel search or inferred price is used.
+- Hotels are not part of ARES until a usable price API exists. Totals say "hotels not included".
 - Append-only flight observations and route/month/duration/party-comparable fare history.
 - Explainable airfare classification, evidence timestamps, source observation IDs and freshness.
-- Partial flight-plus-accommodation estimates and budget qualification remain clearly labelled; they are not all-in trip budgets.
+- Known trip cost (flight, visa fees and costs you enter) with the missing items listed by name, never counted as zero.
 - Durable sync jobs with stage progress, human-readable progress messages, retry outcomes, partial failures and sync history.
 - Argon2id administrator session login and protected private settings/profile/sync operations.
 - Read-only referral-code sharing with latest observed fare and fetch time.
 - Responsive frontend screens: Discover, basic partial trip-cost estimates, Fare history, Settings, Shared view and sync activity.
+
+## Trip page: Resync, fares, score and cost
+
+The trip page (`/legacy`) shows one card per catalogue destination, read from `GET /api/trips/{trip_id}/overview`.
+
+- **Resync** (`POST /api/trips/{trip_id}/resync`, administrator only) searches Google Flights for 1 to 10 chosen destinations, then updates attractions, scores and watchlist alerts. It needs `ARES_FAST_FLIGHTS_ENABLED=true` on the backend. It stops after two provider failures in a row. The master sync never searches live fares.
+- **Which fare is shown:** a live fare under 24 hours old for the same dates and party, otherwise the newest cached fare for those dates, otherwise "No fare found yet". A live fare is the round-trip total for the whole party; a cached fare is for one adult. The two are never compared with each other. Departed fares are hidden.
+- **Score out of 100:** flight price 40, weather 20, visa ease 20, flight convenience 15, family things to do 5. A part without data is left out and named, and the other parts are reweighted. Without a fare there is no score. Interested / Not interested moves the score by up to 8 points.
+- **Weather** comes from three past years of Open-Meteo data. The first master sync takes several minutes, because requests are paced to stay under the free limit.
+- **Visa answers** for Indian passports are in the repository's visa table, with sources and check dates. Check the official source before booking.
+- **Trip cost** adds the flight, visa fees and the costs you enter, and compares them with your budget. Typed costs and the budget are visible only to the administrator. Exchange rates come from Frankfurter, at most once a day.
 
 ## Backend local development
 
@@ -97,7 +108,6 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 
 ## Important limitations and release gates
 
-- Hotel price extraction remains inconsistent across destinations and occupancy can be provider-unspecified. Phase 0 is complete; these are documented provider limitations/follow-ups, not a reason to repeat Phase 0.
 - F4 is being completed in Phase 2. The protected `POST/GET /api/trips/{trip_id}/cost-components` endpoints record full-party ancillary estimates with mandatory/discretionary scope and explicit evidence states (`user_estimate`, `provider_observed`, `official_source`, `unknown`, `not_applicable`). Amounts must use the trip currency; unknown values remain null. The destination rollup exposes full-party flight cost, mandatory known subtotal/total, and all-in known subtotal/total. Mandatory and all-in headline totals remain null until their required categories are explicitly resolved; a known subtotal is never labelled all-in.
 - F5 exposes stored baggage and connection-friction evidence in the legacy trip workspace; the panel distinguishes reported fields from unknowns. Current cached-fare refresh does not ingest complete itinerary-level baggage or connection data, so coverage remains dependent on itinerary records supplied by supported integrations. F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
 - F7 records passport-specific visa status, official source attribution, freshness, maximum stay, fees/currency and processing/application lead times. Insufficient-time warnings are derived only from explicitly recorded lead-time evidence and trip departure date; ARES does not automatically infer visa eligibility or scrape/verify government policy.
@@ -159,16 +169,16 @@ The repository contains implementation work across the PRD phases, but feature p
 - Configure ARES_ADMIN_USERNAME, an Argon2id ARES_ADMIN_PASSWORD_HASH, ARES_COOKIE_SECURE=true, appropriate ARES_COOKIE_SAMESITE, exact ARES_CORS_ORIGINS, ARES_DATABASE_URL, and TURSO_AUTH_TOKEN.
 - Legacy HTTP Basic authentication remains a compatibility fallback when ARES_SYNC_PASSWORD is configured; remove that variable after confirming all clients use cookie sessions.
 - Provider integration tests are mocked. Live cached-fare coverage, live Turso behavior, Cloudflare deployment and end-to-end browser behavior require controlled environment verification.
-- Hotel extraction and occupancy may be incomplete. F4 is not an all-in budget; baggage add-ons, meals, local transport, attractions, insurance, taxes and other items may remain unknown.
+- F4 is not an all-in budget: baggage add-ons, meals, local transport, attractions, insurance and taxes stay unknown until entered.
 - F5/F6 expose evidence and unknowns where provider schedules do not support reliable friction or usable-time calculations. F7 visa evidence must be checked against official government sources.
-- Season scoring is weather-only until crowd/closure sources are integrated. Forex estimates use reference FX plus explicit assumptions, not a card issuer quote. Trending signals are ARES-local search activity, not global demand.
+- Season scoring is weather-only: usual weather from past years, not a forecast. Forex estimates use reference FX plus explicit assumptions, not a card issuer quote.
 
 
 ## Trip-independent master-data hydration
 
 ARES keeps reference data separate from user trip searches. The initial master
 CSV export contains the curated destination/airport catalogue and a calendar
-date dimension; it does **not** contain flight fares or hotel quotes. Those
+date dimension; it does **not** contain flight fares. Those
 prices depend on exact origin, destination, travel dates, party size, cabin and
 provider availability, so they are fetched only after a user submits an exact
 search.
@@ -208,7 +218,7 @@ python scripts/import_master_data.py
 The importer is idempotent: destination identity is resolved through the same
 resolver used by live discovery (IATA codes are stable keys), and calendar rows
 are upserted by date. Re-running the importer updates the calendar without
-creating duplicate destination records. No external fare or hotel searches are made by either
+creating duplicate destination records. No external fare searches are made by either
 script. The curated catalogue is the current repository master, not a claim
 that all global destinations are covered.
 
@@ -256,7 +266,7 @@ The caller must have an administrator session. A destination must belong to the 
 Important data limitations:
 - This is scraped Google Flights data, not an official Google or airline API. Requests can be blocked, challenged, rate-limited or broken by upstream page changes. A provider error is not evidence that no flights exist.
 - A successful empty result means only that this provider returned no options for that request; it is not a universal availability conclusion.
-- The package returns airport-local date/time values without UTC offsets. ARES stores those timestamps as naive local wall-clock values; F6 elapsed-time and destination-window calculations remain unknown until a separately verified airport-timezone enrichment is available.
+- The package returns airport-local date/time values without UTC offsets. ARES works out elapsed time from each airport's time zone when the airport is known.
 - Each price is stored as the round-trip total for the whole party (`round_trip_total`), so F4 flight cost can use it. This was checked live on one route (BLR-BKK, 31 December 2026): the price for four travellers was exactly four times the one-adult price. Prices stay `unverified`, because the airline's checkout price can differ. Searches saved before this change keep `provider_unspecified` and are not used for F4.
 - ARES reads both of Google's result lists, because fast-flights 3.1.0 reads only the second and so misses most nonstop flights. Results without a price are left out and counted in `skipped_unpriced`; unreadable ones are counted in `skipped_unreadable`.
 - Google can block cloud servers. ARES then reports a provider error, never an empty result.

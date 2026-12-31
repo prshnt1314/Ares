@@ -2,7 +2,9 @@ import base64
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 from ares.api.app import create_app
@@ -14,13 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 class CostComponentRollupTests(unittest.TestCase):
     def test_missing_categories_never_become_zero_or_complete_totals(self):
         result = build_cost_rollup(
-            {"currency": "INR", "flight_cost": 50000, "accommodation_cost": 30000},
+            {"currency": "INR", "flight_cost": 50000},
             [{"category": "meals", "scope": "mandatory", "amount": 12000,
               "evidence_status": "user_estimate"}],
         )
         self.assertEqual(result["flight_full_party_total"], 50000)
         self.assertIsNone(result["mandatory_trip_total"])
-        self.assertEqual(result["mandatory_known_subtotal"], 92000)
+        self.assertEqual(result["mandatory_known_subtotal"], 62000)
         self.assertIsNone(result["all_in_trip_total"])
         self.assertIn("local_transport", result["mandatory_unknown_categories"])
         self.assertIn("activities", result["all_in_unknown_categories"])
@@ -37,7 +39,7 @@ class CostComponentRollupTests(unittest.TestCase):
         components.append({"category": "activities", "scope": "discretionary",
                            "amount": 5000, "evidence_status": "user_estimate"})
         result = build_cost_rollup(
-            {"currency": "INR", "flight_cost": 50000, "accommodation_cost": 30000},
+            {"currency": "INR", "flight_cost": 50000},
             components,
         )
         self.assertIsNone(result["mandatory_trip_total"])
@@ -54,17 +56,18 @@ class CostComponentRollupTests(unittest.TestCase):
         components.append({"category": "activities", "scope": "discretionary",
                            "amount": 15000, "evidence_status": "user_estimate"})
         result = build_cost_rollup(
-            {"currency": "INR", "flight_cost": 50000, "accommodation_cost": 30000},
+            {"currency": "INR", "flight_cost": 50000},
             components,
         )
-        self.assertEqual(result["mandatory_trip_total"], 80000)
-        self.assertEqual(result["all_in_trip_total"], 95000)
+        self.assertEqual(result["mandatory_trip_total"], 50000)
+        self.assertEqual(result["all_in_trip_total"], 65000)
         self.assertEqual(result["mandatory_cost_status"], "complete")
         self.assertEqual(result["all_in_cost_status"], "complete")
 
 
 class TripCostComponentApiTests(unittest.TestCase):
     def setUp(self):
+        clock=mock.patch("ares.fares.utc_now",return_value=datetime(2026,12,31,9,tzinfo=timezone.utc)); clock.start(); self.addCleanup(clock.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.db = Path(self.tmp.name) / "f4.sqlite"
         with sqlite3.connect(self.db) as conn:
@@ -84,11 +87,14 @@ class TripCostComponentApiTests(unittest.TestCase):
             conn.execute("""INSERT INTO search_destination
                 (id,trip_search_id,destination_id,discovery_source)
                 VALUES('f4-sd',?,'f4-goa','test')""", (self.trip,))
-            conn.execute("""INSERT INTO trip_cost_estimate
-                (id,batch_id,trip_search_id,destination_id,currency,flight_cost,
-                 accommodation_cost,estimated_total,cost_status,created_at)
-                VALUES('f4-ce','f4-batch',?,'f4-goa','INR',50000,30000,80000,
-                       'flight_and_stay','2026-12-31T00:00:00Z')""", (self.trip,))
+            conn.execute("""INSERT INTO flight_search
+                (id,trip_search_id,destination_id,origin_airport,destination_airport,outbound_date,return_date,
+                 adults,children,currency,provider,searched_at)
+                VALUES('f4-fs',?,'f4-goa','BLR','GOI','2027-04-12','2027-04-18',2,0,'INR','test',?)""",
+                (self.trip, datetime.now(timezone.utc).isoformat()))
+            conn.execute("""INSERT INTO flight_itinerary
+                (id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
+                VALUES('f4-fi','f4-fs','one',50000,'INR','round_trip',0)""")
 
     def tearDown(self):
         self.client.__exit__(None, None, None)
@@ -120,7 +126,7 @@ class TripCostComponentApiTests(unittest.TestCase):
         rollup = listing.json()["destination_rollups"][0]["cost_rollup"]
         self.assertEqual(rollup["flight_full_party_total"], 50000)
         self.assertIsNone(rollup["mandatory_trip_total"])
-        self.assertEqual(rollup["mandatory_known_subtotal"], 92000)
+        self.assertEqual(rollup["mandatory_known_subtotal"], 62000)
         self.assertTrue(self.client.delete(
             f"/api/trips/{self.trip}/cost-components/{component_id}").json()["deleted"])
         self.assertEqual(self.client.get(

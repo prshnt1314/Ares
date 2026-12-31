@@ -99,13 +99,16 @@ def persist_attractions(conn, attractions: list[Attraction], retrieved_at: str |
         count+=1
     return count
 
+def things_to_do_score(attractions: int, categories: int) -> float:
+    """Saturating counts reward variety without letting raw listing volume dominate."""
+    return min(100.0, 35 + 13*categories + 3*min(attractions,8))
+
 def family_fit_evidence(conn, destination_id: str) -> dict | None:
     rows=conn.execute("""SELECT a.category,a.family_signals_json FROM attraction a
       JOIN destination_attraction da ON da.attraction_id=a.id WHERE da.destination_id=?""",(destination_id,)).fetchall()
     if not rows: return None
     categories={r[0] for r in rows}; n=len(rows)
-    # Saturating counts reward variety without allowing raw listing volume to dominate.
-    category_score=min(100.0, 35 + 13*len(categories) + 3*min(n,8))
+    category_score=things_to_do_score(n,len(categories))
     signals=[json.loads(r[1] or "{}") for r in rows]
     known_stroller=[s["stroller_access"] for s in signals if s.get("stroller_access") is not None]
     stroller_rate=(sum(known_stroller)/len(known_stroller)) if known_stroller else None

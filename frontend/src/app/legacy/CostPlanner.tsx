@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { age, missingText } from "./DestinationCard";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const CATEGORIES = [
   ["meals", "Meals", "mandatory"], ["local_transport", "Local transport", "mandatory"],
-  ["transfers", "Airport / hotel transfers", "mandatory"], ["baggage", "Baggage add-ons", "mandatory"],
+  ["transfers", "Airport transfers", "mandatory"], ["baggage", "Baggage add-ons", "mandatory"],
   ["visa", "Visa", "mandatory"], ["insurance", "Travel insurance", "mandatory"],
   ["taxes_fees", "Taxes and fees", "mandatory"], ["forex_fees", "Forex / card fees", "mandatory"],
   ["activities", "Activities and attractions", "discretionary"], ["other", "Other", "discretionary"],
@@ -14,7 +15,12 @@ const CATEGORIES = [
 
 type Destination = { id: string; canonical_name: string };
 type Component = { id: string; destination_id: string; category: string; scope: string; label: string; amount: number | null; currency: string; evidence_status: string; source_name?: string | null; source_url?: string | null; notes?: string | null };
-type Rollup = { destination_id: string; components: Component[]; cost_rollup: { currency?: string | null; flight_full_party_total: number | null; mandatory_trip_total: number | null; mandatory_known_subtotal: number; mandatory_cost_status: string; mandatory_unknown_categories: string[]; all_in_trip_total: number | null; all_in_known_subtotal: number; all_in_cost_status: string; all_in_unknown_categories: string[] } };
+type Rollup = {
+  destination_id: string; components: Component[]; known_total: number | null; missing: string[];
+  flight: { amount: number | null; status: string; age_hours: number | null; is_estimate: boolean };
+  visa: { status: string; amount?: number; reason?: string };
+  budget: { status: string; budget_inr: number | null; left_inr?: number; over_by_inr?: number };
+};
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(API + path, { ...init, credentials: "include", headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
@@ -28,7 +34,7 @@ function money(value: number | null | undefined, currency: string) {
   catch { return currency + " " + Math.round(value).toLocaleString("en-IN"); }
 }
 
-export default function CostPlanner({ tripId, destinations }: { tripId: string; destinations: Destination[] }) {
+export default function CostPlanner({ tripId, destinations, refreshKey = 0 }: { tripId: string; destinations: Destination[]; refreshKey?: number }) {
   const [selected, setSelected] = useState("");
   const [currency, setCurrency] = useState("INR");
   const [category, setCategory] = useState("meals");
@@ -56,7 +62,7 @@ export default function CostPlanner({ tripId, destinations }: { tripId: string; 
     finally { setLoading(false); }
   }, [tripId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, refreshKey]);
   useEffect(() => {
     if (!selected && destinations.length) setSelected(destinations[0].id);
   }, [destinations, selected]);
@@ -94,19 +100,18 @@ export default function CostPlanner({ tripId, destinations }: { tripId: string; 
   };
 
   const active = rollups.find(x => x.destination_id === selected);
-  const totals = active?.cost_rollup;
   const components = active?.components || [];
 
   return <section className="panel cost-planner">
-    <div className="heading"><div><small>PHASE 2 · F4 TRUE-COST BUILDER</small><h2>Build a realistic trip budget</h2></div><span>{rollups.reduce((n, x) => n + x.components.length, 0)} cost entries</span></div>
-    <p className="muted">Add full-party trip amounts for each destination. Use an estimate or source-backed value where available. Missing costs stay unknown; they are never silently counted as zero.</p>
+    <div className="heading"><div><small>TRIP COST</small><h2>What this trip will cost</h2></div><span>{rollups.reduce((n, x) => n + x.components.length, 0)} cost entries</span></div>
+    <p className="muted">The flight and visa fees fill in by themselves. Add the other costs for the whole party. Missing costs are listed, never counted as zero.</p>
     {!destinations.length ? <div className="empty">Load destination data for this trip before adding cost components.</div> : <>
       <div className="actions"><label className="inline-field">Destination <select value={selected} onChange={e => setSelected(e.target.value)}>{destinations.map(d => <option key={d.id} value={d.id}>{d.canonical_name}</option>)}</select></label><label className="inline-field">Trip currency <input value={currency} maxLength={3} onChange={e => setCurrency(e.target.value.toUpperCase())}/></label></div>
-      <div className="cost-headlines">
-        <article><small>FULL-PARTY FLIGHT</small><strong>{money(totals?.flight_full_party_total, currency)}</strong><span>From saved flight + stay estimate</span></article>
-        <article><small>MANDATORY TRIP TOTAL</small><strong>{totals?.mandatory_trip_total == null ? "Incomplete" : money(totals.mandatory_trip_total, currency)}</strong><span>Known subtotal: {money(totals?.mandatory_known_subtotal, currency)}</span><em>{totals?.mandatory_unknown_categories?.length ? "Missing: " + totals.mandatory_unknown_categories.join(", ") : "Required categories resolved"}</em></article>
-        <article><small>ALL-IN TRIP TOTAL</small><strong>{totals?.all_in_trip_total == null ? "Incomplete" : money(totals.all_in_trip_total, currency)}</strong><span>Known subtotal: {money(totals?.all_in_known_subtotal, currency)}</span><em>{totals?.all_in_unknown_categories?.length ? "Missing: " + totals.all_in_unknown_categories.join(", ") : "Required categories resolved"}</em></article>
-      </div>
+      {active && <div className="cost-headlines">
+        <article><small>FLIGHT FOR EVERYONE</small><strong>{active.flight.amount == null ? "No fare found yet" : money(active.flight.amount, currency)}</strong><span>{active.flight.amount == null ? "Use Resync to search live fares" : (active.flight.is_estimate ? "Estimate from a cached one-adult fare" : "Live fare for the whole party") + " · " + age(active.flight.age_hours)}</span></article>
+        <article><small>KNOWN COST, HOTELS NOT INCLUDED</small><strong>{money(active.known_total, currency)}</strong><span>Visa: {active.visa.status === "not_needed" ? "not needed" : active.visa.status === "typed" ? "the amount you typed" : active.visa.status === "missing" ? "missing, " + active.visa.reason : money(active.visa.amount, currency) + " for everyone, at the adult fee"}</span><em>{active.missing.length ? "Missing: " + missingText(active.missing) : "Nothing missing except hotels"}</em></article>
+        <article><small>BUDGET</small><strong>{active.budget.status === "left_before_hotels" ? money(active.budget.left_inr, "INR") + " left" : active.budget.status === "over_budget" ? money(active.budget.over_by_inr, "INR") + " over" : active.budget.status === "budget_not_set" ? "Not set" : active.budget.status === "no_fare_yet" ? "Needs a fare" : "Only for INR trips"}</strong><span>{active.budget.budget_inr ? "Of " + money(active.budget.budget_inr, "INR") + ", before hotels" : "Add budgets in Settings"}</span></article>
+      </div>}
       <form className="cost-entry-form" onSubmit={add}>
         <label>Cost category<select value={category} onChange={e => setCategory(e.target.value)}>{CATEGORIES.map(x => <option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></label>
         <label>Scope<select value={scope} onChange={e => setScope(e.target.value)}><option value="mandatory">Mandatory</option><option value="discretionary">Discretionary</option></select></label>

@@ -19,7 +19,7 @@ class OpenMeteoClient:
         if end_date < start_date: raise ValueError("end_date must not precede start_date")
         return self._get("https://archive-api.open-meteo.com/v1/archive",{
             "latitude":latitude,"longitude":longitude,"start_date":start_date,"end_date":end_date,
-            "daily":"temperature_2m_mean,temperature_2m_min,temperature_2m_max,precipitation_sum","timezone":"auto"})
+            "daily":"temperature_2m_mean,precipitation_sum","timezone":"auto"})
     def forecast(self, latitude, longitude, start_date=None, end_date=None):
         params={"latitude":latitude,"longitude":longitude,"daily":"temperature_2m_mean,temperature_2m_min,temperature_2m_max,precipitation_sum","timezone":"auto"}
         if start_date: params["start_date"]=start_date

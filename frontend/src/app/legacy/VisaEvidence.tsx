@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import VisaAnswer, { type VisaTableAnswer } from "../VisaAnswer";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 type Destination = { id: string; canonical_name: string; country_name?: string };
@@ -13,7 +14,7 @@ type Assessment = {
   processing_days_min?: number | null; processing_days_max?: number | null;
   recommended_lead_days?: number | null;
 };
-type Item = Destination & { assessment: Assessment | null; freshness: string; days_until_departure: number | null;
+type Item = Omit<Destination, "id"> & { destination_id: string; table_answer: VisaTableAnswer | null; assessment: Assessment | null; freshness: string; days_until_departure: number | null;
   application_warning?: { code: string; message: string; days_until_departure: number; required_lead_days: number } | null };
 type VisaResponse = { passport_nationality: string | null; items: Item[]; note: string };
 type SourceCapture = { id: string; page_title?: string | null; retrieved_at: string; content_sha256: string; extracted_text: string; note: string };
@@ -63,7 +64,7 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
       const query = nationality.trim() ? "?passport_nationality=" + encodeURIComponent(nationality.trim().toUpperCase()) : "";
       const result = await api<VisaResponse>("/api/trips/" + encodeURIComponent(tripId) + "/visa" + query);
       setData(result);
-      if (!destinationId && result.items.length) setDestinationId(result.items[0].id);
+      if (!destinationId && result.items.length) setDestinationId(result.items[0].destination_id);
     } catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
   }, [tripId, nationality, destinationId]);
@@ -155,9 +156,10 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
       <article><small>STALE / UNVERIFIED</small><strong>{data.items.filter(x => x.freshness !== "fresh").length}</strong></article>
       <article><small>APPLICATION WARNINGS</small><strong>{data.items.filter(x => x.application_warning).length}</strong></article>
     </div>}
-    {data && <div className="visa-list">{data.items.map(item => <article key={item.id}>
+    {data && <div className="visa-list">{data.items.map(item => <article key={item.destination_id}>
       <div className="visa-title"><div><b>{item.canonical_name}</b><small>{item.country_name || "Country not specified"} · {nationality || "Passport nationality not set"}</small></div>
         <span className={"visa-freshness " + item.freshness}>{item.freshness}</span></div>
+      {(!nationality || nationality === "IND") && <VisaAnswer answer={item.table_answer} />}
       {item.assessment ? <>
         <div className="visa-facts">
           <div><small>ENTRY STATUS</small><strong>{item.assessment.visa_status.replaceAll("_", " ")}</strong></div>
@@ -172,7 +174,7 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
         {item.assessment.entry_conditions?.length > 0 && <p className="visa-conditions"><b>Entry conditions:</b> {item.assessment.entry_conditions.join(" · ")}</p>}
         {item.application_warning && <p className="visa-warning"><b>Insufficient application time:</b> {item.application_warning.message} ({item.application_warning.days_until_departure} days to departure; recorded lead time {item.application_warning.required_lead_days} days.)</p>}
         {item.assessment.notes && <p className="visa-source">{item.assessment.notes}</p>}
-      </> : <p className="muted">No passport-specific assessment is recorded. This is unknown, not visa-free.</p>}
+      </> : <p className="muted">You have not recorded evidence of your own for this destination.</p>}
     </article>)}</div>}
     <form className="visa-entry-form" onSubmit={save}>
       <h3>Add an evidence snapshot</h3>

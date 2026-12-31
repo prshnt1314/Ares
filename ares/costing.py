@@ -1,197 +1,64 @@
-"""Conservative Phase 1 trip-cost estimates from matched flight and stay observations.
-
-Only explicit round-trip flight quotes and accommodation offers matching the trip
-dates, party and destination association are combined. Estimates remain partial:
-ancillary spend, visa, baggage, insurance and local transport are not priced here.
-"""
+"""What a trip is known to cost for the whole party: flight, visa fees and typed costs. No hotels."""
 from __future__ import annotations
 
-import json
-import secrets
-from datetime import datetime, timezone
-
-ROUND_TRIP_SCOPES = {"round_trip", "provider_round_trip_label", "round_trip_total"}
-VALID_HOTEL_STATES = {"observed", "occupancy_unverified"}
+from ares.budget import qualify_budget
+from ares.cost_components import build_cost_rollup
+from ares.forex import convert, latest_rates
+from ares.visa_table import visa_answer
 
 
-def _json(value, fallback):
-    try:
-        return json.loads(value) if value else fallback
-    except (TypeError, ValueError):
-        return fallback
+def visa_cost(visa: dict | None, travellers: int, currency: str, rates: dict) -> dict:
+    """Fee for the whole party at the adult rate, or the reason it is missing."""
+    if visa is None:
+        return {"status": "missing", "reason": "no visa answer for this country"}
+    if visa["status"] == "domestic":
+        return {"status": "not_needed", "amount": 0.0}
+    if visa.get("fee_amount") is None:
+        return {"status": "missing", "reason": "the fee is not certain"}
+    if visa["fee_amount"] == 0:
+        return {"status": "not_needed" if visa["status"] == "visa_free" else "known", "amount": 0.0}
+    each = convert(float(visa["fee_amount"]), visa["fee_currency"], currency, rates)
+    if each is None:
+        return {"status": "missing", "reason": f"no exchange rate for {visa['fee_currency']} yet"}
+    return {"status": "known", "amount": round(each * travellers, 2), "per_person": round(each, 2),
+            "travellers": travellers, "fee_text": visa.get("fee_text")}
 
 
-def _same_ages(raw, ages):
-    return _json(raw, []) == ages
-
-
-def build_trip_cost_estimates(conn, trip_id: str) -> dict:
-    trip_row = conn.execute("SELECT * FROM trip_search WHERE id=?", (trip_id,)).fetchone()
-    if not trip_row:
-        raise KeyError("trip_not_found")
-    trip = dict(trip_row)
-    party_row = conn.execute(
-        "SELECT * FROM travel_party WHERE trip_search_id=? ORDER BY created_at LIMIT 1", (trip_id,)
-    ).fetchone()
-    if not party_row:
-        return {"trip_id": trip_id, "currency": trip["currency"], "items": [],
-                "unpriced_destinations": [], "note": "No traveller party is saved for this trip."}
-    party = dict(party_row)
-    ages = _json(party.get("child_ages_json"), [])
-
-    destinations = conn.execute(
-        """SELECT d.id AS destination_id,d.canonical_name,d.country_name,d.country_code
-           FROM search_destination sd JOIN destination d ON d.id=sd.destination_id
-           WHERE sd.trip_search_id=? ORDER BY sd.discovery_rank,d.canonical_name""", (trip_id,)
-    ).fetchall()
-
-    items, unpriced = [], []
-    for destination_row in destinations:
-        destination = dict(destination_row)
-        did = destination["destination_id"]
-        flight_rows = conn.execute(
-            """SELECT fs.id AS flight_search_id,fs.destination_airport,fs.searched_at,
-                      fi.id AS flight_itinerary_id,fi.quoted_total,fi.currency,fi.quote_scope,
-                      fi.price_confidence,fi.stops,fi.total_duration_minutes
-               FROM flight_search fs JOIN flight_itinerary fi ON fi.flight_search_id=fs.id
-               WHERE fs.trip_search_id=? AND fs.destination_id=?
-                 AND fs.outbound_date=? AND fs.return_date=?
-                 AND fs.adults=? AND fs.children=? AND fs.child_ages_json=?
-                 AND fi.quoted_total IS NOT NULL AND fi.quoted_total>0
-               ORDER BY fs.destination_airport,fs.searched_at DESC,fi.quoted_total ASC""",
-            (trip_id, did, trip["outbound_date"], trip["return_date"],
-             party["adults"], party["children"], json.dumps(ages))
-        ).fetchall()
-
-        # Append-only observations are retained, but a current estimate uses only
-        # the latest search snapshot for each destination airport.
-        latest_search = {}
-        for row in flight_rows:
-            airport = row["destination_airport"]
-            latest_search.setdefault(airport, row["flight_search_id"])
-        flights = [dict(row) for row in flight_rows
-                   if latest_search.get(row["destination_airport"]) == row["flight_search_id"]
-                   and row["quote_scope"] in ROUND_TRIP_SCOPES
-                   and row["currency"] == trip["currency"]]
-
-        hotel_rows = conn.execute(
-            """SELECT ao.id AS accommodation_offer_id,ao.total_price,ao.currency,ao.tax_status,
-                      ao.occupancy_status,ao.price_state,ao.retrieved_at,ap.canonical_name AS property_name,
-                      ad.confidence AS destination_match_confidence,ad.association_method
-               FROM accommodation_offer ao
-               JOIN accommodation_property ap ON ap.id=ao.property_id
-               JOIN accommodation_destination ad ON ad.property_id=ap.id
-               WHERE ao.trip_search_id=? AND ad.destination_id=?
-                 AND ad.confidence>=0.7
-                 AND ao.check_in=? AND ao.check_out=?
-                 AND ao.adults=? AND ao.children=? AND ao.child_ages_json=?
-                 AND ao.total_price IS NOT NULL AND ao.total_price>0
-                 AND ao.currency=?
-                 AND ao.occupancy_status<>'mismatch'
-                 AND ao.price_state IN ('observed','occupancy_unverified')
-               ORDER BY CASE WHEN ao.occupancy_status='confirmed' THEN 0 ELSE 1 END,
-                        CASE WHEN ao.tax_status='included' THEN 0 ELSE 1 END,
-                        ao.total_price ASC,ao.retrieved_at DESC""",
-            (trip_id, did, trip["outbound_date"], trip["return_date"],
-             party["adults"], party["children"], json.dumps(ages), trip["currency"])
-        ).fetchall()
-        hotel = dict(hotel_rows[0]) if hotel_rows else None
-
-        if not flights and not hotel:
-            unpriced.append({"destination_id": did, "destination": destination["canonical_name"],
-                             "reason": "No matching explicit round-trip flight quote or eligible stay offer was found in the saved observations."})
-            continue
-
-        candidates = flights or [None]
-        for flight in candidates:
-            warnings = [
-                "Estimate includes only the observed flight and accommodation components.",
-                "Meals, local transport, activities, baggage add-ons, visa, insurance and other trip expenses are excluded.",
-                "This is an indicative saved observation, not a live price or booking guarantee."
-            ]
-            flight_cost = float(flight["quoted_total"]) if flight else None
-            hotel_cost = float(hotel["total_price"]) if hotel else None
-            if hotel and hotel["tax_status"] != "included":
-                warnings.append("Accommodation tax inclusion is not confirmed.")
-            if hotel and hotel["occupancy_status"] != "confirmed":
-                warnings.append("Accommodation occupancy for the full party is not confirmed by the provider.")
-            if hotel and hotel["destination_match_confidence"] < 0.9:
-                warnings.append("Accommodation-to-destination association is not high-confidence.")
-            if flight and flight["price_confidence"] != "provider_verified":
-                warnings.append("Flight price is provider-reported and has not been independently verified.")
-            if flight and not hotel:
-                warnings.append("No accommodation offer passed the exact-date, party, currency, occupancy and destination-association checks.")
-            if hotel and not flight:
-                warnings.append("No explicitly round-trip flight quote passed the date, party and currency checks.")
-            known = [v for v in (flight_cost, hotel_cost) if v is not None]
-            if flight and hotel:
-                cost_status = "flight_and_stay"
-            elif flight:
-                cost_status = "flight_only"
-            else:
-                cost_status = "stay_only"
-            items.append({
-                "destination_id": did,
-                "destination": destination["canonical_name"],
-                "country": destination["country_name"],
-                "currency": trip["currency"],
-                "flight_itinerary_id": flight["flight_itinerary_id"] if flight else None,
-                "flight_search_id": flight["flight_search_id"] if flight else None,
-                "flight_observed_at": flight["searched_at"] if flight else None,
-                "flight_cost": flight_cost,
-                "flight_quote_scope": flight["quote_scope"] if flight else None,
-                "flight_price_confidence": flight["price_confidence"] if flight else None,
-                "stops": flight["stops"] if flight else None,
-                "flight_duration_minutes": flight["total_duration_minutes"] if flight else None,
-                "accommodation_offer_id": hotel["accommodation_offer_id"] if hotel else None,
-                "accommodation_observed_at": hotel["retrieved_at"] if hotel else None,
-                "accommodation_name": hotel["property_name"] if hotel else None,
-                "accommodation_cost": hotel_cost,
-                "accommodation_tax_status": hotel["tax_status"] if hotel else None,
-                "accommodation_occupancy_status": hotel["occupancy_status"] if hotel else None,
-                "accommodation_match_confidence": hotel["destination_match_confidence"] if hotel else None,
-                "estimated_total": round(sum(known), 2),
-                "cost_status": cost_status,
-                "estimate_completeness": "partial",
-                "warnings": warnings
-            })
-
-    items.sort(key=lambda x: (x["destination"].casefold(), x["estimated_total"]))
-    return {
-        "trip_id": trip_id,
-        "origin_airport": trip["origin_airport"],
-        "outbound_date": trip["outbound_date"],
-        "return_date": trip["return_date"],
-        "adults": party["adults"],
-        "children": party["children"],
-        "child_ages": ages,
-        "currency": trip["currency"],
-        "items": items,
-        "unpriced_destinations": unpriced,
-        "note": "All estimates are partial known-cost estimates. They are not all-in trip budgets and must not be treated as budget-qualified deals."
-    }
-
-
-def snapshot_rows(result: dict, created_at: str | None = None) -> tuple[str, list[dict]]:
-    batch_id = "cost_" + secrets.token_hex(10)
-    now = created_at or datetime.now(timezone.utc).isoformat()
-    rows = []
-    for item in result["items"]:
-        rows.append({
-            "id": "costitem_" + secrets.token_hex(10),
-            "batch_id": batch_id,
-            "trip_search_id": result["trip_id"],
-            "destination_id": item["destination_id"],
-            "flight_itinerary_id": item["flight_itinerary_id"],
-            "accommodation_offer_id": item["accommodation_offer_id"],
-            "currency": item["currency"],
-            "flight_cost": item["flight_cost"],
-            "accommodation_cost": item["accommodation_cost"],
-            "estimated_total": item["estimated_total"],
-            "cost_status": item["cost_status"],
-            "assumptions_json": json.dumps(item["warnings"]),
-            "flight_observed_at": item.get("flight_observed_at"),
-            "accommodation_observed_at": item.get("accommodation_observed_at"),
-            "created_at": now
-        })
-    return batch_id, rows
+def build_trip_costs(conn, fares, include_private: bool) -> dict[str, dict]:
+    """Costs per destination. Typed costs and budgets appear only for the signed-in admin."""
+    trip, currency = fares.trip, fares.trip["currency"]
+    rates = latest_rates(conn, currency)
+    typed: dict[str, list[dict]] = {}
+    if include_private:
+        for row in conn.execute("""SELECT id,destination_id,category,scope,label,amount,currency,evidence_status,
+                source_name,source_url,observed_at,notes,created_at,updated_at FROM trip_cost_component
+                WHERE trip_search_id=? ORDER BY scope,category,label,created_at""", (trip["id"],)).fetchall():
+            typed.setdefault(row["destination_id"], []).append(dict(row))
+    out = {}
+    for destination in fares.destinations:
+        did, home = destination["id"], destination["country_code"] == "IN"
+        fare = fares.current(did)
+        components = list(typed.get(did, []))
+        visa = visa_cost(visa_answer(destination["country_code"], destination["country_name"],
+                                     trip["outbound_date"], fares.today), fares.travellers, currency, rates)
+        if any(row["category"] == "visa" for row in components):
+            visa = {"status": "typed"}
+        elif visa["status"] != "missing":
+            components.append({"category": "visa", "scope": "mandatory", "amount": visa["amount"],
+                               "evidence_status": "official_source"})
+        if home and not any(row["category"] == "forex_fees" for row in components):
+            components.append({"category": "forex_fees", "scope": "mandatory", "amount": 0,
+                               "evidence_status": "not_applicable"})
+        flight = fare.get("party_price")
+        rollup = build_cost_rollup({"currency": currency, "flight_cost": flight}, components)
+        anything = flight is not None or any(row["amount"] is not None for row in typed.get(did, []))
+        known = rollup["all_in_known_subtotal"] if anything or visa.get("amount") else None
+        out[did] = {"currency": currency, "known_total": known,
+                    "flight": {"amount": flight, "status": fare["status"], "age_hours": fare.get("age_hours"),
+                               "is_estimate": bool(fare.get("party_price_is_estimate"))},
+                    "visa": visa, "missing": rollup["all_in_unknown_categories"], "hotels_included": False,
+                    "rollup": rollup, "components": typed.get(did, [])}
+        if include_private:
+            budget = fares.settings.get("domestic_budget_inr" if home else "international_budget_inr")
+            out[did]["budget"] = qualify_budget(known, flight is not None, budget, currency)
+    return out

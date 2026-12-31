@@ -15,9 +15,8 @@ ALL_IN_CATEGORIES = MANDATORY_CATEGORIES + ("activities",)
 def build_cost_rollup(base: dict, components: list[dict]) -> dict:
     """Build headline totals without presenting incomplete known subtotals as totals."""
     flight = base.get("flight_cost")
-    stay = base.get("accommodation_cost")
     flight_total = float(flight) if flight is not None else None
-    base_known = sum(float(v) for v in (flight, stay) if v is not None)
+    base_known = flight_total or 0.0
 
     grouped: dict[str, list[dict]] = {}
     for component in components:
@@ -45,8 +44,6 @@ def build_cost_rollup(base: dict, components: list[dict]) -> dict:
     )
     if flight_total is None:
         mandatory_unknown.append("flight")
-    if stay is None:
-        mandatory_unknown.append("accommodation")
     mandatory_unknown = sorted(set(mandatory_unknown))
     mandatory_complete = not mandatory_unknown
     mandatory_known = base_known + component_sum("mandatory")
@@ -75,5 +72,5 @@ def build_cost_rollup(base: dict, components: list[dict]) -> dict:
             [] if activities_resolved else ["activities"]
         ) + discretionary_unknown)),
         "component_count": len(components),
-        "total_semantics": "Totals are full-party trip amounts. A null headline total means required cost evidence is incomplete; known_subtotal is not an all-in total.",
+        "total_semantics": "Totals are full-party trip amounts. A null headline total means required cost evidence is incomplete; known_subtotal is not an all-in total. Hotels are not included.",
     }

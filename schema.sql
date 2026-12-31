@@ -409,6 +409,7 @@ CREATE TABLE IF NOT EXISTS watchlist_item (
   active INTEGER NOT NULL DEFAULT 1,
   last_observation_fingerprint TEXT,
   last_observed_at TEXT,
+  last_fares_json TEXT,
   UNIQUE(trip_search_id,destination_id)
 );
 CREATE INDEX IF NOT EXISTS idx_watchlist_trip_active ON watchlist_item(trip_search_id,active,created_at DESC);
@@ -456,6 +457,7 @@ CREATE TABLE IF NOT EXISTS trip_itinerary (
   source_cost_observed_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
+  flight_itinerary_id TEXT REFERENCES flight_itinerary(id) ON DELETE SET NULL,
   CHECK(end_date >= start_date)
 );
 CREATE INDEX IF NOT EXISTS idx_trip_itinerary_trip ON trip_itinerary(trip_search_id,updated_at DESC);
@@ -705,3 +707,17 @@ CREATE TABLE IF NOT EXISTS visa_source_registry (
 );
 CREATE INDEX IF NOT EXISTS idx_visa_source_registry_due
   ON visa_source_registry(passport_nationality,destination_country_code,enabled,last_checked_at);
+
+-- Usual weather per calendar day, averaged over past years. Not a forecast.
+CREATE TABLE IF NOT EXISTS destination_climate (
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  month_day TEXT NOT NULL,
+  mean_temp_c REAL NOT NULL,
+  precipitation_mm REAL,
+  years_observed INTEGER NOT NULL,
+  last_year INTEGER NOT NULL,
+  provider TEXT NOT NULL,
+  retrieved_at TEXT NOT NULL,
+  PRIMARY KEY(destination_id,month_day)
+);
+CREATE INDEX IF NOT EXISTS idx_destination_climate_day ON destination_climate(month_day);

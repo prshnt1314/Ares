@@ -1,0 +1,649 @@
+{
+  "passport": "IN",
+  "purpose": "tourism",
+  "assumes": "ordinary passport, living in India, no US, UK or Schengen visa",
+  "checked_at": "2026-12-31",
+  "entries": [
+    {
+      "country": "Maldives",
+      "country_code": "MV",
+      "status": "visa_free",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "90 days",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Maldives foreign ministry",
+          "url": "https://foreign.gov.mv/index.php/en/consular/for-foreigners-visiting-maldives/maldives-visa"
+        },
+        {
+          "name": "MEA list",
+          "url": "https://www.mea.gov.in/vffin"
+        }
+      ],
+      "note": "Online traveller declaration within 96 hours of the flight, return ticket and prepaid hotel. The 90 days comes from the MEA list."
+    },
+    {
+      "country": "Mauritius",
+      "country_code": "MU",
+      "status": "visa_free",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "90 days",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "partly_official",
+      "sources_disagree": true,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Mauritius passport office, 2022 list",
+          "url": "https://passport.govmu.org/passport/wp-content/uploads/2021/03/Visa-Requirement-Country-22062022.pdf"
+        },
+        {
+          "name": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Visa_requirements_for_Indian_citizens"
+        }
+      ],
+      "note": "The official list says no visa; the MEA list says visa on arrival. The 90 days comes from Wikipedia."
+    },
+    {
+      "country": "Nepal",
+      "country_code": "NP",
+      "status": "visa_free",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "No limit",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Kathmandu airport immigration",
+          "url": "https://tia.immigration.gov.np/faq"
+        },
+        {
+          "name": "Indian Embassy, Kathmandu",
+          "url": "https://www.indembkathmandu.gov.in/valid-travel-documents"
+        }
+      ],
+      "note": "By air: Indian passport or original voter ID. Nepal immigration accepts a birth certificate for a child without a passport, but the Indian Embassy lists only passport and voter ID, so carry passports."
+    },
+    {
+      "country": "Thailand",
+      "country_code": "TH",
+      "status": "visa_free",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "30 days",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Thai Embassy, New Delhi",
+          "url": "https://newdelhi.thaiembassy.org/en/content/the-revision-of-thailand-s-visa-exemption-and-voa"
+        }
+      ],
+      "note": "Cut from 60 to 30 days on 15 September 2026. Digital arrival card needed."
+    },
+    {
+      "country": "Indonesia",
+      "country_code": "ID",
+      "status": "visa_on_arrival",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "30 days",
+      "fee_amount": 500000,
+      "fee_currency": "IDR",
+      "fee_text": "IDR 500,000",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "MEA list",
+          "url": "https://www.mea.gov.in/vffin"
+        },
+        {
+          "name": "Onmanorama",
+          "url": "https://www.onmanorama.com/travel/travel-news/2025/01/22/bali-visit-indonesia-e-visa-for-indians-process.amp.html"
+        }
+      ],
+      "note": "Can be extended once by 30 days. The fee is from news and Wikipedia; no Indonesian government page could be read."
+    },
+    {
+      "country": "Qatar",
+      "country_code": "QA",
+      "status": "visa_on_arrival",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "Up to 30 days",
+      "fee_amount": null,
+      "fee_currency": null,
+      "fee_text": "Free or QAR 100",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "partly_official",
+      "sources_disagree": true,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Discover Qatar",
+          "url": "https://www.discoverqatar.qa/mandatory-hotels-for-visa-on-arrival"
+        },
+        {
+          "name": "MEA list",
+          "url": "https://www.mea.gov.in/vffin"
+        }
+      ],
+      "note": "A hotel must be booked through Discover Qatar, and the stay follows that booking. Sources disagree on whether a QAR 100 fee applies."
+    },
+    {
+      "country": "Sri Lanka",
+      "country_code": "LK",
+      "status": "eta",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "30 days",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": null,
+      "wait_days_max": null,
+      "wait_in_working_days": false,
+      "wait_text": "Apply before travel",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Sri Lanka ETA site",
+          "url": "https://eta.gov.lk/"
+        }
+      ],
+      "note": "Free since 25 May 2026, but the online permit is still required before arrival."
+    },
+    {
+      "country": "Australia",
+      "country_code": "AU",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Set on the visa",
+      "fee_amount": 250,
+      "fee_currency": "AUD",
+      "fee_text": "AUD 250",
+      "wait_days_min": 21,
+      "wait_days_max": 31,
+      "wait_in_working_days": false,
+      "wait_text": "21 to 31 days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Australian Home Affairs",
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas"
+        },
+        {
+          "name": "Flynk Tours",
+          "url": "https://flynktours.com/visa/australia"
+        }
+      ],
+      "note": "Fee and times are from travel agencies quoting Home Affairs (half decided in 21 days, 90% in 31)."
+    },
+    {
+      "country": "Azerbaijan",
+      "country_code": "AZ",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "30 days",
+      "fee_amount": 29,
+      "fee_currency": "USD",
+      "fee_text": "USD 29",
+      "wait_days_min": 3,
+      "wait_days_max": 3,
+      "wait_in_working_days": true,
+      "wait_text": "3 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Azerbaijan Embassy, New Delhi",
+          "url": "https://newdelhi.mfa.gov.az/en/category/asan-visa-e-visa"
+        },
+        {
+          "name": "Visahacks",
+          "url": "https://www.visahacks.in/visa/azerbaijan"
+        }
+      ],
+      "note": "The embassy page confirms USD 20; the extra USD 9 service charge is from a visa site."
+    },
+    {
+      "country": "Japan",
+      "country_code": "JP",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days",
+      "fee_amount": 500,
+      "fee_currency": "INR",
+      "fee_text": "INR 500, plus about INR 800 service charge",
+      "wait_days_min": 5,
+      "wait_days_max": 10,
+      "wait_in_working_days": true,
+      "wait_text": "5 to 10 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Japan consulate, Bengaluru",
+          "url": "https://www.bengaluru.in.emb-japan.go.jp/itpr_ja/20240325_00002.html"
+        },
+        {
+          "name": "Bookforvisa",
+          "url": "https://bookforvisa.com/blog/how-to-apply-for-a-japan-visa-from-india"
+        }
+      ],
+      "note": "Papers still go through a VFS centre. The embassy page still shows the older INR 450; INR 500 from 1 July 2026 is from a travel site."
+    },
+    {
+      "country": "Malaysia",
+      "country_code": "MY",
+      "status": "visa_free",
+      "effective_from": null,
+      "effective_to": "2026-12-31",
+      "max_stay_days": 30,
+      "stay_text": "30 days",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "MEA list",
+          "url": "https://www.mea.gov.in/vffin"
+        }
+      ],
+      "note": "Visa-free entry ends 31 December 2026. A digital arrival card is needed."
+    },
+    {
+      "country": "Malaysia",
+      "country_code": "MY",
+      "status": "evisa",
+      "effective_from": "2027-01-01",
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Not confirmed",
+      "fee_amount": 155,
+      "fee_currency": "MYR",
+      "fee_text": "MYR 155",
+      "wait_days_min": 2,
+      "wait_days_max": 7,
+      "wait_in_working_days": true,
+      "wait_text": "2 to 7 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "MEA list",
+          "url": "https://www.mea.gov.in/vffin"
+        },
+        {
+          "name": "Deccan Herald",
+          "url": "https://www.deccanherald.com/world/asia/malaysia-to-end-visa-free-entry-to-indians-from-january-1-2027-4224042"
+        },
+        {
+          "name": "Travlys",
+          "url": "https://travlys.com/blog/malaysia-visa-for-indians-2027-evisa/"
+        }
+      ],
+      "note": "Visa-free entry ends 31 December 2026 (MEA list). The Malaysian visa portal could not be read, so the visa rule, fee and time come from news and a travel site."
+    },
+    {
+      "country": "Oman",
+      "country_code": "OM",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "10 or 30 days",
+      "fee_amount": 20,
+      "fee_currency": "OMR",
+      "fee_text": "OMR 5 (10 days) or OMR 20 (30 days)",
+      "wait_days_min": 1,
+      "wait_days_max": 7,
+      "wait_in_working_days": true,
+      "wait_text": "1 to 7 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Oman foreign ministry",
+          "url": "https://www.fm.gov.om/en/visitors/entry-visas/"
+        },
+        {
+          "name": "Air India",
+          "url": "https://www.airindia.com/in/en/travel-information/visa-services/oman-visa.html"
+        },
+        {
+          "name": "BTW Visas",
+          "url": "https://btwvisas.com/visa-guide/oman-visa"
+        }
+      ],
+      "note": "The foreign ministry confirms that Indians get visa-free entry only with another country's visa or residence. The 10-day fee is from visa sites."
+    },
+    {
+      "country": "Singapore",
+      "country_code": "SG",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Set on arrival",
+      "fee_amount": 2100,
+      "fee_currency": "INR",
+      "fee_text": "INR 2,100, plus agent charge up to INR 1,300",
+      "wait_days_min": 3,
+      "wait_days_max": 5,
+      "wait_in_working_days": true,
+      "wait_text": "3 to 5 working days",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Singapore High Commission, New Delhi",
+          "url": "https://new-delhi.mfa.gov.sg/consular-services/visa-information/"
+        }
+      ],
+      "note": "Only through an authorised visa agent."
+    },
+    {
+      "country": "UAE",
+      "country_code": "AE",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "30 or 60 days",
+      "fee_amount": 90,
+      "fee_currency": "USD",
+      "fee_text": "USD 90 (30 days, through Emirates)",
+      "wait_days_min": 2,
+      "wait_days_max": 4,
+      "wait_in_working_days": true,
+      "wait_text": "2 to 4 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "UAE government",
+          "url": "https://beta.government.ae/en/information-and-services/visa-and-emirates-id/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae/visa-on-arrival"
+        },
+        {
+          "name": "Emirates",
+          "url": "https://www.emirates.com/in/english/before-you-fly/visa-passport-information/uae-visa-information/"
+        }
+      ],
+      "note": "Visa on arrival needs a US visa, or US, UK or EU residence, so the household must arrange a visa first. Price and time are the airline's."
+    },
+    {
+      "country": "Vietnam",
+      "country_code": "VN",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days",
+      "fee_amount": 25,
+      "fee_currency": "USD",
+      "fee_text": "USD 25",
+      "wait_days_min": 3,
+      "wait_days_max": 5,
+      "wait_in_working_days": true,
+      "wait_text": "3 to 5 working days",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Vietnam tourism board",
+          "url": "https://vietnam.travel/plan-your-trip/visa-requirements/"
+        }
+      ],
+      "note": "No visa for up to 30 days when flying straight to Phu Quoc and staying there."
+    },
+    {
+      "country": "Canada",
+      "country_code": "CA",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Set on arrival",
+      "fee_amount": 185,
+      "fee_currency": "CAD",
+      "fee_text": "CAD 185, including fingerprints",
+      "wait_days_min": 29,
+      "wait_days_max": 106,
+      "wait_in_working_days": false,
+      "wait_text": "About 1 to 4 months",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Government of Canada",
+          "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html"
+        },
+        {
+          "name": "Vistolane",
+          "url": "https://www.vistolane.com/guides/read/canada-visitor-visa-guide-indians"
+        }
+      ],
+      "note": "Fingerprint fees are capped at CAD 170 a family. The wait is from a visa site: 29 days in October 2026, up to 106 in the past year."
+    },
+    {
+      "country": "France",
+      "country_code": "FR",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days in 180",
+      "fee_amount": 90,
+      "fee_currency": "EUR",
+      "fee_text": "EUR 90 (age 6 to 12: EUR 45; under 6: free)",
+      "wait_days_min": 15,
+      "wait_days_max": 45,
+      "wait_in_working_days": false,
+      "wait_text": "15 to 45 days, plus appointment",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "European Commission",
+          "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"
+        }
+      ],
+      "note": "One Schengen visa covers France and Germany. Apply up to 6 months ahead. The visa centre charges extra."
+    },
+    {
+      "country": "Germany",
+      "country_code": "DE",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days in 180",
+      "fee_amount": 90,
+      "fee_currency": "EUR",
+      "fee_text": "EUR 90 (age 6 to 12: EUR 45; under 6: free)",
+      "wait_days_min": 15,
+      "wait_days_max": 45,
+      "wait_in_working_days": false,
+      "wait_text": "15 to 45 days, plus appointment",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "German missions in India",
+          "url": "https://india.diplo.de/in-en/service/2633538-2633538"
+        },
+        {
+          "name": "European Commission",
+          "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"
+        }
+      ],
+      "note": "One Schengen visa covers France and Germany. Appointments are often booked out."
+    },
+    {
+      "country": "Saudi Arabia",
+      "country_code": "SA",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Not confirmed",
+      "fee_amount": 300,
+      "fee_currency": "SAR",
+      "fee_text": "About SAR 300, plus insurance and centre charges",
+      "wait_days_min": 3,
+      "wait_days_max": 5,
+      "wait_in_working_days": true,
+      "wait_text": "3 to 5 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Saudi eVisa site",
+          "url": "https://visa.visitsaudi.com/"
+        },
+        {
+          "name": "Vistolane",
+          "url": "https://www.vistolane.com/destinations/saudi-arabia/tourist-visa"
+        }
+      ],
+      "note": "India is not on the eVisa list, so apply through a visa centre in India. Fee and time are from a visa site."
+    },
+    {
+      "country": "UK",
+      "country_code": "GB",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 180,
+      "stay_text": "Up to 6 months",
+      "fee_amount": 135,
+      "fee_currency": "GBP",
+      "fee_text": "GBP 135",
+      "wait_days_min": 21,
+      "wait_days_max": 21,
+      "wait_in_working_days": false,
+      "wait_text": "About 3 weeks",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "GOV.UK",
+          "url": "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa"
+        }
+      ],
+      "note": "Apply up to 3 months before travel."
+    },
+    {
+      "country": "USA",
+      "country_code": "US",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Set on arrival",
+      "fee_amount": 185,
+      "fee_currency": "USD",
+      "fee_text": "USD 185",
+      "wait_days_min": 135,
+      "wait_days_max": 240,
+      "wait_in_working_days": false,
+      "wait_text": "4.5 to 8 months for an interview",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "US State Department",
+          "url": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/global-visa-wait-times.html"
+        },
+        {
+          "name": "Travelohlic",
+          "url": "https://travelohlic.com/us-visa-integrity-fee-not-being-collected-2026/"
+        }
+      ],
+      "note": "Average waits updated 18 December 2026: Chennai 4.5 months, Hyderabad 5.5, New Delhi 6.5, Mumbai 7, Kolkata 8. A further USD 250 fee is law but was not being collected in November 2026."
+    }
+  ],
+  "note": "Researched answers for tourism, not legal advice or an entry guarantee. Check the official site before booking."
+}
