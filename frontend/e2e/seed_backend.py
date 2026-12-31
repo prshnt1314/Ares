@@ -49,4 +49,8 @@ with sqlite3.connect(DB_PATH) as conn:
     conn.execute(
         """INSERT INTO flight_itinerary(id,flight_search_id,provider_option_key,quoted_total,currency,quote_scope,stops)
         VALUES('fi_e2e','fs_e2e','one',81200,'INR','round_trip_total',1)""")
+    # One sampled date for the usual fare in the month of departure.
+    conn.execute(
+        """INSERT INTO fare_sample(destination_id,origin_airport,depart_date,return_date,price,currency,stops,provider,searched_at)
+        VALUES('e2e_bali','BLR',?,?,21000,'INR',1,'fast_flights',?)""", (departure.isoformat(), returned.isoformat(), now))
 print(f"Seeded {DB_PATH} with Bali and one fare observation for {departure.isoformat()}")

@@ -247,7 +247,9 @@ Google does not give flight results to the Render server, but fast-flights works
 1. Install once: `python -m pip install -r requirements.txt`.
 2. Create `.env` in the repository folder (Git ignores it) with the two values Render has: `ARES_DATABASE_URL=...` and `TURSO_AUTH_TOKEN=...`. The token can change the live database, so keep it private.
 3. On Discover, sign in, choose dates and travellers, and press "Save dates only".
-4. Try two destinations with `python scripts/daily_fares.py --limit 2`, then run it without `--limit`. A full run takes roughly 10 to 15 minutes.
+4. Try two destinations with `python scripts/daily_fares.py --limit 2`, then run it without `--limit`. A full run takes roughly 20 to 30 minutes.
+
+Each run then takes 50 samples for the **usual fare per month**: the cheapest economy round trip for one adult, once per destination and month, leaving on a random day and returning 3 to 10 days later. That is about 550 searches for the 11 months that airlines already sell, so about 11 runs cover everything. Each month then gets a new random trip every 30 days. Discover shows the average of a month's samples from the last 90 days, multiplied by the number of travellers. Use `--samples 200` to go faster or `--samples 0` to skip it.
 
 Searches are 10 seconds apart and stop after two failures in a row. Fares are saved one by one, so running it again continues where it stopped. To run it every day at 9 AM:
 

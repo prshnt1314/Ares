@@ -4,7 +4,10 @@
     python scripts/daily_fares.py            all 50 destinations, most favoured first
     python scripts/daily_fares.py --limit 2  a quick first try
 
-It uses the dates and travellers saved on Discover. Google does not answer these
+It first searches the dates and travellers saved on Discover. Then it takes the
+next 50 samples for the usual fare per month: one adult, one round trip
+per destination in each coming month, on random dates. All months are covered after
+about 11 daily runs, and each month gets a new trip every 30 days. Google does not answer these
 searches from the Render server, so they run where fast-flights works. Put
 ARES_DATABASE_URL and TURSO_AUTH_TOKEN (the values Render has) in a file named
 .env in the repository folder. Each fare is saved as soon as it is found, and a
@@ -22,14 +25,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from ares.database import connect_database  # noqa: E402
-from ares.fares import TripFares  # noqa: E402
+from ares.database import connect_database, execute_script  # noqa: E402
+from ares.fare_samples import collect_samples, plan_samples  # noqa: E402
+from ares.fares import TripFares, origin_today  # noqa: E402
 from ares.identity import match_catalogue  # noqa: E402
 from ares.live_search import LiveFlightSearcher  # noqa: E402
 from ares.resync import build_resync_handlers  # noqa: E402
 from ares.sync_handlers import build_default_sync_handlers  # noqa: E402
 
 FRESH_HOURS = 12
+DAILY_SAMPLES = 50
+
+
+class NoDates(Exception):
+    """Discover has no dates to search."""
 
 
 def load_env(path: Path) -> None:
@@ -46,10 +55,10 @@ def plan(conn, limit: int | None = None, search_again: bool = False) -> tuple[Tr
     """The chosen trip, the destinations to search now, and how many were searched recently."""
     row = conn.execute("SELECT id FROM trip_search WHERE status='discover' ORDER BY created_at DESC LIMIT 1").fetchone()
     if not row:
-        raise SystemExit("No dates are saved yet. Sign in on Discover, choose dates and press \"Save dates only\".")
+        raise NoDates("No dates are saved yet. Sign in on Discover, choose dates and press \"Save dates only\".")
     fares = TripFares(conn, row["id"])
     if fares.departed():
-        raise SystemExit("The dates saved on Discover have passed. Choose new ones there and press \"Save dates only\".")
+        raise NoDates("The dates saved on Discover have passed. Choose new ones there and press \"Save dates only\".")
     ranks = match_catalogue(conn)
     chosen: dict[int, str] = {}
     for item in fares.destinations:
@@ -72,8 +81,28 @@ def link(conn, trip_id: str, ids: list[str]) -> None:
                          ("sd_" + secrets.token_hex(10), trip_id, did))
 
 
-def run(database: str, limit: int | None = None, search_again: bool = False, pause: float = 10.0,
-        client=None, enrich=None) -> int:
+def sample_months(database: str, count: int, pause: float = 10.0, client=None) -> int:
+    """Take the next samples for the usual fare per month."""
+    conn = connect_database(database)
+    try:
+        # The table is new, and this can run before the website's backend has added it.
+        execute_script(conn, (ROOT / "schema.sql").read_text(encoding="utf-8"))
+        conn.commit()
+        items, due = plan_samples(conn, origin_today(), count)
+    finally:
+        conn.close()
+    if not items:
+        print("Usual fares per month are up to date.")
+        return 0
+    print(f"Sampling usual fares per month: {len(items)} now, {due} due in all")
+    stored, stopped = collect_samples(lambda: connect_database(database), items, client, pause,
+                                      lambda message: print(f"  {message}", flush=True))
+    print(f"Saved {stored} samples." + (" Stopped after repeated failures; try again later." if stopped else ""))
+    return 1 if stopped else 0
+
+
+def search_chosen_dates(database: str, limit: int | None = None, search_again: bool = False, pause: float = 10.0,
+                        client=None, enrich=None) -> int:
     conn = connect_database(database)
     try:
         fares, ids, recent = plan(conn, limit, search_again)
@@ -104,7 +133,21 @@ def run(database: str, limit: int | None = None, search_again: bool = False, pau
                 print(f"  {error.get('destination', '')} {error['provider']}: {error['error']}".rstrip())
         except Exception as exc:  # The fares are already saved.
             print(f"  Not updated ({type(exc).__name__}: {exc})")
-    return 0 if result["destinations_with_live_fares"] else 1
+    stopped = any(problem["message"].startswith("Not tried") for problem in result["provider_warnings"])
+    return 1 if stopped or not result["destinations_with_live_fares"] else 0
+
+
+def run(database: str, limit: int | None = None, search_again: bool = False, samples: int = DAILY_SAMPLES,
+        pause: float = 10.0, client=None, enrich=None) -> int:
+    try:
+        failed = search_chosen_dates(database, limit, search_again, pause, client, enrich)
+    except NoDates as exc:
+        print(exc)
+        failed = 0
+    if failed:
+        print("Usual fares per month are not sampled now, because Google did not answer.")
+        return failed
+    return sample_months(database, samples, pause, client) if samples else 0
 
 
 def main() -> int:
@@ -112,7 +155,10 @@ def main() -> int:
     parser.add_argument("--limit", type=int, help="search only the first N destinations")
     parser.add_argument("--again", action="store_true", help=f"also search destinations done in the last {FRESH_HOURS} hours")
     parser.add_argument("--local", metavar="FILE", help="save to this SQLite file instead of the live database")
+    parser.add_argument("--samples", type=int, help=f"how many monthly samples to take, 0 for none "
+                        f"(normally {DAILY_SAMPLES}, or the same as --limit)")
     args = parser.parse_args()
+    samples = args.samples if args.samples is not None else args.limit or DAILY_SAMPLES
     load_env(ROOT / ".env")
     if args.local and not Path(args.local).exists():
         raise SystemExit(f"No database file at {args.local}")
@@ -120,7 +166,7 @@ def main() -> int:
     if not database or not (args.local or os.getenv("TURSO_AUTH_TOKEN", "").strip()):
         raise SystemExit(f"Add ARES_DATABASE_URL and TURSO_AUTH_TOKEN to {ROOT / '.env'}, with the values Render has.")
     print("Saving to " + ("the local file " + args.local if args.local else "the live Ares database"))
-    return run(database, args.limit, args.again)
+    return run(database, args.limit, args.again, max(0, samples))
 
 
 if __name__ == "__main__":

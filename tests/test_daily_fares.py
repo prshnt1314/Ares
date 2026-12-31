@@ -1,9 +1,10 @@
 import contextlib
 import io
 import os
+import random
 import tempfile
 import unittest
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from ares.api.app import create_app
 from ares.database import connect_database, execute_script
+from ares.fare_samples import collect_samples, monthly_estimates, plan_samples
 from ares.fares import origin_today
 from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffer, NormalizedFlightLeg
 from scripts import daily_fares
@@ -20,10 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class FakeGoogle:
     def __init__(self, fail_from=None):
-        self.asked, self.fail_from = [], fail_from
+        self.asked, self.queries, self.fail_from = [], [], fail_from
 
     def search_round_trip(self, **query):
         self.asked.append(query["destination"])
+        self.queries.append(query)
         if self.fail_from is not None and len(self.asked) > self.fail_from:
             raise FastFlightsProviderError("blocked")
         leg = NormalizedFlightLeg("outbound", 1, "BLR", query["destination"], query["outbound_date"] + "T08:00",
@@ -52,10 +55,10 @@ class DailyFaresTests(unittest.TestCase):
             "adults": 2, "children": 1, "child_ages": [1], "infants_on_lap": 1})
         self.assertEqual(saved.status_code, 200, saved.text)
 
-    def run_script(self, google, **options):
+    def run_script(self, google, samples=0, **options):
         self.enriched = []
         with contextlib.redirect_stdout(io.StringIO()) as printed:
-            code = daily_fares.run(self.db, pause=0, client=google,
+            code = daily_fares.run(self.db, pause=0, samples=samples, client=google,
                                    enrich=lambda db, trip, progress, context: self.enriched.append(context) or {}, **options)
         return code, printed.getvalue()
 
@@ -71,8 +74,9 @@ class DailyFaresTests(unittest.TestCase):
 
     def test_a_second_run_does_only_what_is_missing(self):
         self.save_dates()
-        code, printed = self.run_script(FakeGoogle(fail_from=3))
-        self.assertEqual(code, 0)
+        google = FakeGoogle(fail_from=3)
+        code, printed = self.run_script(google, samples=50)
+        self.assertEqual((code, len(google.asked)), (1, 5))  # No sampling once Google refuses.
         self.assertIn("Saved live fares for 3 of 50", printed)
         self.assertIn("blocked", printed)
         with mock.patch("ares.live_search.COOLDOWN_SECONDS", 0):
@@ -85,14 +89,75 @@ class DailyFaresTests(unittest.TestCase):
             self.assertEqual(len(again.asked), 5)
 
     def test_total_failure_is_reported_and_dates_are_required(self):
-        with self.assertRaises(SystemExit) as stopped:
-            self.run_script(FakeGoogle())
-        self.assertIn("Save dates only", str(stopped.exception))
+        google = FakeGoogle()
+        self.assertIn("Save dates only", self.run_script(google)[1])
+        self.assertEqual(google.asked, [])
         self.save_dates()
         google = FakeGoogle(fail_from=0)
         self.assertEqual(self.run_script(google)[0], 1)
         self.assertEqual(len(google.asked), 2)
         self.assertEqual(self.enriched, [])
+
+    def store_samples(self, items, searched_at, price=40000):
+        conn = connect_database(self.db)
+        for item in items:
+            conn.execute("INSERT INTO fare_sample VALUES(?,'BLR',?,?,?,'INR',0,'fast_flights',?)",
+                         (item["id"], item["depart"], item["return"], price, searched_at.isoformat()))
+        conn.commit()
+        conn.close()
+
+    def test_the_script_samples_the_nearest_month_first(self):
+        google = FakeGoogle()
+        with mock.patch("ares.fares.utc_now", return_value=datetime(2027, 1, 2, tzinfo=timezone.utc)):
+            code, printed = self.run_script(google, samples=60)
+            self.assertEqual(code, 0, printed)
+            self.assertIn("Save dates only", printed)
+            self.assertEqual([q["outbound_date"][:7] for q in google.queries], ["2027-01"] * 50 + ["2027-02"] * 10)
+            self.assertEqual(google.asked[:2], ["GOI", "DXB"])
+            self.assertGreater(len({q["outbound_date"] for q in google.queries[:50]}), 5)
+            self.assertTrue(all((q["adults"], q["children"]) == (1, 0) for q in google.queries))
+            body = self.site.get("/api/fare-estimates").json()
+        self.assertEqual(body["months"][:2], ["2027-01", "2027-02"])
+        self.assertEqual(len(body["items"]), 50)
+
+    def test_each_month_gets_one_random_trip_and_a_new_one_after_30_days(self):
+        start = datetime(2027, 1, 2, tzinfo=timezone.utc)
+        conn = connect_database(self.db)
+        self.addCleanup(conn.close)
+        items, due = plan_samples(conn, start.date(), 5000, start, random.Random(1))
+        self.assertEqual((len(items), due), (550, 550))
+        self.assertEqual(len({(item["id"], item["depart"][:7]) for item in items}), 550)
+        lengths = set()
+        for item in items:
+            out, back = date.fromisoformat(item["depart"]), date.fromisoformat(item["return"])
+            lengths.add((back - out).days)
+            self.assertGreaterEqual(out, start.date() + timedelta(days=7))
+            self.assertLessEqual(back, start.date() + timedelta(days=330))
+        self.assertEqual(lengths, set(range(3, 11)))
+        self.assertGreater(len({item["depart"] for item in items}), 200)
+        self.assertNotEqual(items, plan_samples(conn, start.date(), 5000, start, random.Random(2))[0])
+        self.store_samples(items, start)
+        self.assertEqual(plan_samples(conn, start.date(), 5, start), ([], 0))
+        later = start + timedelta(days=31)
+        renewed = plan_samples(conn, later.date(), 5000, later)[0]
+        self.assertGreater(len(renewed), 450)
+        self.assertFalse({(x["id"], x["depart"]) for x in renewed} & {(x["id"], x["depart"]) for x in items})
+
+    def test_estimate_averages_recent_samples_only(self):
+        now = datetime(2027, 1, 2, tzinfo=timezone.utc)
+        conn = connect_database(self.db)
+        self.addCleanup(conn.close)
+        goa = plan_samples(conn, now.date(), 1, now)[0][0]
+        for day, price, age in (("10", 30000, 1), ("20", 50000, 80), ("25", 90000, 100), ("27", None, 1)):
+            self.store_samples([{**goa, "depart": f"2027-04-{day}"}], now - timedelta(days=age), price)
+        month = monthly_estimates(conn, now.date(), now)["items"][goa["id"]]["2027-04"]
+        self.assertEqual((month["average"], month["lowest"], month["highest"], month["samples"]), (40000, 30000, 50000, 2))
+
+    def test_sampling_stops_when_google_refuses_twice(self):
+        place = {"id": "x", "name": "Goa", "airport": "GOI", "depart": "2027-06-09", "return": "2027-06-16"}
+        refused = FakeGoogle(fail_from=0)
+        self.assertEqual(collect_samples(None, [place] * 5, refused, 0), (0, True))
+        self.assertEqual(len(refused.asked), 2)
 
     def test_env_file_is_read_without_overriding_what_is_set(self):
         path = Path(self.db).with_name("env")
