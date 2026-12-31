@@ -598,3 +598,14 @@ CREATE TABLE IF NOT EXISTS fare_route_coverage (
 );
 CREATE INDEX IF NOT EXISTS idx_fare_route_coverage_freshness
   ON fare_route_coverage(origin_airport,status,attempted_at);
+
+
+-- Cached fare observations are route-level facts and can apply to multiple
+-- destination catalogue entries that intentionally share a gateway airport.
+CREATE TABLE IF NOT EXISTS cached_fare_destination_map (
+  fare_observation_id TEXT NOT NULL REFERENCES cached_fare_observation(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  PRIMARY KEY(fare_observation_id,destination_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cached_fare_destination_map_destination
+  ON cached_fare_destination_map(destination_id,fare_observation_id);
