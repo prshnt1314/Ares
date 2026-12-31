@@ -121,6 +121,12 @@ class JoinedFareTests(unittest.TestCase):
         self.assertEqual(cards["goa"]["fare"]["status"], "none")
         self.assertIsNone(cards["goa"]["score"]["value"])
 
+    def test_trip_cards_carry_the_visa_answer_for_the_trip_date(self):
+        cards = self.overview()
+        self.assertEqual(cards["bkk"]["visa"]["status"], "visa_free")
+        self.assertEqual(cards["bkk"]["visa"]["applies_on"], str(OUT))
+        self.assertEqual(cards["goa"]["visa"], {"status": "domestic"})
+
     def test_other_dates_are_shown_apart_and_never_used_as_the_trip_fare(self):
         self.add_cached("goa", 5000, ago(days=1), out=OUT + timedelta(days=1) if (OUT + timedelta(days=1)).month == OUT.month else OUT - timedelta(days=1))
         card = self.overview()["goa"]

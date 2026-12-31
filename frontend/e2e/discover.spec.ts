@@ -38,6 +38,7 @@ test("A trip shows its live fare, score and known cost on the destination card",
   const card = page.locator(".cards article").filter({ hasText: "Bali" });
   await expect(card.getByText("₹81,200", { exact: true })).toBeVisible();
   await expect(card.getByText(/whole party of 4, round trip · 2 hours old/)).toBeVisible();
+  await expect(card.getByText("Visa on arrival", { exact: true })).toBeVisible();
   await expect(card.getByText(/^Score \d+$/)).toBeVisible();
   await expect(card.getByText(/hotels not included/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Resync live fares" })).toHaveCount(0);

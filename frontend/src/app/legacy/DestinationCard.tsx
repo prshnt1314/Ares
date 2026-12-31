@@ -1,5 +1,7 @@
 "use client";
 
+import VisaAnswer, { type VisaTableAnswer } from "../VisaAnswer";
+
 export type Fare = {
   status?: "live" | "cached" | "none";
   reason?: string;
@@ -23,6 +25,7 @@ export type Fare = {
 
 export type Overview = {
   fare: Fare;
+  visa?: VisaTableAnswer | null;
   deal: null | { classification: string; comparable_observation_count: number };
   score: {
     value: number | null;
@@ -109,6 +112,7 @@ export default function DestinationCard({ destination, overview, admin, saved, s
     <h3>{destination.canonical_name}</h3>
     {fare && <FareSummary fare={fare} />}
     {deal && <p className="muted">{dealText(deal)}</p>}
+    {overview && <VisaAnswer answer={overview.visa} />}
     {score && <div className="score-box">
       {score.value == null ? <p><b>No score yet</b> · needs a fare</p> : <p><b>Score {Math.round(score.value)}</b> out of 100 · hotels not included</p>}
       {score.value != null && score.missing.length > 0 && <p className="muted">Left out: {score.missing.map(part => part.label.toLowerCase() + " (" + part.reason + ")").join(", ")}</p>}
