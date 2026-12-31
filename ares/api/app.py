@@ -10,7 +10,7 @@ import json, os, secrets, sqlite3, string, hmac, base64, hashlib, time
 from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 from contextlib import contextmanager
-from typing import Any
+from typing import Annotated, Any
 from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
 from ares import watchlist
@@ -61,6 +61,14 @@ class ResyncRequest(BaseModel):
     destination_ids: list[str] = Field(min_length=1, max_length=MAX_DESTINATIONS)
     infants_in_seat: int | None = Field(default=None, ge=0, le=9)
     infants_on_lap: int | None = Field(default=None, ge=0, le=9)
+
+class DiscoverSearch(BaseModel):
+    outbound_date: date
+    return_date: date
+    adults: int = Field(default=2, ge=1, le=9)
+    children: int = Field(default=0, ge=0, le=8)
+    child_ages: list[Annotated[int, Field(ge=0, le=17)]] = Field(default_factory=list, max_length=8)
+    infants_on_lap: int = Field(default=0, ge=0, le=8)
 
 class WatchlistCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
@@ -400,6 +408,24 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return TripFares(c, trip_id)
         except KeyError:
             raise HTTPException(404, "Trip not found") from None
+
+    def overview_items(c, fares: TripFares, admin: bool) -> dict:
+        """Fare, deal, score, visa answer and known cost per destination, all from the same current fare."""
+        scores = {x.destination_id: score_card(x) for x in build_trip_scores(c, fares)}
+        costs = build_trip_costs(c, fares, include_private=admin)
+        items = {}
+        for d in fares.destinations:
+            fare = fares.current(d["id"])
+            items[d["id"]] = {"fare": fare, "deal": fares.deal(d["id"], fare), "score": scores[d["id"]],
+                "visa": visa_answer(d["country_code"], d["country_name"], fares.trip["outbound_date"]),
+                "cost": {k: v for k, v in costs[d["id"]].items() if k not in {"rollup", "components"}}}
+        return items
+
+    def discover_fares(c) -> TripFares | None:
+        """The dates and travellers chosen on the Discover page, kept as a trip that no page lists."""
+        row = one(c, "SELECT id FROM trip_search WHERE status='discover' ORDER BY created_at DESC LIMIT 1")
+        fares = TripFares(c, row["id"]) if row else None
+        return None if fares is None or fares.departed() else fares
 
     def link_destination(c, trip_id: str, destination_id: str) -> None:
         """Every catalogue destination is on the trip page, also before the first master sync links it."""
@@ -801,11 +827,55 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             rows=rows[offset:offset+limit]
             return {"trip_id":trip_id,"total":len(catalog),"available":len(rows),"limit":limit,"offset":offset,"sort":sort,"items":rows}
 
+    def discover_search(fares: TripFares, admin: bool) -> dict:
+        infants = _json(fares.trip["preferences_json"], {}).get("infants") or {}
+        return {"outbound_date": fares.trip["outbound_date"], "return_date": fares.trip["return_date"],
+                "adults": fares.party["adults"], "children": fares.party["children"],
+                "child_ages": _json(fares.party["child_ages_json"], []), "infants_on_lap": infants.get("on_lap", 0),
+                "travel_class": fares.travel_class, **({"trip_id": fares.trip["id"]} if admin else {})}
+
+    @app.put("/api/discover/search")
+    def choose_discover_search(body: DiscoverSearch, _auth: bool = Depends(require_sync_auth)):
+        """Choose the dates and travellers that the Discover page and its Resync use. Searches nothing."""
+        if body.outbound_date < origin_today():
+            raise HTTPException(422, "The departure date has passed")
+        if body.return_date <= body.outbound_date:
+            raise HTTPException(422, "The return date must be after the departure date")
+        if len(body.child_ages) != body.children:
+            raise HTTPException(422, "Give one age for each child")
+        if body.adults + body.children > 9:
+            raise HTTPException(422, "Google Flights takes at most 9 travellers")
+        babies = sum(age < 2 for age in body.child_ages)
+        if body.infants_on_lap > min(babies, body.adults):
+            raise HTTPException(422, "Only children under 2 can sit on a lap, one per adult")
+        out, back, ages = body.outbound_date.isoformat(), body.return_date.isoformat(), json.dumps(body.child_ages)
+        preferences = json.dumps({"infants": {"in_seat": babies - body.infants_on_lap, "on_lap": body.infants_on_lap}})
+        with connect() as c:
+            if one(c, """SELECT sj.id FROM sync_job sj JOIN trip_search ts ON ts.id=sj.trip_search_id
+                    WHERE ts.status='discover' AND sj.status IN ('queued','running') LIMIT 1"""):
+                raise HTTPException(409, "A Resync is running; change the dates when it has finished")
+            c.execute("UPDATE trip_search SET status='discover_past' WHERE status='discover'")
+            same = one(c, """SELECT ts.id FROM trip_search ts JOIN travel_party tp ON tp.trip_search_id=ts.id
+                WHERE ts.status='discover_past' AND ts.outbound_date=? AND ts.return_date=?
+                  AND tp.adults=? AND tp.children=? AND tp.child_ages_json=? LIMIT 1""",
+                (out, back, body.adults, body.children, ages))
+            if same:
+                trip_id = same["id"]
+                c.execute("UPDATE trip_search SET status='discover',preferences_json=? WHERE id=?", (preferences, trip_id))
+            else:
+                trip_id, now = "trip_" + secrets.token_hex(10), datetime.now(timezone.utc).isoformat()
+                c.execute("""INSERT INTO trip_search(id,origin_airport,outbound_date,return_date,currency,created_at,preferences_json,status)
+                    VALUES(?,'BLR',?,?,'INR',?,?,'discover')""", (trip_id, out, back, now, preferences))
+                c.execute("INSERT INTO travel_party(id,trip_search_id,adults,children,child_ages_json,created_at) VALUES(?,?,?,?,?,?)",
+                          ("party_" + secrets.token_hex(8), trip_id, body.adults, body.children, ages, now))
+            return discover_search(trip_fares(c, trip_id), True)
+
     @app.get("/api/discover")
     def global_discover(limit: int = Query(default=500, ge=1, le=1000),
                         offset: int = Query(default=0, ge=0),
-                        sort: str = Query(default="price", pattern="^(price|name|freshness)$")):
-        """Return the global BLR-origin destination fare snapshot; no trip context required."""
+                        sort: str = Query(default="price", pattern="^(price|name|freshness)$"),
+                        admin: bool = Depends(is_admin)):
+        """Lowest stored fare per destination, plus fare, score and cost for the chosen dates once there are any."""
         origin_airport = "BLR"
         today = origin_today().isoformat()
         with connect() as c:
@@ -859,10 +929,15 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
                 row["has_observed_fare"] = row["lowest_observed_price"] is not None
                 row["visa"] = visa_answer(row["country_code"], row["country_name"], row["observed_departure_date"])
+            chosen = discover_fares(c)
+            overview = overview_items(c, chosen, admin) if chosen else {}
+            for row in rows:
+                row["overview"] = overview.get(row["id"])
             latest_refresh = one(c, """SELECT MAX(retrieved_at) AS refreshed_at
                 FROM cached_fare_observation WHERE origin_airport=?""", (origin_airport,))
             return {
                 "origin_airport": origin_airport,
+                "search": discover_search(chosen, admin) if chosen else None,
                 "currency_default": "INR",
                 "total_destinations": total,
                 "destinations_with_fares": priced,
@@ -1062,14 +1137,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         """Fare, deal, score and known cost for every destination, all from the same current fare."""
         with connect() as c:
             fares = trip_fares(c, trip_id)
-            scores = {x.destination_id: score_card(x) for x in build_trip_scores(c, fares)}
-            costs = build_trip_costs(c, fares, include_private=admin)
-            items = {}
-            for d in fares.destinations:
-                fare = fares.current(d["id"])
-                items[d["id"]] = {"fare": fare, "deal": fares.deal(d["id"], fare), "score": scores[d["id"]],
-                    "visa": visa_answer(d["country_code"], d["country_name"], fares.trip["outbound_date"]),
-                    "cost": {k: v for k, v in costs[d["id"]].items() if k not in {"rollup", "components"}}}
+            items = overview_items(c, fares, admin)
         return {"trip_id": trip_id, "outbound_date": fares.trip["outbound_date"], "return_date": fares.trip["return_date"],
                 "adults": fares.party["adults"], "children": fares.party["children"],
                 "children_under_two": under_two(fares.party), "travel_class": fares.travel_class,

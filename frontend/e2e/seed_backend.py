@@ -35,10 +35,10 @@ with sqlite3.connect(DB_PATH) as conn:
          departure.isoformat(), returned.isoformat(), 7, 0, 18500, "INR", 0,
          "Fixture Airline", now, now, 0, "{}"),
     )
-    # A trip with a two-hour-old live fare for the whole party.
+    # The dates chosen on Discover, with a two-hour-old live fare for the whole party.
     conn.execute(
         """INSERT INTO trip_search(id,origin_airport,outbound_date,return_date,currency,created_at,preferences_json,status)
-        VALUES('trip_e2e','BLR',?,?,'INR',?,'{}','draft')""", (departure.isoformat(), returned.isoformat(), now))
+        VALUES('trip_e2e','BLR',?,?,'INR',?,'{}','discover')""", (departure.isoformat(), returned.isoformat(), now))
     conn.execute(
         "INSERT INTO travel_party(id,trip_search_id,adults,children,child_ages_json,created_at) VALUES('party_e2e','trip_e2e',2,2,'[8, 2]',?)", (now,))
     conn.execute(
