@@ -2,12 +2,16 @@ import copy
 import sqlite3
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from ares.api.app import create_app
-from ares.place_guides import _validate, load_guides
+from ares.destination_catalog import load_destination_catalog
+from ares.place_guides import _validate, load_guides, needs_check
+from scripts.check_guides import dead_links, report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,9 +45,35 @@ class PlaceGuideTests(unittest.TestCase):
         self.assertEqual(guide.status_code, 200)
         self.assertIsNone(guide.json()["inr_per_unit"])
 
+    def test_every_indian_place_has_a_guide(self):
+        indian = {item["name"] for item in load_destination_catalog() if item["segment"] == "domestic"}
+        self.assertLessEqual(indian, {guide["place"] for guide in load_guides().values()})
+        self.assertTrue(all(self.ids[name]["has_guide"] for name in indian))
+
+    def test_indian_places_need_no_exchange_rate(self):
+        self.app.state.fx_retry_after = float("inf")
+        guide = self.site.get(f"/api/destinations/{self.ids['Goa']['id']}/guide").json()
+        self.assertEqual((guide["currency"], guide["inr_per_unit"], guide["rate_date"]), ("INR", 1, None))
+
     def test_a_place_without_a_guide_says_so(self):
-        self.assertFalse(self.ids["Goa"]["has_guide"])
-        self.assertEqual(self.site.get(f"/api/destinations/{self.ids['Goa']['id']}/guide").status_code, 404)
+        with patch("ares.api.app.load_guides", return_value={}):
+            self.assertEqual(self.site.get(f"/api/destinations/{self.ids['Goa']['id']}/guide").status_code, 404)
+
+    def test_a_score_needs_a_source_but_a_gap_does_not(self):
+        guide = copy.deepcopy(next(iter(load_guides().values())))
+        guide["ratings"][0].update(score=None, sources=[])
+        _validate([guide])
+        guide["ratings"][0]["score"] = 4
+        with self.assertRaisesRegex(ValueError, "without a listed source"):
+            _validate([guide])
+
+    def test_old_guides_and_dead_links_are_reported(self):
+        guide = {"place": "Goa", "checked_at": "2026-12-31", "ratings": [{"label": "Stroller", "score": None}],
+                 "sources": {"a": {"url": "https://a.test"}, "b": {"url": "https://b.test"}}}
+        self.assertFalse(needs_check(guide, date(2027, 6, 1)))
+        self.assertEqual(report([guide], ["Goa", "Surat"], date(2027, 8, 1)),
+                         ["2026-12-31  Goa  CHECK AGAIN  not rated: Stroller", "no guide    Surat"])
+        self.assertEqual(dead_links(guide, {"https://a.test": 404, "https://b.test": 403}.get), ["https://a.test (404)"])
 
     def test_every_fact_needs_a_listed_source(self):
         guide = copy.deepcopy(next(iter(load_guides().values())))

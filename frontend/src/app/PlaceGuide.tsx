@@ -74,7 +74,7 @@ function PlaceGuide({ destinationId, travellers }: { destinationId: string; trav
   };
 
   const price = (item: Guide["things"][number]) => {
-    if (item.cost == null) return "Price not found";
+    if (item.cost == null) return item.cost_note ? "Price " + item.cost_note : "Price not found";
     const inRupees = rupees(item.cost, item.cost_to);
     const amount = item.cost === 0 ? "Free" : !inRupees ? local(item.cost, item.cost_to) : abroad ? inRupees + " (" + local(item.cost, item.cost_to) + ")" : inRupees;
     return amount + (item.cost_note ? (item.cost === 0 ? " " : ", ") + item.cost_note : "");

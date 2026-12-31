@@ -1,0 +1,302 @@
+{
+  "place": "Singapore",
+  "currency": "SGD",
+  "checked_at": "2026-12-31",
+  "summary": "The smoothest first trip abroad with a small child: safe, step-free and full of Indian vegetarian food. It is hot, humid and not cheap.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Everything works. It is 30 to 32°C all year, with rain spells from December to early March.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Zoo, gardens, aquarium and free play areas. Children up to 0.9 metres ride free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 5,
+      "why": "Every MRT station has a step-free way, and open strollers are allowed on trains and buses.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Little India is full of vegetarian places, one of them Jain by default.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 5,
+      "why": "Few tricks. Check seafood prices and buy tickets only in official apps.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Haji Lane, the Tree Tunnel and the Botanic Gardens.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1.53,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 6.83,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 15,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 47,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 2.03,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 9.86,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Tourist transport pass, one day",
+      "amount": 17,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Two days 24, three days 29.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One paid attraction a day and a free garden or mall. Keep outdoor time for mornings and evenings.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Gardens by the Bay",
+      "cost": 0,
+      "cost_note": "outside, cooled domes 46 per adult and 32 for ages 3 to 12",
+      "tip": "The Supertree area closes early on some evenings in the Christmas season.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Singapore Zoo",
+      "cost": 49,
+      "cost_note": "per adult, 34 per child, under-3s free",
+      "tip": "Wagons for two children can be rented.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Singapore Oceanarium",
+      "cost": 55,
+      "cost_note": "and up per adult, 43 for ages 4 to 12",
+      "tip": "A good wet-day plan.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Jacob Ballas Children's Garden",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Water play and trees. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Jewel Changi waterfall",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Leave time for it before your flight home.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Marina Bay Sands SkyPark",
+      "cost": 35,
+      "cost_to": 39,
+      "cost_note": "per person, 39 from 5 PM, under-2s free",
+      "tip": "City view. A carrier is safer than a stroller.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Haji Lane",
+      "tip": "Painted walls.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Fort Canning Tree Tunnel",
+      "tip": "Come early, because people queue.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Botanic Gardens",
+      "tip": "Shady corners and big lawns.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Coney Island",
+      "tip": "A tree-lined road by the sea.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "\"Market price\" seafood",
+      "what": "One crab came to 1,176 dollars at Clarke Quay.",
+      "do": "Ask for the price per kilo and the total before you order.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Ticket touts at Sentosa",
+      "what": "Cheap tickets for the wrong date.",
+      "do": "Buy in official apps.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Airport money exchange",
+      "what": "The rate is a few percent worse.",
+      "do": "Change only a little there.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Child seats",
+      "what": "Taxis do not carry them.",
+      "do": "Use GrabFamily, for ages 1 to 7.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 999. Ambulance and fire: 995.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 21 Dec 2026",
+      "url": "https://citycost.org/singapore/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/singapore/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/singapore/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "HappyFares, vegetarian and Jain food (2026)",
+      "url": "https://www.happyfares.in/vegetarian-jain-food/singapore",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Klook, photo spots",
+      "url": "https://www.klook.com/blog/interesting-places-singapore-photoshoot/",
+      "kind": "travel site"
+    }
+  }
+}

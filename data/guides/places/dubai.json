@@ -1,0 +1,303 @@
+{
+  "place": "Dubai",
+  "currency": "AED",
+  "checked_at": "2026-12-31",
+  "summary": "The easiest big city abroad with small children, from December to early March. In summer it is indoors only.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Clean, smooth and well connected. Highs stay under 27°C from December to early March and pass 38°C from mid-May to September.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Aquarium, safari park, beaches and huge malls. Under-6s ride the metro free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 5,
+      "why": "Flat, smooth and full of lifts. Sand and the old souk lanes are the exceptions.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Al Karama is packed with pure vegetarian and Jain kitchens, also Bur Dubai and Deira.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Mostly orderly. Watch airport taxi touts, gold souk lanes and cheap safari offers.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Museum of the Future, Burj Khalifa, the Frame and the Palm.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.46,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 22,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 48,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 150,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 5.65,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 25,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One paid attraction and one free place a day. Distances are long, so group places by area.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Dubai Fountain and Dubai Mall",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Evening shows by the Burj Khalifa. Crowded at weekends.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Dubai Aquarium",
+      "cost": 199,
+      "cost_note": "per person, under-2s free",
+      "tip": "Inside Dubai Mall.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Dubai Safari Park",
+      "cost": 50,
+      "cost_note": "per person, under-3s free",
+      "tip": "Stroller rental at the entrance.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Miracle Garden",
+      "cost": 100,
+      "cost_to": 105,
+      "cost_note": "per adult, under-3s free",
+      "tip": "Cooler months only, with little shade.",
+      "kids": true,
+      "sources": [
+        "st",
+        "ph"
+      ]
+    },
+    {
+      "name": "The Beach at JBR",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Soft sand next to cafes.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Louvre Abu Dhabi, day trip",
+      "cost": 70,
+      "cost_note": "per adult, under-18s free",
+      "tip": "Lends strollers free.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Museum of the Future",
+      "tip": "From the park opposite or the metro bridge.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Wings in Burj Park",
+      "tip": "The Burj Khalifa behind the wings.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "The View at The Palm",
+      "tip": "At sunset. Needs a ticket.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Dubai Frame",
+      "tip": "From the ground, or on the glass bridge.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport taxi touts",
+      "what": "A 200 dirham quote becomes 600. The meter shows about 90 to 120 to the Marina.",
+      "do": "Use the official taxi rank, the metro, Careem or Uber.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Gold souk swaps",
+      "what": "The piece you chose is changed for a lower purity.",
+      "do": "Look for the 916 stamp and watch it go into the bag.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Very cheap desert safaris",
+      "what": "80 dirhams becomes 250 with a worn car.",
+      "do": "Be wary of anything under 150. Under-3s are often not taken on dunes.",
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Holiday club \"gifts\"",
+      "what": "A free gift for a four-hour sales talk.",
+      "do": "Say no.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Child seats are the law up to age 4",
+      "what": "Taxis must have one available, but it is not always in the car.",
+      "do": "Choose the child option in Careem or Uber and check it shows.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 999. Tourist hotline: 901. Taxi complaints: 800-9090.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 26 Dec 2026",
+      "url": "https://citycost.org/dubai/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/dubai-uae/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/dubai/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "HappyFares, vegetarian and Jain food (2026)",
+      "url": "https://www.happyfares.in/vegetarian-jain-food/dubai",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "What's On, photo spots (Oct 2025)",
+      "url": "https://whatson.ae/2025/10/most-instagrammable-spots-in-dubai/",
+      "kind": "travel site"
+    }
+  }
+}

@@ -100,7 +100,10 @@ test("A place guide shows ratings, warnings and prices, and cards open Google Fl
   await expect(popup).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(popup).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Place guide" })).toHaveCount(1);
+  await page.locator(".cards article").filter({ has: page.getByRole("heading", { name: "Goa", exact: true }) }).getByRole("button", { name: "Place guide" }).click();
+  const goa = page.getByRole("dialog", { name: /Place guide: Goa/ });
+  await expect(goa.getByRole("row", { name: /Bottle of water/ })).toContainText("₹29");
+  await expect(goa.getByText("INR")).toHaveCount(0);
 });
 
 test("The trip planner is hidden", async ({ page }) => {

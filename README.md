@@ -260,7 +260,9 @@ The computer must be on and awake at that time. If you installed the packages in
 
 ## Place guides
 
-`data/guides/places_v1.json` holds a guide per place: ratings from 1 to 5 (adults, kids, stroller, Indian food, hassle, photos), everyday prices, things to do, photo spots and warnings. Every fact names its source. The ratings are an editorial judgement from those sources. `GET /api/destinations/{id}/guide` adds the exchange rate, and Discover opens it in a popup from the place's name or its "Place guide" button. Bangkok is the first. The guides do not affect the ranking yet.
+`data/guides/places/` holds one file per place: ratings from 1 to 5 (adults, kids, stroller, Indian or vegetarian food, hassle, photos), everyday prices, things to do, photo spots and warnings. Every fact names its source. The ratings are an editorial judgement from those sources, and a rating without a source is shown as "Not rated". `GET /api/destinations/{id}/guide` adds the exchange rate, and Discover opens the guide in a popup from the place's name or its "Place guide" button. The guides do not affect the ranking yet.
+
+To resync the guides, run `python scripts/check_guides.py --links` to see which are oldest, which have gaps and which sources no longer open. Read those sources again, correct the place's file and set its `checked_at` to today. A guide that was checked more than 180 days ago says so in the popup. The server refuses to load a fact without a listed source.
 
 ## On-demand live flight search (fast-flights)
 

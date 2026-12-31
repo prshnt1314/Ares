@@ -1,0 +1,294 @@
+{
+  "place": "Hanoi",
+  "currency": "VND",
+  "checked_at": "2026-12-31",
+  "summary": "Old streets, lakes and the gateway to Ha Long Bay. Pleasant from December to February. Take a carrier, not a stroller.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Cool winters below 22°C. Summers pass 30°C, and the air is worst around the new year.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 3,
+      "why": "Water puppets, lakes and the car-free weekend loop. Crossing roads is the hard part.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "Old Quarter pavements are blocked. The lake loop at weekends and West Lake are the good walks.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Vegetarian food is easy to find, with Indian pure vegetarian too. Always say no fish sauce.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "False airport drivers, fast meters and pushy shoe shiners.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The red bridge at Hoan Kiem and the pagoda on West Lake.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 11900,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 52000,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 52700,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 304000.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 10100,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 99200,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Real app fare from the airport",
+      "amount": 230000,
+      "amount_to": 300000,
+      "per_person": false,
+      "note": "A licensed taxi is 350,000 to 400,000.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "The Old Quarter in one short morning, a lake in the evening, and one day trip for every three days.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Hoan Kiem Lake and Ngoc Son Temple",
+      "cost": 50000,
+      "cost_note": "per adult for the temple, under-16s free",
+      "tip": "No cars around the lake from Friday 7 PM to Sunday midnight.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Temple of Literature",
+      "cost": 70000,
+      "cost_note": "per adult, children free",
+      "tip": "Quiet courtyards.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Water puppet show",
+      "cost": null,
+      "cost_note": "from about US$7",
+      "tip": "Fun without knowing the language.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Ha Long Bay day cruise",
+      "cost": null,
+      "cost_note": "from about US$40",
+      "tip": "A long day. Take a carrier.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Ho Chi Minh Mausoleum",
+      "cost": null,
+      "cost_note": "not checked",
+      "tip": "Closed on Mondays and Fridays. No photos inside.",
+      "kids": false,
+      "sources": [
+        "st",
+        "ph"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Hoan Kiem Lake",
+      "tip": "The red bridge to the temple.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Tran Quoc Pagoda",
+      "tip": "On its island in West Lake.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ba Dinh Square",
+      "tip": "The mausoleum from outside.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "False Grab driver at the airport",
+      "what": "1.2 million for a ride worth under 400,000.",
+      "do": "Book it yourself and match the number plate.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Taxis with fast meters",
+      "what": "They copy known brands.",
+      "do": "Use Grab, Be or Xanh SM.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Shoe shiners",
+      "what": "They start work without asking, then demand 200,000 or more.",
+      "do": "Keep walking.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Phone snatching",
+      "what": "Near busy crossings and the lake.",
+      "do": "Do not hold your phone near traffic.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Train Street",
+      "what": "Businesses there are banned and tours should not go.",
+      "do": "Leave it out.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 113. Tourist police: +84 24 3822 2148.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/hanoi/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/hanoi-vietnam/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/hanoi/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Zurich Kotak, veg food in Vietnam",
+      "url": "https://www.zurichkotak.com/knowledge-center/travel-insurance/veg-food-in-vietnam",
+      "kind": "travel insurer"
+    },
+    "ph": {
+      "name": "Culture Trip, photo spots",
+      "url": "https://theculturetrip.com/asia/vietnam/articles/the-15-most-instagrammable-spots-in-hanoi-vietnam",
+      "kind": "magazine"
+    }
+  }
+}
