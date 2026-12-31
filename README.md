@@ -98,7 +98,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 ## Important limitations and release gates
 
 - Hotel price extraction remains inconsistent across destinations and occupancy can be provider-unspecified. Phase 0 is complete; these are documented provider limitations/follow-ups, not a reason to repeat Phase 0.
-- F4 remains partial flight-plus-stay evidence. Meals, local transport, attractions, baggage add-ons, visa, insurance, taxes and other costs are not a complete all-in estimate.
+- F4 is being completed in Phase 2. The protected `POST/GET /api/trips/{trip_id}/cost-components` endpoints record full-party ancillary estimates with mandatory/discretionary scope and explicit evidence states (`user_estimate`, `provider_observed`, `official_source`, `unknown`, `not_applicable`). Amounts must use the trip currency; unknown values remain null. The destination rollup exposes full-party flight cost, mandatory known subtotal/total, and all-in known subtotal/total. Mandatory and all-in headline totals remain null until their required categories are explicitly resolved; a known subtotal is never labelled all-in.
 - F5 baggage/friction and F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
 - F7 visa evidence is manually/source supplied and must be checked against official government sources.
 - Admin sessions and login rate limiting are in process memory. Run one backend worker/instance; use a shared session store and distributed rate limiting before horizontal scaling.
