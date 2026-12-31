@@ -16,6 +16,7 @@ type Assessment = {
 type Item = Destination & { assessment: Assessment | null; freshness: string; days_until_departure: number | null;
   application_warning?: { code: string; message: string; days_until_departure: number; required_lead_days: number } | null };
 type VisaResponse = { passport_nationality: string | null; items: Item[]; note: string };
+type SourceCapture = { id: string; page_title?: string | null; retrieved_at: string; content_sha256: string; extracted_text: string; note: string };
 type Props = { tripId: string; destinations: Destination[]; passportNationality?: string };
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -47,6 +48,8 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [sourceBusy, setSourceBusy] = useState(false);
+  const [sourceCapture, setSourceCapture] = useState<SourceCapture | null>(null);
 
   const refresh = useCallback(async () => {
     if (!tripId) return;
@@ -62,6 +65,23 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
 
   useEffect(() => { setNationality(passportNationality.toUpperCase()); }, [passportNationality]);
   useEffect(() => { void refresh(); }, [refresh]);
+
+  async function fetchSource() {
+    setSourceBusy(true); setError(""); setNotice(""); setSourceCapture(null);
+    try {
+      if (!destinationId) throw new Error("Select a destination before fetching its source.");
+      if (nationality.trim().length !== 3) throw new Error("Enter the three-letter passport nationality code.");
+      if (!sourceUrl.trim()) throw new Error("Enter an official HTTPS source URL first.");
+      const result = await api<SourceCapture>("/api/trips/" + encodeURIComponent(tripId) + "/visa/source-observations", {
+        method: "POST",
+        body: JSON.stringify({ destination_id: destinationId,
+          passport_nationality: nationality.trim().toUpperCase(), source_url: sourceUrl.trim() }),
+      });
+      setSourceCapture(result);
+      setNotice("Live source page captured. Review the extracted content before recording a visa assessment.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setSourceBusy(false); }
+  }
 
   async function save(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
@@ -127,6 +147,9 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
       <label>Evidence confidence<select value={confidence} onChange={e => setConfidence(e.target.value)}><option value="unverified">Unverified</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High (government/embassy only)</option></select></label>
       <label>Source authority<input value={sourceAuthority} onChange={e => setSourceAuthority(e.target.value)} placeholder="Official immigration department"/></label>
       <label className="visa-wide">Official source URL<input type="url" value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder="https://…"/></label>
+      <div className="visa-wide"><button type="button" onClick={() => void fetchSource()} disabled={sourceBusy || busy || !destinationId || nationality.trim().length !== 3 || !sourceUrl.trim()}>{sourceBusy ? "Fetching official page…" : "Fetch live official source"}</button>
+        <small className="visa-entry-note">Live retrieval is restricted to hostnames configured in the backend's ARES_VISA_OFFICIAL_HOSTS allowlist. Redirects and non-public network addresses are blocked.</small></div>
+      {sourceCapture && <div className="visa-wide visa-source-capture"><b>Captured source: {sourceCapture.page_title || "Untitled page"}</b><small>Retrieved {sourceCapture.retrieved_at.slice(0, 19).replace("T", " ")} UTC · SHA-256 {sourceCapture.content_sha256}</small><p>{sourceCapture.extracted_text}</p><small>Source capture is reference material only. It does not create or update a visa assessment.</small></div>}
       <label>Maximum stay (days)<input type="number" min="1" value={maxStay} onChange={e => setMaxStay(e.target.value)}/></label>
       <label>Visa fee amount<input type="number" min="0" step="0.01" value={feeAmount} onChange={e => setFeeAmount(e.target.value)}/></label>
       <label>Fee currency<input maxLength={3} value={feeCurrency} onChange={e => setFeeCurrency(e.target.value.toUpperCase())}/></label>
