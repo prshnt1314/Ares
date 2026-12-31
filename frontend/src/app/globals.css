@@ -103,3 +103,7 @@
 .visa-entry-note{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0}
 @media(max-width:700px){.visa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.visa-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.visa-entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.visa-entry-form{grid-template-columns:1fr}.visa-entry-form h3,.visa-entry-form .visa-entry-note,.visa-entry-form .visa-wide{grid-column:1}.visa-nationality{align-items:stretch;flex-direction:column}.visa-title{align-items:flex-start;flex-direction:column}}
+
+.visa-source-capture{border:1px solid var(--border,#d8dee8);border-radius:12px;padding:14px;background:var(--surface-subtle,#f7f8fa);display:grid;gap:8px;min-width:0}
+.visa-source-capture small{color:var(--muted,#667085);overflow-wrap:anywhere}
+.visa-source-capture p{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px;line-height:1.55}

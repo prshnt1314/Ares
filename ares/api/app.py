@@ -17,6 +17,7 @@ from ares.sync import SyncManager
 from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import load_destination_catalog
 from ares.identity import normalize_name
+from ares.visa_sources import fetch_official_source, VisaSourceFetchError
 from ares.database import connect_database, execute_script, is_remote_database, database_target_from_env
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -141,6 +142,12 @@ class LiveFlightSearchRequest(BaseModel):
     infants_on_lap: int = Field(default=0, ge=0, le=9)
 
 
+class VisaSourceFetchRequest(BaseModel):
+    destination_id: str = Field(min_length=1, max_length=128)
+    passport_nationality: str = Field(min_length=3, max_length=3)
+    source_url: str = Field(min_length=12, max_length=2048)
+
+
 class VisaAssessmentCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
     passport_nationality: str = Field(min_length=3, max_length=3)
@@ -178,7 +185,8 @@ def _json(value: Any, fallback: Any):
 
 
 def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = None,
-               sync_username: str | None = None, sync_password: str | None = None) -> FastAPI:
+               sync_username: str | None = None, sync_password: str | None = None,
+               visa_source_fetcher=None) -> FastAPI:
     app = FastAPI(title="ARES Destination Intelligence API", version="1.9.0",
                   description="Indicative travel discovery, destination intelligence, shareable results and protected on-demand sync.")
     db_path = str(db_path)
@@ -1443,6 +1451,91 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         return {"id":snapshot_id,"trip_id":trip_id,"destination_id":body.destination_id,
             "passport_nationality":nationality,"visa_status":body.visa_status,"recorded_at":now,
             "note":"Evidence snapshot saved. It does not verify the source or guarantee admission."}
+
+    @app.post("/api/trips/{trip_id}/visa/source-observations", status_code=201)
+    def fetch_trip_visa_source(trip_id: str, body: VisaSourceFetchRequest,
+                               _auth: bool = Depends(require_sync_auth)):
+        """Fetch and retain one allowlisted official source page; never infer visa policy."""
+        nationality = body.passport_nationality.upper()
+        if not nationality.isalpha():
+            raise HTTPException(422, "passport_nationality must be a three-letter country code")
+        allowed_hosts = {
+            value.strip().lower().rstrip(".")
+            for value in os.getenv("ARES_VISA_OFFICIAL_HOSTS", "").split(",")
+            if value.strip()
+        }
+        if not allowed_hosts:
+            raise HTTPException(503, "Configure ARES_VISA_OFFICIAL_HOSTS with approved official source hostnames")
+        with connect() as c:
+            trip = one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,))
+            if not trip:
+                raise HTTPException(404, "Trip not found")
+            linked = one(c, "SELECT destination_id FROM search_destination WHERE trip_search_id=? AND destination_id=?",
+                         (trip_id, body.destination_id))
+            if not linked:
+                raise HTTPException(422, "destination_id must belong to this trip")
+        observation_id = "vsrc_" + secrets.token_hex(12)
+        retrieved_at = datetime.now(timezone.utc).isoformat()
+        fetched = None
+        fetch_error = None
+        try:
+            fetcher = visa_source_fetcher or fetch_official_source
+            fetched = fetcher(body.source_url, allowed_hosts=allowed_hosts)
+        except VisaSourceFetchError as exc:
+            fetch_error = str(exc)
+            http_status = exc.http_status
+        except Exception:
+            # Do not leak network, TLS or provider internals into API responses.
+            fetch_error = "Official source retrieval failed unexpectedly"
+            http_status = None
+        else:
+            http_status = fetched.get("http_status")
+        with connect() as c:
+            c.execute("""INSERT INTO visa_source_observation
+                (id,trip_search_id,destination_id,passport_nationality,source_url,source_host,
+                 retrieved_at,http_status,content_type,page_title,extracted_text,content_sha256,
+                 fetch_status,error_message)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (observation_id,trip_id,body.destination_id,nationality,body.source_url,
+                 (fetched or {}).get("source_host"),retrieved_at,http_status,
+                 (fetched or {}).get("content_type"),(fetched or {}).get("page_title"),
+                 (fetched or {}).get("extracted_text"),(fetched or {}).get("content_sha256"),
+                 "success" if fetched else "failed",fetch_error))
+        if not fetched:
+            raise HTTPException(502, {"observation_id":observation_id,"fetch_status":"failed",
+                                      "error":fetch_error,"http_status":http_status})
+        return {"id":observation_id,"trip_id":trip_id,"destination_id":body.destination_id,
+                "passport_nationality":nationality,"source_url":body.source_url,
+                "retrieved_at":retrieved_at,"fetch_status":"success",
+                "http_status":http_status,"content_type":fetched["content_type"],
+                "page_title":fetched["page_title"],"extracted_text":fetched["extracted_text"],
+                "content_sha256":fetched["content_sha256"],
+                "note":"Live source content captured. ARES has not interpreted or verified any visa rule; review the official page and create a separate evidence snapshot."}
+
+    @app.get("/api/trips/{trip_id}/visa/source-observations")
+    def list_trip_visa_sources(trip_id: str, destination_id: str | None = None,
+                               passport_nationality: str | None = None,
+                               _auth: bool = Depends(require_sync_auth)):
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
+                raise HTTPException(404, "Trip not found")
+            sql = """SELECT id,destination_id,passport_nationality,source_url,source_host,
+                     retrieved_at,http_status,content_type,page_title,extracted_text,
+                     content_sha256,fetch_status,error_message
+                     FROM visa_source_observation WHERE trip_search_id=?"""
+            args = [trip_id]
+            if destination_id:
+                sql += " AND destination_id=?"
+                args.append(destination_id)
+            if passport_nationality:
+                nationality = passport_nationality.upper()
+                if len(nationality) != 3 or not nationality.isalpha():
+                    raise HTTPException(422, "passport_nationality must be a three-letter country code")
+                sql += " AND passport_nationality=?"
+                args.append(nationality)
+            sql += " ORDER BY retrieved_at DESC LIMIT 100"
+            return {"trip_id":trip_id,"items":many(c,sql,args),
+                    "note":"Captured source text is untrusted reference material, not an automatically verified visa assessment."}
 
     @app.put("/api/trips/{trip_id}/itineraries/{itinerary_id}/legs")
     def replace_itinerary_legs(trip_id: str, itinerary_id: str, body: FlightLegEvidenceReplace,
