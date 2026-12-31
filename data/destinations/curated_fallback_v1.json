@@ -3,7 +3,7 @@
   "updated_at": "2026-12-31",
   "description": "Leisure destinations for Indian travellers, most favoured first, alternating between India and abroad while both last. The order is an editorial judgement from the sources below, not a published ranking.",
   "ranking_basis": {
-    "method": "List position is the overall order. popularity_rank is the order within India or within international. No single source ranks cities in both groups, so places named first or most often across the sources come first. Countries that Indians mostly visit for work, family or pilgrimage rank lower, because Ares is for holidays. At the owner's request, Istanbul, Tbilisi, Almaty, Osaka, Seoul, Shanghai, Stockholm, Helsinki, Auckland, Vadodara, Surat and Patna were added, and Manali, Shimla, Ooty, Rishikesh, Munnar, Varanasi, Agra, Kathmandu, Chennai, Hyderabad, Ayodhya, Riyadh and Jeddah removed.",
+    "method": "List position is the overall order. popularity_rank is the order within India or within international. No single source ranks cities in both groups, so places named first or most often across the sources come first. Countries that Indians mostly visit for work, family or pilgrimage rank lower, because Ares is for holidays. At the owner's request, Istanbul, Tbilisi, Almaty, Osaka, Seoul, Shanghai, Stockholm, Helsinki, Auckland, Vadodara, Surat, Patna and Indore were added, and Manali, Shimla, Ooty, Rishikesh, Munnar, Varanasi, Agra, Kathmandu, Chennai, Hyderabad, Ayodhya, Riyadh and Jeddah removed.",
     "sources": [
       {
         "name": "MakeMyTrip bookings, Republic Day weekend 2026",
@@ -534,6 +534,20 @@
       },
       "destination_airport": {
         "code": "GYD"
+      }
+    },
+    {
+      "name": "Indore",
+      "country": "India",
+      "country_code": "IN",
+      "segment": "domestic",
+      "popularity_rank": 19,
+      "gps_coordinates": {
+        "latitude": 22.7196,
+        "longitude": 75.8577
+      },
+      "destination_airport": {
+        "code": "IDR"
       }
     },
     {
