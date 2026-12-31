@@ -6,7 +6,7 @@ def test_catalogue_alternates_between_india_and_abroad_in_rank_order():
     items = load_destination_catalog()
     assert items == sorted(items, key=lambda x: (x["popularity_rank"], x["segment"] != "domestic"))
     names = {x["name"] for x in items}
-    assert not names & {"Manali", "Shimla", "Ooty", "Rishikesh", "Munnar", "Varanasi", "Agra", "Kathmandu", "Chennai", "Hyderabad", "Ayodhya",
+    assert not names & {"Manali", "Shimla", "Ooty", "Rishikesh", "Munnar", "Varanasi", "Agra", "Kathmandu", "Chennai", "Hyderabad", "Ayodhya", "Tirupati",
                         "Riyadh", "Jeddah"}
     assert names >= {"Tokyo", "Baku", "Istanbul", "Tbilisi", "Almaty", "Male", "Seoul", "Shanghai", "Vadodara", "Surat", "Osaka", "Patna", "Indore",
                      "Stockholm", "Helsinki", "Auckland", "Frankfurt", "Sydney"}
