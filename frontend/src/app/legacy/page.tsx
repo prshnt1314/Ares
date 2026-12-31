@@ -1,7 +1,8 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import CostPlanner from "./CostPlanner";
-import JourneyEvidence from "./JourneyEvidence";\nimport LiveFlightSearch from "./LiveFlightSearch";
+import JourneyEvidence from "./JourneyEvidence";
+import LiveFlightSearch from "./LiveFlightSearch";
 const API=(process.env.NEXT_PUBLIC_ARES_API_URL||"http://127.0.0.1:8000").replace(/\/$/,"");
 type Dest={id:string;canonical_name:string;country_name?:string;airport_codes?:string[];desirability_score?:number;catalogue_rank?:number;catalogue_segment?:"domestic"|"international"};
 type Deal={destination_id:string;canonical_name:string;quoted_total:number;currency:string;assessment?:{classification:string;confidence?:string};explanation?:string[];freshness?:string;fetched_at?:string;budget_qualification?:{status:string};evidence?:{provider?:string;source_observation_id?:string;comparable_observation_dates?:number}};
