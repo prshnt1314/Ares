@@ -1,0 +1,33 @@
+# Render Blueprint for the ARES FastAPI backend.
+# Secret values are intentionally not committed; Render prompts for them at deploy time.
+services:
+  - type: web
+    name: ares-api
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+    startCommand: uvicorn ares.api.app:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ARES_DATABASE_MODE
+        value: turso
+      - key: ARES_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: ARES_ADMIN_USERNAME
+        sync: false
+      - key: ARES_ADMIN_PASSWORD_HASH
+        sync: false
+      - key: ARES_ADMIN_SESSION_TTL_SECONDS
+        value: "1800"
+      - key: ARES_COOKIE_SECURE
+        value: "true"
+      - key: ARES_COOKIE_SAMESITE
+        value: none
+      - key: ARES_CORS_ORIGINS
+        sync: false
+      - key: ARES_OVERPASS_ENABLED
+        value: "false"
