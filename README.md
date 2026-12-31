@@ -129,13 +129,22 @@ F6 deliberately does not manufacture a return schedule from cached fare rows. A 
 
 The legacy trip workspace includes a visa evidence panel for each destination and the selected passport nationality. Operators can record visa-free, eVisa, visa-on-arrival, visa-required, transit-visa-may-apply or unknown status, maximum stay, entry conditions, source authority and URL, source type, confidence, publication/check dates and validity.
 
-Optional fee amount/currency, processing-time range and recommended application lead time are stored in the append-only `visa_assessment_detail` record linked to the immutable visa snapshot. Amount and currency must be supplied together; processing ranges are validated. High-confidence assessments require a government or embassy source, and non-unknown statuses require an HTTPS source URL; source authority is captured when supplied. These checks validate record shape and provenance claims only: ARES does not crawl or independently authenticate the source.
+Optional fee amount/currency, processing-time range and recommended application lead time are stored in the append-only `visa_assessment_detail` record linked to the immutable visa snapshot. Amount and currency must be supplied together; processing ranges are validated. High-confidence assessments require a government or embassy source, and non-unknown statuses require an HTTPS source URL; source authority is captured when supplied. These checks validate record shape and provenance claims only. The protected live source-capture endpoint can retrieve a current page from an explicitly allowlisted official host, retain its extracted text and SHA-256 digest, and record retrieval time. It does not interpret the page or independently authenticate the authority.
 
 The read endpoint reports evidence freshness (90 days by default, configurable up to 365) and derives an insufficient-application-time warning only when the recorded recommended lead time (or, if absent, recorded maximum processing time) exceeds the days remaining before the trip's outbound date. This is a prompt to verify urgent-processing options, not a guarantee that an application can or cannot be completed. Unknown, stale, or missing evidence is never interpreted as visa-free. Visa fees are recorded as published and are not automatically converted into the trip currency.
 
 The API is:
 - `GET /api/trips/{trip_id}/visa?passport_nationality=IND&freshness_days=90`
 - `POST /api/trips/{trip_id}/visa` (administrator-authenticated; append-only snapshot)
+
+
+### Live official visa-source capture (v1.16)
+
+The administrator-facing F7 panel can fetch an official source page on demand using `POST /api/trips/{trip_id}/visa/source-observations`. Configure `ARES_VISA_OFFICIAL_HOSTS` on the backend as a comma-separated list of exact approved hostnames (for example, `immigration.example.gov,consular.example.gov`). A host and its subdomains are accepted; no host is implicitly trusted. The endpoint is administrator-authenticated and requires the destination to belong to the trip.
+
+ARES only retrieves HTTPS on port 443, rejects embedded URL credentials, resolves the host and rejects non-public IP addresses, pins the HTTPS connection to the validated public IP while retaining TLS hostname verification, and refuses redirects. Only HTML/plain-text responses up to 1 MB are captured; extracted text is limited to 30,000 characters. Captures are append-only records in `visa_source_observation` with URL, host, retrieval time, HTTP status, title, extracted text and SHA-256 of the original response bytes. Failed fetches are also recorded.
+
+The fetch is live at the time the operator triggers it; it is not a continuously monitored feed and does not establish that the source is legally authoritative or current. Government websites may require JavaScript, block automated requests or return content that cannot be extracted. In those cases ARES records a failed capture and the operator must open the source manually. Captured page text is untrusted reference material: it never updates `visa_assessment_snapshot` or `visa_assessment_detail`, and it never changes a visa status, fee, processing time or confidence. The operator must review the page and separately save a passport-specific evidence snapshot. No IATA/Timatic integration or universal country-policy database is included in this increment.
 
 Visa policy changes, nationality-specific exceptions, transit rules, passport validity, airline document checks and border decisions must be confirmed against the relevant official government/embassy authority before travel. The panel is a sourced evidence register, not legal advice or an entry guarantee.
 
