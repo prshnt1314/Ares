@@ -1396,8 +1396,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             raise HTTPException(422, "passport_nationality must be a three-letter country code")
         if body.source_url and not body.source_url.lower().startswith("https://"):
             raise HTTPException(422, "source_url must use HTTPS")
-        if body.visa_status != "unknown" and (not body.source_url or not body.source_authority):
-            raise HTTPException(422, "A source authority and HTTPS source_url are required for a non-unknown visa status")
+        if body.visa_status != "unknown" and not body.source_url:
+            raise HTTPException(422, "An HTTPS source_url is required for a non-unknown visa status")
         if body.evidence_confidence == "high" and body.source_type not in {"government", "embassy"}:
             raise HTTPException(422, "High-confidence assessments require a government or embassy source")
         if (body.visa_fee_amount is None) != (body.visa_fee_currency is None):
