@@ -27,7 +27,7 @@ function duration(value: number | null | undefined): string {
   return Math.floor(value / 60) + "h " + (value % 60) + "m";
 }
 
-export default function JourneyEvidence({ tripId }: { tripId: string }) {
+export default function JourneyEvidence({ tripId, refreshKey = 0 }: { tripId: string; refreshKey?: number }) {
   const [data, setData] = useState<Response | null>(null);
   const [usable, setUsable] = useState<UsableResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,7 +44,7 @@ export default function JourneyEvidence({ tripId }: { tripId: string }) {
     } catch (err) { setError((err as Error).message); }
     finally { setLoading(false); }
   }, [tripId]);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh, refreshKey]);
 
   return <section className="panel journey-evidence">
     <div className="heading"><div><small>PHASE 2 · F5–F6 JOURNEY EVIDENCE & USABLE TIME</small><h2>Check the real journey, not just the fare</h2></div><button type="button" onClick={() => void refresh()} disabled={loading || !tripId}>{loading ? "Refreshing…" : "Refresh evidence"}</button></div>
