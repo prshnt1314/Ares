@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import { monthName, type MonthFare } from "./usualFares";
+import { money } from "./legacy/DestinationCard";
 
 type Month = { month: number; weather_score: number | null; mean_temp_c: number | null; rain_mm_per_day: number | null };
 type Guide = { status: string; method: string; based_on: string | null; months: Month[] };
 
-export default function SeasonGuide({ destinationId }: { destinationId: string }) {
+export default function SeasonGuide({ destinationId, fares }: { destinationId: string; fares?: Record<string, MonthFare> }) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -19,8 +21,18 @@ export default function SeasonGuide({ destinationId }: { destinationId: string }
 
   if (error) return <p className="message error">{error}</p>;
   if (!guide) return <p className="muted">Loading usual weather…</p>;
-  if (guide.status === "not_loaded") return <p className="muted">Past weather is not loaded yet. It loads with this destination&apos;s first Resync.</p>;
+  const usual = Object.entries(fares || {}).sort(([a], [b]) => a.localeCompare(b));
+  const fareTable = usual.length > 0 && <>
+    <div className="tablebox"><table><thead><tr><th>Month</th><th>Usual fare</th><th>Range</th></tr></thead>
+      <tbody>{usual.map(([month, fare]) => <tr key={month}>
+        <td>{monthName(month)}</td><td>{money(fare.average)}</td>
+        <td>{fare.samples > 1 ? money(fare.lowest) + " – " + money(fare.highest) : "1 date checked"}</td>
+      </tr>)}</tbody></table></div>
+    <p className="muted">Usual fare: one adult, 7-day round trip, economy. An estimate from one or two dates in the month.</p>
+  </>;
+  if (guide.status === "not_loaded") return <div className="season">{fareTable}<p className="muted">Past weather is not loaded yet. It loads with this destination&apos;s first Resync.</p></div>;
   return <div className="season">
+    {fareTable}
     <div className="tablebox"><table><thead><tr><th>Month</th><th>Weather</th><th>Temp</th><th>Rain/day</th></tr></thead>
       <tbody>{guide.months.map(item => <tr key={item.month}>
         <td>{new Date(2027, item.month - 1, 1).toLocaleString("en", { month: "short" })}</td>

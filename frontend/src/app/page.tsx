@@ -9,6 +9,7 @@ import LiveSearch, { MAX_RESYNC, type Dates, type Search } from "./LiveSearch";
 import LongWeekends from "./LongWeekends";
 import SeasonGuide from "./SeasonGuide";
 import TravelSettings from "./TravelSettings";
+import UsualFares, { monthName, type UsualFareData } from "./usualFares";
 import { FareSummary, ScoreAndCost, dealText, type Overview } from "./legacy/DestinationCard";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -35,7 +36,7 @@ type Destination = {
 
 type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
 
-type Sort = "popularity" | "price" | "name" | "freshness" | "score" | "live";
+type Sort = "popularity" | "price" | "name" | "freshness" | "score" | "live" | "usual";
 
 type Snapshot = {
   search?: Search | null;
@@ -92,6 +93,13 @@ export default function Home() {
   const [chosenDates, setChosenDates] = useState<Dates | null>(null);
   const [season, setSeason] = useState<string | null>(null);
   const [calendarDestination, setCalendarDestination] = useState<string | null>(null);
+
+  const [usual, setUsual] = useState<UsualFareData | null>(null);
+  const [usualMonth, setUsualMonth] = useState("");
+  const [travellers, setTravellers] = useState(1);
+
+  // Estimates are extra: without them the page works as before.
+  useEffect(() => { api<UsualFareData>("/api/fare-estimates").then(setUsual).catch(() => undefined); }, []);
 
   const load = useCallback(async (selectedSort: string) => {
     setLoading(true);
@@ -180,6 +188,13 @@ export default function Home() {
     setAdmin(false); setRefreshJob(null); setPicked([]); await load(sort);
   };
 
+  const search = snapshot?.search || null;
+  // Start with the dates and travellers chosen on this page, if there are any.
+  const partySize = search ? search.adults + search.children : 0;
+  useEffect(() => { if (partySize) setTravellers(partySize); }, [partySize]);
+  const months = useMemo(() => (usual?.months || []).filter((month) => Object.values(usual?.items || {}).some((item) => item[month])), [usual]);
+  const month = [usualMonth, search?.outbound_date.slice(0, 7) || "", months[0] || ""].find((value) => months.includes(value)) || "";
+
   const destinations = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     const found = (snapshot?.items || []).filter((item) =>
@@ -193,10 +208,13 @@ export default function Home() {
       const group = (item: Destination) => ["live", "cached"].indexOf(item.overview?.fare.status || "") + 1 || 3;
       return found.sort((a, b) => group(a) - group(b) || (a.overview?.fare.price ?? 0) - (b.overview?.fare.price ?? 0));
     }
+    if (sort === "usual") {
+      const fare = (item: Destination) => usual?.items[item.id]?.[month]?.average ?? Infinity;
+      return found.sort((a, b) => fare(a) === fare(b) ? 0 : fare(a) - fare(b));
+    }
     return found;
-  }, [snapshot, query, sort]);
+  }, [snapshot, query, sort, usual, month]);
 
-  const search = snapshot?.search || null;
   const reload = useCallback(() => load(sort), [load, sort]);
   // Fares on screen belong to the saved dates, so they say nothing about newly typed ones.
   const unpicked = (sameDates: boolean) => destinations.filter((item) => !picked.includes(item.id) && !(sameDates && item.overview?.fare.status === "live"));
@@ -224,6 +242,8 @@ export default function Home() {
           <div><small>YOUR NEXT JOURNEY STARTS HERE</small><h1>Where can you go?</h1></div>
           <span className="pill good">BLR · INR</span>
         </header>
+
+        {usual && <UsualFares months={months} month={month} onMonth={setUsualMonth} travellers={travellers} onTravellers={setTravellers} />}
 
         <section className="panel admin-panel">
           <div className="heading"><div><small>UPDATE FARES</small><h2>Resync</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
@@ -268,7 +288,7 @@ export default function Home() {
           </div>
           <div className="actions">
             <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" /></label>
-            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
+            <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}{month && <option value="usual">Usual fare in {monthName(month)}</option>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
             <button onClick={() => void load(sort)} disabled={loading}>{loading ? "Loading…" : "Refresh snapshot"}</button>
           </div>
           <p className="muted">Last data import: {formatTimestamp(snapshot?.last_refresh_at)}</p>
@@ -303,12 +323,15 @@ export default function Home() {
                 ) : (
                   <><div className="fare unavailable">No fare observed yet</div><p className="muted">ARES has no qualifying cached fare for this destination from BLR. This does not mean flights are unavailable.</p></>
                 )}
+                {month && (usual?.items[destination.id]?.[month]
+                  ? <p className="usual-fare">Usual fare in {monthName(month)}: <b>about {formatPrice(usual.items[destination.id][month].average * travellers)}</b> for {travellers === 1 ? "one adult" : travellers + " travellers"}</p>
+                  : <p className="muted">Usual fare in {monthName(month)}: not sampled yet</p>)}
                 <VisaAnswer answer={search && destination.overview ? destination.overview.visa : destination.visa} />
                 {search && destination.overview && <ScoreAndCost overview={destination.overview} />}
                 {admin && search && <div className="feedback-actions"><button onClick={() => void feedback(destination.id, "interested")}>Interested</button><button onClick={() => void feedback(destination.id, "not_interested")}>Not interested</button></div>}
                 <button className="calendar-toggle" onClick={() => setSeason(season === destination.id ? null : destination.id)}>{season === destination.id ? "Hide best months" : "Best months"}</button>{" "}
                 <button className="calendar-toggle" onClick={() => setCalendarDestination(calendarDestination === destination.id ? null : destination.id)}>{calendarDestination === destination.id ? "Hide fare calendar" : "View fare calendar"}</button>
-                {season === destination.id && <SeasonGuide destinationId={destination.id} />}
+                {season === destination.id && <SeasonGuide destinationId={destination.id} fares={usual?.items[destination.id]} />}
                 {calendarDestination === destination.id && <FareCalendar destinationId={destination.id} destinationName={destination.canonical_name} />}
               </article>
             ))}

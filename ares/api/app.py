@@ -17,6 +17,7 @@ from ares import watchlist
 from ares.airports import localize_legs
 from ares.climate import monthly_guide
 from ares.costing import build_trip_costs
+from ares.fare_samples import monthly_estimates
 from ares.fares import TripFares, long_weekend_fares, origin_today
 from ares.forex import CURRENCIES, is_old
 from ares.live_search import LiveFlightSearcher, LiveSearchError, under_two
@@ -566,6 +567,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             trip["destination_count"]=c.execute("SELECT COUNT(DISTINCT destination_id) FROM search_destination WHERE trip_search_id=?",(trip_id,)).fetchone()[0]
             return trip
 
+
+    @app.get("/api/fare-estimates")
+    def fare_estimates():
+        """Usual fare per destination and month, from sampled live searches."""
+        with connect() as c:
+            return monthly_estimates(c, origin_today())
 
     @app.get("/api/calendar/long-weekends")
     def find_long_weekends(year: int = Query(2027, ge=1900, le=2100),

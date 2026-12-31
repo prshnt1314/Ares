@@ -42,6 +42,18 @@ test("Discover shows the live fare, visa answer, score and known cost for the ch
   await expect(page.getByRole("button", { name: /Resync live fares/ })).toHaveCount(0);
 });
 
+test("Discover estimates fares for a month without exact dates", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator(".cards article").filter({ hasText: "Bali" });
+  await expect(card.getByText(/Usual fare in .*about ₹84,000 for 4 travellers/)).toBeVisible();
+  await page.getByLabel("Travellers").selectOption("2");
+  await expect(card.getByText(/about ₹42,000 for 2 travellers/)).toBeVisible();
+  await page.getByLabel("Sort by").selectOption("usual");
+  await expect(page.locator(".cards h3").first()).toHaveText("Bali");
+  await card.getByRole("button", { name: "Best months" }).click();
+  await expect(card.getByRole("cell", { name: "₹21,000" })).toBeVisible();
+});
+
 test("The trip planner is hidden", async ({ page }) => {
   await page.goto("/legacy");
   await expect(page).toHaveURL("http://127.0.0.1:3000/");

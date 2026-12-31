@@ -721,3 +721,18 @@ CREATE TABLE IF NOT EXISTS destination_climate (
   PRIMARY KEY(destination_id,month_day)
 );
 CREATE INDEX IF NOT EXISTS idx_destination_climate_day ON destination_climate(month_day);
+
+-- The cheapest live round trip for one adult on a few sample dates per month.
+-- Averaged into a usual fare per month; no price means Google listed none.
+CREATE TABLE IF NOT EXISTS fare_sample (
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  origin_airport TEXT NOT NULL,
+  depart_date TEXT NOT NULL,
+  return_date TEXT NOT NULL,
+  price REAL CHECK(price > 0),
+  currency TEXT NOT NULL,
+  stops INTEGER,
+  provider TEXT NOT NULL,
+  searched_at TEXT NOT NULL,
+  PRIMARY KEY(destination_id,origin_airport,depart_date,return_date,currency)
+);
