@@ -10,7 +10,7 @@ from typing import Callable
 
 from ares.database import connect_database, execute_script, is_remote_database
 from ares.providers.travelpayouts import TravelpayoutsClient
-from scripts.refresh_cached_fares import refresh as refresh_cached_fares
+from scripts.refresh_global_fares import refresh_global_fares
 
 
 def utcnow() -> str:
@@ -23,7 +23,7 @@ class GlobalFareRefreshManager:
     def __init__(self, db_path: str, client=None, refresh_fn: Callable | None = None):
         self.db_path = str(db_path)
         self.client = client or TravelpayoutsClient()
-        self.refresh_fn = refresh_fn or refresh_cached_fares
+        self.refresh_fn = refresh_fn or refresh_global_fares
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ares-global-fares")
         self._lock = threading.Lock()
         self._ensure_schema()
@@ -52,6 +52,30 @@ class GlobalFareRefreshManager:
                 );
                 CREATE INDEX IF NOT EXISTS idx_global_fare_refresh_requested
                     ON global_fare_refresh_job(requested_at DESC);
+                CREATE TABLE IF NOT EXISTS fare_route_coverage (
+                    id TEXT PRIMARY KEY,
+                    provider TEXT NOT NULL,
+                    origin_airport TEXT NOT NULL,
+                    destination_airport TEXT NOT NULL,
+                    request_signature TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('success_with_rows','success_empty','failed')),
+                    attempted_at TEXT NOT NULL,
+                    succeeded_at TEXT,
+                    provider_row_count INTEGER NOT NULL DEFAULT 0,
+                    observations_inserted INTEGER NOT NULL DEFAULT 0,
+                    error_message TEXT,
+                    request_params_json TEXT NOT NULL DEFAULT '{}',
+                    UNIQUE(provider,origin_airport,destination_airport,request_signature)
+                );
+                CREATE INDEX IF NOT EXISTS idx_fare_route_coverage_freshness
+                    ON fare_route_coverage(origin_airport,status,attempted_at);
+                CREATE TABLE IF NOT EXISTS cached_fare_destination_map (
+                    fare_observation_id TEXT NOT NULL REFERENCES cached_fare_observation(id) ON DELETE CASCADE,
+                    destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+                    PRIMARY KEY(fare_observation_id,destination_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_cached_fare_destination_map_destination
+                    ON cached_fare_destination_map(destination_id,fare_observation_id);
             """)
             c.commit()
         finally:

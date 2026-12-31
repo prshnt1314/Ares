@@ -80,3 +80,18 @@ The global endpoint does not accept or require a trip ID. Existing trip-linked A
 - The refresh manager stores its lifecycle in `global_fare_refresh_job`, which intentionally has no foreign key to `trip_search`.
 - Refresh uses the cached Travelpayouts/Aviasales Data API only; it does not perform live flight searches. Provider token is required.
 - Interrupted queued/running jobs are marked failed on process startup; they are not silently reported as completed.
+
+
+## Global fare coverage ledger (v1.13)
+
+The global refresh reads the complete destination master and tracks route request outcomes in `fare_route_coverage`. The coverage key is provider + origin + destination airport + request signature. Request signature captures currency, market, trip duration, cabin class and the yearly round-trip request shape.
+
+Statuses:
+- `success_with_rows`: successful provider response containing cached fare rows.
+- `success_empty`: successful response with zero cached rows.
+- `failed`: provider request failed.
+
+Default retry windows are 24 hours for successful responses with rows, 6 hours for successful empty responses, and 30 minutes for failures. Fresh coverage is skipped, reducing duplicate provider requests while allowing empty and failed routes to be retried sooner. Coverage records are not fare observations and do not imply a flight is available or unavailable. No missing date is fabricated and no daily matrix is inferred from this ledger.
+
+
+Shared gateway routes are stored once in `cached_fare_observation` and associated with all applicable destination records through `cached_fare_destination_map`; `/api/discover` resolves the mapping rather than duplicating the provider observation.

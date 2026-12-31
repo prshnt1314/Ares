@@ -208,3 +208,17 @@ documented retention varies by query (roughly 2–7 days). A successful empty
 response is a cache miss, not a reason to invoke a live-search provider.
 Hotel prices are not included in this integration; ARES must not infer hotel
 prices from flight data or show an unverified stay amount.
+
+
+## Route-level fare coverage (v1.13)
+
+Global fare refresh now scans the full destination master rather than the fixed 50-card shortlist. It requests each destination's primary mapped airport route and persists request coverage in `fare_route_coverage`, independently of fare rows.
+
+Coverage distinguishes:
+- `success_with_rows`: provider request succeeded and returned cached fare rows.
+- `success_empty`: provider request succeeded but its cache returned no rows. This is a cache miss, not evidence that flights are unavailable.
+- `failed`: the provider request failed. This is not a cache miss and is not evidence of unavailability.
+
+Refreshes skip recently checked routes for the same request signature. Default retry windows are 24 hours after a response with rows, 6 hours after an empty response, and 30 minutes after a failed request. Request signature includes currency, market, trip duration, cabin class and the provider's yearly/round-trip query shape. These are operational retry windows, not claims about provider cache retention or fare validity.
+
+The coverage ledger is route-level and records provider row counts, inserted observation counts, attempt/success timestamps, request parameters and errors. It does not synthesize missing dates or create a daily fare matrix. Existing cached fare observations remain append-only. When multiple catalogue destinations share a primary gateway airport, one provider response is stored once and associated to each destination through `cached_fare_destination_map`; the global Discover read model resolves those shared observations.
