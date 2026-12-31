@@ -17,6 +17,7 @@ type Item = Destination & { assessment: Assessment | null; freshness: string; da
   application_warning?: { code: string; message: string; days_until_departure: number; required_lead_days: number } | null };
 type VisaResponse = { passport_nationality: string | null; items: Item[]; note: string };
 type SourceCapture = { id: string; page_title?: string | null; retrieved_at: string; content_sha256: string; extracted_text: string; note: string };
+type RegistryRecheck = { sources_due: number; results: { registry_id: string; fetch_status: string; error?: string | null; page_title?: string | null }[]; note: string };
 type Props = { tripId: string; destinations: Destination[]; passportNationality?: string };
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -50,6 +51,10 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
   const [notice, setNotice] = useState("");
   const [sourceBusy, setSourceBusy] = useState(false);
   const [sourceCapture, setSourceCapture] = useState<SourceCapture | null>(null);
+  const [sourceCountryCode, setSourceCountryCode] = useState("");
+  const [sourceInterval, setSourceInterval] = useState("168");
+  const [registryBusy, setRegistryBusy] = useState(false);
+  const [recheckResult, setRecheckResult] = useState<RegistryRecheck | null>(null);
 
   const refresh = useCallback(async () => {
     if (!tripId) return;
@@ -81,6 +86,36 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
       setNotice("Live source page captured. Review the extracted content before recording a visa assessment.");
     } catch (err) { setError((err as Error).message); }
     finally { setSourceBusy(false); }
+  }
+
+  async function saveSourceToRegistry() {
+    setRegistryBusy(true); setError(""); setNotice(""); setRecheckResult(null);
+    try {
+      if (nationality.trim().length !== 3) throw new Error("Enter the three-letter passport nationality code.");
+      if (sourceCountryCode.trim().length !== 2) throw new Error("Enter the destination country's ISO alpha-2 code.");
+      if (!sourceUrl.trim() || !sourceAuthority.trim()) throw new Error("Enter the official source URL and authority.");
+      await api("/api/visa/source-registry", { method: "POST", body: JSON.stringify({
+        passport_nationality: nationality.trim().toUpperCase(),
+        destination_country_code: sourceCountryCode.trim().toUpperCase(),
+        source_authority: sourceAuthority.trim(), source_type: sourceType,
+        source_url: sourceUrl.trim(), check_interval_hours: Number(sourceInterval),
+      }) });
+      setNotice("Official source added to the passport-specific registry.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setRegistryBusy(false); }
+  }
+
+  async function recheckDueSources() {
+    setRegistryBusy(true); setError(""); setNotice(""); setRecheckResult(null);
+    try {
+      if (nationality.trim().length !== 3) throw new Error("Enter the three-letter passport nationality code.");
+      const result = await api<RegistryRecheck>("/api/trips/" + encodeURIComponent(tripId) + "/visa/source-observations/recheck-due", {
+        method: "POST", body: JSON.stringify({ passport_nationality: nationality.trim().toUpperCase(), destination_id: destinationId || null }),
+      });
+      setRecheckResult(result);
+      setNotice("Due official sources checked: " + result.sources_due + ".");
+    } catch (err) { setError((err as Error).message); }
+    finally { setRegistryBusy(false); }
   }
 
   async function save(event: React.FormEvent) {
@@ -149,6 +184,14 @@ export default function VisaEvidence({ tripId, destinations, passportNationality
       <label className="visa-wide">Official source URL<input type="url" value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder="https://…"/></label>
       <div className="visa-wide"><button type="button" onClick={() => void fetchSource()} disabled={sourceBusy || busy || !destinationId || nationality.trim().length !== 3 || !sourceUrl.trim()}>{sourceBusy ? "Fetching official page…" : "Fetch live official source"}</button>
         <small className="visa-entry-note">Live retrieval is restricted to hostnames configured in the backend's ARES_VISA_OFFICIAL_HOSTS allowlist. Redirects and non-public network addresses are blocked.</small></div>
+      <label>Destination country code (ISO alpha-2)<input maxLength={2} value={sourceCountryCode} onChange={e => setSourceCountryCode(e.target.value.toUpperCase())} placeholder="TH"/></label>
+      <label>Recheck interval (hours)<input type="number" min="1" max="8760" value={sourceInterval} onChange={e => setSourceInterval(e.target.value)}/></label>
+      <div className="visa-wide visa-registry-actions">
+        <button type="button" onClick={() => void saveSourceToRegistry()} disabled={registryBusy || busy || nationality.trim().length !== 3 || sourceCountryCode.trim().length !== 2 || !sourceUrl.trim() || !sourceAuthority.trim()}>{registryBusy ? "Saving…" : "Save source to registry"}</button>
+        <button type="button" onClick={() => void recheckDueSources()} disabled={registryBusy || busy || nationality.trim().length !== 3}>{registryBusy ? "Checking…" : "Recheck due registered sources"}</button>
+        <small className="visa-entry-note">Registry entries are operator-curated. Rechecking fetches only entries due by their interval and matching this passport and trip destination. It does not update visa assessments.</small>
+      </div>
+      {recheckResult && <div className="visa-wide visa-source-capture"><b>Registry recheck: {recheckResult.sources_due} due source(s)</b>{recheckResult.results.map(item => <small key={item.registry_id}>{item.fetch_status.toUpperCase()} · {item.page_title || item.error || item.registry_id}</small>)}</div>}
       {sourceCapture && <div className="visa-wide visa-source-capture"><b>Captured source: {sourceCapture.page_title || "Untitled page"}</b><small>Retrieved {sourceCapture.retrieved_at.slice(0, 19).replace("T", " ")} UTC · SHA-256 {sourceCapture.content_sha256}</small><p>{sourceCapture.extracted_text}</p><small>Source capture is reference material only. It does not create or update a visa assessment.</small></div>}
       <label>Maximum stay (days)<input type="number" min="1" value={maxStay} onChange={e => setMaxStay(e.target.value)}/></label>
       <label>Visa fee amount<input type="number" min="0" step="0.01" value={feeAmount} onChange={e => setFeeAmount(e.target.value)}/></label>
