@@ -5,3 +5,4 @@ fastapi>=0.110,<1
 uvicorn[standard]>=0.27,<1
 argon2-cffi>=23.1.0,<26
 turso_serverless
+fast-flights==3.1.0
