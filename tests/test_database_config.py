@@ -49,7 +49,9 @@ def test_turso_serverless_connection_adapts_tuple_rows(monkeypatch):
             self.closed = False
             self.committed = False
             self.rolled_back = False
+            self.executed = []
         def execute(self, sql, parameters=()):
+            self.executed.append((sql, parameters))
             return FakeCursor()
         def executemany(self, sql, parameters):
             return FakeCursor()
@@ -72,6 +74,7 @@ def test_turso_serverless_connection_adapts_tuple_rows(monkeypatch):
     conn = connect_database("libsql://example.turso.io")
     row = conn.execute("SELECT id, name").fetchone()
 
+    assert fake_connection.executed[0][0] == "PRAGMA foreign_keys=ON"
     assert row[0] == 7
     assert row["id"] == 7
     assert row["NAME"] == "ARES"
