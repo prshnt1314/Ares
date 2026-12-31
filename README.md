@@ -1,6 +1,6 @@
 # ARES Personal Travel Fare Radar v1.9.0
 
-ARES is a personal, single-household travel discovery and fare-intelligence application. The default origin is Bengaluru (BLR), and the default display currency is INR. It is not a booking engine: prices and availability are indicative observations, not guarantees. Data refresh is on demand only; there are no scheduled scans.
+ARES is a destination discovery and airfare-intelligence application. Phase 1 uses Bengaluru (BLR) as its single global origin and INR as its default display currency. The primary Discover experience is a global snapshot and does not require creating a trip or entering travel dates. ARES is not a booking engine: prices and availability are indicative observations, not guarantees.
 
 ## Architecture
 
@@ -13,8 +13,10 @@ ARES is a personal, single-household travel discovery and fare-intelligence appl
 ## Phase 1 functionality
 
 - Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences and household traveller profile.
-- On-demand destination discovery from the maintained ARES curated catalogue; suggestions are explicitly labelled and are not live provider recommendations.
+- Global destination discovery from the maintained ARES curated catalogue; the public /api/discover snapshot is independent of trip IDs and reports the lowest positive cached fare observed from BLR where available.
+- Destinations without qualifying fare observations remain visible and are explicitly labelled; absence of a cached fare is not interpreted as absence of flights.
 - Cached flight fare observations are imported separately from the Travelpayouts/Aviasales Data API. A cache miss remains unavailable; no live flight search is performed.
+- The legacy trip-based planning and itinerary workflows are retained temporarily under /legacy while the product migration proceeds; they are not required for global destination discovery.
 - Hotel prices are unavailable until a supported cached source is integrated; no live hotel search or inferred price is used.
 - Append-only flight observations and route/month/duration/party-comparable fare history.
 - Explainable airfare classification, evidence timestamps, source observation IDs and freshness.
