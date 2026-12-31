@@ -15,6 +15,7 @@ ARES is a destination discovery and airfare-intelligence application. Phase 1 us
 - Editable home airport, nationality, budgets, travel duration/months, date flexibility, nonstop preference, hotel tier, default cabin class, general preferences and household traveller profile.
 - Global destination discovery from the maintained ARES curated catalogue; the public /api/discover snapshot is independent of trip IDs and reports the lowest positive cached fare observed from BLR where available.
 - Destinations without qualifying fare observations remain visible and are explicitly labelled; absence of a cached fare is not interpreted as absence of flights.
+- Administrator-triggered global BLR fare refresh is queued and tracked independently of trip creation through the protected `/api/global-fare-refresh` job API.
 - Cached flight fare observations are imported separately from the Travelpayouts/Aviasales Data API. A cache miss remains unavailable; no live flight search is performed.
 - The legacy trip-based planning and itinerary workflows are retained temporarily under /legacy while the product migration proceeds; they are not required for global destination discovery.
 - Hotel prices are unavailable until a supported cached source is integrated; no live hotel search or inferred price is used.
