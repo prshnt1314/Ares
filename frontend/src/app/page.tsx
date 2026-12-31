@@ -7,7 +7,7 @@ import VisaAnswer, { type VisaTableAnswer } from "./VisaAnswer";
 import { api } from "./api";
 import LiveSearch, { MAX_RESYNC, type Dates, type Search } from "./LiveSearch";
 import LongWeekends from "./LongWeekends";
-import PlaceGuide from "./PlaceGuide";
+import PlaceGuidePopup from "./PlaceGuide";
 import SeasonGuide from "./SeasonGuide";
 import TravelSettings from "./TravelSettings";
 import UsualFares, { monthName, type UsualFareData } from "./usualFares";
@@ -238,6 +238,7 @@ export default function Home() {
     return found;
   }, [snapshot, query, region, sort, usual, month]);
 
+  const guidePlace = snapshot?.items.find((item) => item.id === guideOpen);
   const reload = useCallback(() => load(sort), [load, sort]);
   // Fares on screen belong to the saved dates, so they say nothing about newly typed ones.
   const unpicked = (sameDates: boolean) => destinations.filter((item) => !picked.includes(item.id) && !(sameDates && item.overview?.fare.status === "live"));
@@ -287,7 +288,7 @@ export default function Home() {
                 {destination.image_url && <img className="destination-image" src={destination.image_url} alt={destination.canonical_name} loading="lazy" />}
                 {admin && <label className="resync-pick"><input type="checkbox" checked={picked.includes(destination.id)} disabled={!picked.includes(destination.id) && picked.length >= MAX_RESYNC} onChange={() => togglePick(destination.id)} /> Resync</label>}
                 <small>#{destination.popularity} · {destination.country_code === "IN" ? "India" : "Abroad"}{destination.destination_airport || destination.airport_codes?.[0] ? " · " + (destination.destination_airport || destination.airport_codes?.[0]) : ""}</small>
-                <h3>{placeName(destination)}</h3>
+                <h3>{destination.has_guide ? <button className="place-link" onClick={() => setGuideOpen(destination.id)}>{placeName(destination)}</button> : placeName(destination)}</h3>
                 {search && destination.overview ? <>
                   <FareSummary fare={{ ...destination.overview.fare, other_dates_fare: null }} />
                   {destination.overview.deal && <p className="muted">{dealText(destination.overview.deal)}</p>}
@@ -308,12 +309,11 @@ export default function Home() {
                 {search && destination.overview && <ScoreAndCost overview={destination.overview} />}
                 {admin && search && <div className="feedback-actions"><button onClick={() => void feedback(destination.id, "interested")}>Interested</button><button onClick={() => void feedback(destination.id, "not_interested")}>Not interested</button></div>}
                 <div className="card-actions">
-                {destination.has_guide && <button className="calendar-toggle guide-toggle" onClick={() => setGuideOpen(guideOpen === destination.id ? null : destination.id)}>{guideOpen === destination.id ? "Hide place guide" : "Place guide"}</button>}
+                {destination.has_guide && <button className="calendar-toggle guide-toggle" onClick={() => setGuideOpen(destination.id)}>Place guide</button>}
                 <a className="calendar-toggle" href={googleFlights(destination, search)} target="_blank" rel="noreferrer">Google Flights ↗</a>
                 <button className="calendar-toggle" onClick={() => setSeason(season === destination.id ? null : destination.id)}>{season === destination.id ? "Hide best months" : "Best months"}</button>
                 <button className="calendar-toggle" onClick={() => setCalendarDestination(calendarDestination === destination.id ? null : destination.id)}>{calendarDestination === destination.id ? "Hide fare calendar" : "View fare calendar"}</button>
                 </div>
-                {guideOpen === destination.id && <PlaceGuide destinationId={destination.id} travellers={travellers} />}
                 {season === destination.id && <SeasonGuide destinationId={destination.id} fares={usual?.items[destination.id]} />}
                 {calendarDestination === destination.id && <FareCalendar destinationId={destination.id} destinationName={destination.canonical_name} />}
               </article>
@@ -370,6 +370,8 @@ export default function Home() {
           )}
           {adminError && <div className="message error">{adminError}</div>}
         </section>
+
+        {guidePlace && <PlaceGuidePopup title={placeName(guidePlace)} destinationId={guidePlace.id} travellers={travellers} onClose={() => setGuideOpen(null)} />}
 
         <footer>ARES · Global destination and fare intelligence · Origin fixed to BLR for Phase 1.</footer>
       </section>

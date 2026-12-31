@@ -260,7 +260,7 @@ The computer must be on and awake at that time. If you installed the packages in
 
 ## Place guides
 
-`data/guides/places_v1.json` holds a guide per place: ratings from 1 to 5 (adults, kids, stroller, Indian food, hassle, photos), everyday prices, things to do, photo spots and warnings. Every fact names its source. The ratings are an editorial judgement from those sources. `GET /api/destinations/{id}/guide` adds the exchange rate, and Discover shows a "Place guide" button where a guide exists. Bangkok is the first. The guides do not affect the ranking yet.
+`data/guides/places_v1.json` holds a guide per place: ratings from 1 to 5 (adults, kids, stroller, Indian food, hassle, photos), everyday prices, things to do, photo spots and warnings. Every fact names its source. The ratings are an editorial judgement from those sources. `GET /api/destinations/{id}/guide` adds the exchange rate, and Discover opens it in a popup from the place's name or its "Place guide" button. Bangkok is the first. The guides do not affect the ranking yet.
 
 ## On-demand live flight search (fast-flights)
 

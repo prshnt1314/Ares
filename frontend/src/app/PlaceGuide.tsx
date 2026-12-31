@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { money } from "./legacy/DestinationCard";
 
@@ -17,7 +17,39 @@ type Guide = {
   sources: Record<string, { name: string; url: string; kind: string }>;
 };
 
-export default function PlaceGuide({ destinationId, travellers }: { destinationId: string; travellers: number }) {
+/** The guide in a popup. Esc, the phone's Back button, the close button and a tap outside all close it. */
+export default function PlaceGuidePopup({ title, destinationId, travellers, onClose }: {
+  title: string; destinationId: string; travellers: number; onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+    document.body.style.overflow = "hidden";
+    // A history entry of its own, so that Back closes the popup and stays on the page.
+    if (!window.history.state?.placeGuide) window.history.pushState({ ...window.history.state, placeGuide: true }, "");
+    const back = () => close.current();
+    window.addEventListener("popstate", back);
+    return () => {
+      window.removeEventListener("popstate", back);
+      document.body.style.overflow = "";
+    };
+  }, []);
+  const leave = () => window.history.back();
+
+  return <dialog ref={dialog} className="guide-popup" aria-label={"Place guide: " + title}
+    onCancel={event => { event.preventDefault(); leave(); }}
+    onClick={event => { if (event.target === dialog.current) leave(); }}>
+    <div className="guide-popup-body">
+      <header><h3>{title}</h3><button type="button" onClick={leave} aria-label="Close place guide">✕</button></header>
+      <PlaceGuide destinationId={destinationId} travellers={travellers} />
+    </div>
+  </dialog>;
+}
+
+function PlaceGuide({ destinationId, travellers }: { destinationId: string; travellers: number }) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
