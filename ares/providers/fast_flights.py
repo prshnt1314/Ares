@@ -171,6 +171,8 @@ class FastFlightsClient:
         return_date: str,
         adults: int,
         children: int,
+        infants_in_seat: int = 0,
+        infants_on_lap: int = 0,
         currency: str = "INR",
         travel_class: str = "economy",
         max_results: int = 10,
@@ -179,8 +181,13 @@ class FastFlightsClient:
         destination = destination.strip().upper()
         if len(origin) != 3 or len(destination) != 3 or origin == destination:
             raise ValueError("origin and destination must be distinct three-letter IATA codes")
-        if not 1 <= adults <= 9 or not 0 <= children <= 9 or adults + children > 9:
+        passenger_counts = (adults, children, infants_in_seat, infants_on_lap)
+        if any(not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in passenger_counts):
+            raise ValueError("Passenger counts must be non-negative integers")
+        if not 1 <= adults <= 9 or adults + children + infants_in_seat + infants_on_lap > 9:
             raise ValueError("fast-flights supports at most 9 total passengers and requires an adult")
+        if infants_on_lap > adults:
+            raise ValueError("There must be at least one adult per infant travelling on a lap")
         if travel_class not in ("economy", "premium_economy", "business", "first"):
             raise ValueError("Unsupported travel class")
         if not 1 <= max_results <= 20:
@@ -201,7 +208,10 @@ class FastFlightsClient:
             ],
             seat=travel_class.replace("_", "-"),
             trip="round-trip",
-            passengers=lib.Passengers(adults=adults, children=children),
+            passengers=lib.Passengers(
+                adults=adults, children=children,
+                infants_in_seat=infants_in_seat, infants_on_lap=infants_on_lap,
+            ),
             language="en",
             currency=currency.lower(),
         )
