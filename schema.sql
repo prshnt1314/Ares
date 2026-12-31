@@ -666,6 +666,7 @@ CREATE TABLE IF NOT EXISTS visa_assessment_detail (
 -- Captured page text is untrusted evidence and is never itself a visa assessment.
 CREATE TABLE IF NOT EXISTS visa_source_observation (
   id TEXT PRIMARY KEY,
+  registry_id TEXT REFERENCES visa_source_registry(id) ON DELETE SET NULL,
   trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
   destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
   passport_nationality TEXT NOT NULL,
