@@ -133,7 +133,7 @@ class VisaSourceCaptureApiTests(unittest.TestCase):
         self.assertIsNone(visa.json()["items"][0]["assessment"])
 
     def test_requires_admin_and_trip_destination_ownership(self):
-        anonymous = TestClient(create_app(self.db))
+        anonymous = TestClient(create_app(self.db, sync_username="admin", sync_password="secret"))
         response = anonymous.post(f"/api/trips/{self.trip}/visa/source-observations", json={
             "destination_id":"source-destination","passport_nationality":"IND",
             "source_url":"https://immigration.example.gov/entry"})
