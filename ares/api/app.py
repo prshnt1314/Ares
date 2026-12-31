@@ -29,7 +29,7 @@ from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import backfill_country_codes, load_destination_catalog
 from ares.repositories.sqlite_repository import SQLiteRepository
 from ares.identity import DestinationResolver, add_missing_catalogue_destinations, match_catalogue, normalize_name
-from ares.place_guides import load_guides
+from ares.place_guides import load_guides, needs_check
 from ares.visa_table import PASSPORT, visa_answer
 from ares.visa_sources import fetch_official_source, VisaSourceFetchError
 from ares.database import add_missing_columns, connect_database, execute_script, is_remote_database, database_target_from_env
@@ -2066,8 +2066,10 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         with connect() as c:
             guide=load_guides().get(match_catalogue(c).get(destination_id))
         if not guide: raise HTTPException(404,"There is no guide for this place yet")
+        if guide["currency"]=="INR":
+            return {**guide,"inr_per_unit":1,"rate_date":None,"needs_check":needs_check(guide)}
         rate=reference_rate("INR",guide["currency"])
-        return {**guide,"inr_per_unit":1/float(rate["rate"]) if rate and rate["rate"] else None,
+        return {**guide,"needs_check":needs_check(guide),"inr_per_unit":1/float(rate["rate"]) if rate and rate["rate"] else None,
                 "rate_date":rate["rate_date"] if rate else None}
 
     @app.get("/api/forex/estimate")

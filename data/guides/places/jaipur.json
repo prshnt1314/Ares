@@ -1,0 +1,323 @@
+{
+  "place": "Jaipur",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Forts and palaces that children enjoy, best from October to March. Go early, take a carrier and refuse shop stops.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Great sights close together. April and May reach 37 to 40°C, and the air is often poor in November and December.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Forts, palaces and big courtyards. Changing rooms are confirmed only at the airport.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "City Palace courtyards and Central Park work. Amber Fort, Hawa Mahal and the old city need a carrier.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "Several fully vegetarian restaurants with Rajasthani thalis.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Shop commissions, gem sellers and station touts are all common.",
+      "sources": [
+        "scams",
+        "wv"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "The pink front of Hawa Mahal, Jal Mahal and the view from Nahargarh.",
+      "sources": [
+        "fees"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 149,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 353,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 590,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 19,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 406,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Ten-day Rajasthan monuments pass",
+      "amount": 1300,
+      "amount_to": null,
+      "per_person": true,
+      "note": "For Indian visitors. A Jaipur-only pass is ₹550.",
+      "sources": [
+        "fees"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One fort in the morning and one easy place near sunset. Start before 10 AM.",
+    "sources": [
+      "stroller",
+      "wv"
+    ]
+  },
+  "things": [
+    {
+      "name": "Amber Fort",
+      "cost": 200,
+      "cost_note": "per Indian adult",
+      "tip": "The climb is a zigzag with steps, so go by jeep or buggy and use a carrier.",
+      "kids": true,
+      "sources": [
+        "fees",
+        "raise",
+        "stroller"
+      ]
+    },
+    {
+      "name": "City Palace",
+      "cost": 400,
+      "cost_note": "per Indian adult",
+      "tip": "Mostly on one level. Upper floors need a carrier.",
+      "kids": true,
+      "sources": [
+        "fees",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Hawa Mahal, inside",
+      "cost": 100,
+      "cost_note": "per Indian adult",
+      "tip": "The famous view is free from the street. Inside are steep, narrow ramps.",
+      "kids": false,
+      "sources": [
+        "fees",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Jantar Mantar",
+      "cost": 100,
+      "cost_note": "per Indian adult",
+      "tip": "Giant stone instruments in the open.",
+      "kids": true,
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Nahargarh Fort",
+      "cost": 100,
+      "cost_note": "per Indian adult",
+      "tip": "Go by car, for sunset over the city.",
+      "kids": true,
+      "sources": [
+        "fees",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Albert Hall Museum",
+      "cost": 100,
+      "cost_note": "per Indian adult",
+      "tip": "Lit up in the evening, and free from outside.",
+      "kids": true,
+      "sources": [
+        "fees"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Hawa Mahal from the street",
+      "tip": "No ticket needed.",
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Jal Mahal promenade",
+      "tip": "The palace in the lake, free from the shore.",
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Nahargarh ridge",
+      "tip": "City skyline at sunset.",
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Albert Hall at night",
+      "tip": "The lit front from the gardens.",
+      "sources": [
+        "fees"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Gems to resell at a profit",
+      "what": "A friendly stranger sells about ₹45,000 of stones that turn out to be glass.",
+      "do": "Never buy gems as an investment.",
+      "sources": [
+        "scams",
+        "wv"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Cheap tours with shop stops",
+      "what": "The driver earns commission and the prices are 5 to 10 times higher.",
+      "do": "Say \"no shops\" before you start, or book Uber or Ola.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake tourist office near the station",
+      "what": "It charges 3 to 5 times the normal price.",
+      "do": "Use the RTDC office in the station.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Free henna at Hawa Mahal",
+      "what": "Then a demand for ₹500 to ₹2,000.",
+      "do": "Refuse before they touch your hand.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "No child seats in cabs",
+      "what": "Taxis cannot be relied on for them.",
+      "do": "Bring your own.",
+      "sources": [
+        "stroller"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 100.",
+  "help_sources": [
+    "scams"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 7 Dec 2026",
+      "url": "https://citycost.org/jaipur/",
+      "kind": "price site"
+    },
+    "scams": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/jaipur/",
+      "kind": "travel site"
+    },
+    "stroller": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/jaipur-india/",
+      "kind": "family guide"
+    },
+    "fees": {
+      "name": "Rajasthan Tour Trip, entry fees (2026)",
+      "url": "https://www.rajasthantourtrip.com/blog/jaipur-monuments-timing-entry-fee.html",
+      "kind": "travel site"
+    },
+    "raise": {
+      "name": "Pink City Post, new ticket prices (Dec 2025)",
+      "url": "https://www.pinkcitypost.com/visiting-jaipurs-heritage-sites-to-cost-more-from-jan-1-what-tourists-should-know/",
+      "kind": "news"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Jaipur",
+      "kind": "open travel guide"
+    }
+  }
+}

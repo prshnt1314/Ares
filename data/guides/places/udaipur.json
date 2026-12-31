@@ -1,0 +1,320 @@
+{
+  "place": "Udaipur",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "A gentle, pretty lake city. Plan one sight in the morning, rest at midday, and a lake or garden late in the afternoon.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Lakes, palaces and rooftop dinners in a small city. April to June is very hot.",
+      "sources": [
+        "kids2",
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Boat rides, puppet shows, gardens and a vintage car museum.",
+      "sources": [
+        "kids1",
+        "kids2"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "A light stroller works in Saheliyon Ki Bari and on the flat lakefronts. The palace and old lanes need a carrier.",
+      "sources": [
+        "kids2"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "Vegetarian thalis are everywhere, and plain dal, rice and curd are easy for children.",
+      "sources": [
+        "kids2",
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Drivers and touts earn commission from shops, and autos often refuse the meter.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Lake Pichola and its island palaces at golden hour.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 149,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 196,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 922,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 52,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 208,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Auto from the station to Lake Pichola",
+      "amount": 80,
+      "amount_to": 120,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Unlimited thali at Natraj",
+      "amount": 350,
+      "amount_to": 500,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One main sight in the morning, a real rest at midday and a lake or garden after 4 PM. Three days is comfortable.",
+    "sources": [
+      "kids2",
+      "guide"
+    ]
+  },
+  "things": [
+    {
+      "name": "City Palace museum",
+      "cost": 400,
+      "cost_note": "per adult, 150 per child",
+      "tip": "Go at 9 AM and allow 2 to 3 hours. Stairs and narrow passages.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids2"
+      ]
+    },
+    {
+      "name": "Lake Pichola boat, daytime",
+      "cost": 400,
+      "cost_to": 500,
+      "cost_note": "per person, 600 to 800 at sunset",
+      "tip": "Fares differ between sources, so check at the counter.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids2"
+      ]
+    },
+    {
+      "name": "Bagore Ki Haveli puppet and dance show",
+      "cost": 125,
+      "cost_note": "per adult online, 75 for ages 5 to 10",
+      "tip": "7 to 8 PM on the first floor, without a lift. Come early for the front row.",
+      "kids": true,
+      "sources": [
+        "kids2",
+        "kids1"
+      ]
+    },
+    {
+      "name": "Saheliyon Ki Bari",
+      "cost": 5,
+      "cost_note": "per person",
+      "tip": "Shaded fountains, and the easiest place for toddlers.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids2"
+      ]
+    },
+    {
+      "name": "Fateh Sagar boat to Nehru Park",
+      "cost": 210,
+      "cost_note": "per adult, 110 per child",
+      "tip": "A park on an island in the lake.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Monsoon Palace",
+      "cost": 80,
+      "cost_note": "per Indian adult, plus a vehicle fee",
+      "tip": "For sunset over the hills.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "City Palace terraces",
+      "tip": "The lake with both island palaces.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Monsoon Palace at sunset",
+      "tip": "Hills on one side and lakes on the other.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Saheliyon Ki Bari",
+      "tip": "The elephant fountains.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Lake Pichola at golden hour",
+      "tip": "From the boat or the ghats.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Shop stops",
+      "what": "Drivers and touts are said to earn 20 to 30% on what you buy.",
+      "do": "Say no to shops, or go on your own.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Autos without a meter",
+      "what": "Drivers often refuse to use it.",
+      "do": "Agree the fare before you get in.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "High first prices in the bazaar",
+      "what": "First quotes can be 50 to 70% above the final price.",
+      "do": "Bargain, or compare two shops.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Cabs stop short of the old city",
+      "what": "The lanes are too narrow for cars.",
+      "do": "Ask your hotel where the cab can stop.",
+      "sources": [
+        "kids2"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 9 Nov 2026",
+      "url": "https://citycost.org/udaipur/",
+      "kind": "price site"
+    },
+    "guide": {
+      "name": "machupicchu.org, Udaipur guide (2026)",
+      "url": "https://www.machupicchu.org/udaipur-travel-guide-2026-rajasthan-city-of-lakes-complete-guide.htm",
+      "kind": "travel site"
+    },
+    "kids1": {
+      "name": "The Better India, Udaipur with kids",
+      "url": "https://thebetterindia.com/484076/udaipur-with-kids-family-guide",
+      "kind": "magazine"
+    },
+    "kids2": {
+      "name": "TravelCoffee, Udaipur with kids",
+      "url": "https://travelcoffee.in/blog/udaipur-with-kids",
+      "kind": "travel site"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/jaipur/",
+      "kind": "travel site"
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "place": "Lucknow",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Food and Nawabi buildings, with a maze that children aged 5 and up love. Best from October to March.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Easy city with a metro from the airport. April to August is hot, 28 to 40°C.",
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "The Bhool Bhulaiya maze, big parks and a zoo with a train. Best for ages 5 to 14.",
+      "sources": [
+        "kids",
+        "wv"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "One guide says to leave stroller-age toddlers at home. Hazratganj is walkable, the old lanes are not.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Known for kebabs, but there are pure vegetarian restaurants, sweets and kulfi.",
+      "sources": [
+        "wv",
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Pushy rickshaw drivers and touts for chikan shops.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Rumi Darwaza and Chota Imambara when they light up.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 150,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 177,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 506,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 41,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 188,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner in Hazratganj",
+      "amount": 300,
+      "amount_to": 400,
+      "per_person": true,
+      "note": "Half of the listed price for two.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Metro from the airport",
+      "amount": 60,
+      "amount_to": null,
+      "per_person": true,
+      "note": "About 30 minutes.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "The Imambaras and Rumi Darwaza take half a day. Leave the rest for a park and food.",
+    "sources": [
+      "ticket",
+      "guide"
+    ]
+  },
+  "things": [
+    {
+      "name": "Bara Imambara and the maze",
+      "cost": 50,
+      "cost_note": "per Indian adult",
+      "tip": "₹60 with Chota Imambara. Closed on Fridays from 10 AM to 3 PM. Keep children close on the stairs.",
+      "kids": true,
+      "sources": [
+        "ticket"
+      ]
+    },
+    {
+      "name": "British Residency",
+      "cost": 25,
+      "cost_note": "per Indian adult",
+      "tip": "Ruins in a large green park.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "wv"
+      ]
+    },
+    {
+      "name": "Janeshwar Mishra Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Lake, boating and cycle tracks.",
+      "kids": true,
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "name": "Lucknow Zoo",
+      "cost": null,
+      "cost_note": "",
+      "tip": "Children's train. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "name": "Ambedkar Memorial Park",
+      "cost": 20,
+      "cost_note": "per Indian adult",
+      "tip": "Wide stone plazas and elephants.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Rumi Darwaza",
+      "tip": "Evening, when it is lit.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Chota Imambara",
+      "tip": "Late afternoon into evening.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "The Residency",
+      "tip": "Ruins and old trees.",
+      "sources": [
+        "wv"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Chikan shop touts",
+      "what": "They steer you to shops with prices far above normal.",
+      "do": "Choose the shop yourself.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Guides at Bara Imambara",
+      "what": "Fake or lost in the maze.",
+      "do": "Hire at the counter, and agree the price and time first.",
+      "sources": [
+        "ticket",
+        "guide",
+        "wv"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Auto overcharging",
+      "what": "Drivers are pushy with visitors.",
+      "do": "Agree the fare first, or use an app or the metro.",
+      "sources": [
+        "guide",
+        "wv"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Women's helpline: 1090. Childline: 1098.",
+  "help_sources": [
+    "wv"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 25 Oct 2026",
+      "url": "https://citycost.org/lucknow/",
+      "kind": "price site"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/lucknow",
+      "kind": "travel site"
+    },
+    "kids": {
+      "name": "NakshIQ, Lucknow with kids",
+      "url": "https://www.nakshiq.com/en/with-kids/lucknow",
+      "kind": "travel site"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Lucknow",
+      "kind": "open travel guide"
+    },
+    "ticket": {
+      "name": "Chal Banjare, Bara Imambara tickets",
+      "url": "https://chalbanjare.com/blog/uttar-pradesh/bara-imambara-lucknow-timings-tickets",
+      "kind": "travel site"
+    }
+  }
+}

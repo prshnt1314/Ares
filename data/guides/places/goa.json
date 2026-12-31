@@ -1,0 +1,339 @@
+{
+  "place": "Goa",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Best with children between November and February, staying in the calmer south. Beaches before 10 AM and after 4 PM, pool in between.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Beaches, cafes and old Portuguese streets. The sea is rough and closed to swimming in the monsoon, about June to early October.",
+      "sources": [
+        "stroller",
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Lifeguards on 54 beaches, wide sand in the south and many hotels with pools. The north is crowded and loud.",
+      "sources": [
+        "stroller",
+        "toddler"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine inside south Goa resorts and on quieter Colva. Village roads have no footpaths, so also take a carrier.",
+      "sources": [
+        "stroller",
+        "toddler"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Pure vegetarian places in every main town, some with Jain food. Beach shacks lean to seafood.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "No Uber or Ola, high taxi fares and beach touts in the north.",
+      "sources": [
+        "scams",
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Fontainhas lanes, white churches, forts and sunsets.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 29,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 122,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 298,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 754,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 26,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 428,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Regular taxi, up to 3 km",
+      "amount": 300,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Rate from September 2026 for a small car. Up to 8 km is ₹430.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Prepaid cab, Mopa airport to Baga or Calangute",
+      "amount": 1300,
+      "amount_to": 2200,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One outing a day. Leave the rest for the beach and the pool.",
+    "sources": [
+      "toddler"
+    ]
+  },
+  "things": [
+    {
+      "name": "Old Goa churches",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Bom Jesus and Sé Cathedral. Cover shoulders and knees.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Mandovi sunset cruise",
+      "cost": 600,
+      "cost_note": "per person over 3 feet tall",
+      "tip": "Boats leave Panjim at 6:00 and 7:20 PM. Come 30 minutes early.",
+      "kids": true,
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "name": "Dolphin boat from Sinquerim",
+      "cost": 300,
+      "cost_to": 350,
+      "cost_note": "per person for about an hour",
+      "tip": "Ask for a life jacket that fits your child.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Spice farm near Ponda",
+      "cost": 500,
+      "cost_to": 700,
+      "cost_note": "per person, usually with lunch",
+      "tip": "Shaded, so good for the middle of the day.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Museum of Goa, Pilerne",
+      "cost": 300,
+      "cost_note": "per adult, 200 for ages 6 to 18",
+      "tip": "Has a lift and a cafe. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Dudhsagar Falls",
+      "cost": 800,
+      "cost_to": 900,
+      "cost_note": "per person by jeep",
+      "tip": "A rough 45-minute track, better without under-3s. Jeeps do not run from June to September.",
+      "kids": false,
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Fontainhas, Panjim",
+      "tip": "Coloured houses and tiles. The lanes are narrow and steep, so use a carrier.",
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Church staircase, Panjim",
+      "tip": "The white zigzag steps of the Immaculate Conception church.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Chapora Fort",
+      "tip": "Walls above the sea, best late in the day.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Palolem bay",
+      "tip": "The curved beach in the far south.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Taxi overcharging",
+      "what": "Drivers ask fixed, inflated fares and will not bargain.",
+      "do": "Use the GoaMiles app or let your hotel book.",
+      "sources": [
+        "scams",
+        "guide"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Sea currents",
+      "what": "The sea is unsafe near river mouths and closed to swimmers in the monsoon.",
+      "do": "Swim only near lifeguards.",
+      "sources": [
+        "wv",
+        "stroller"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Scratch cards near Aguada",
+      "what": "The \"prize\" is a 2 to 3 hour sales talk for a holiday membership.",
+      "do": "Do not take the card.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Beach chairs that turn out to cost money",
+      "what": "₹300 to ₹600 per chair after you sit down.",
+      "do": "Ask the price before you sit.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Scooter damage claims",
+      "what": "Some shops keep the deposit for scratches that were already there.",
+      "do": "Film the scooter before you ride off.",
+      "sources": [
+        "scams"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Goa tourist police: 1800-111-363.",
+  "help_sources": [
+    "scams"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 26 Dec 2026",
+      "url": "https://citycost.org/goa/",
+      "kind": "price site"
+    },
+    "scams": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/goa/",
+      "kind": "travel site"
+    },
+    "stroller": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/goa-india/",
+      "kind": "family guide"
+    },
+    "guide": {
+      "name": "Loudavým krokem, Goa guide (2026)",
+      "url": "https://loudavymkrokem.cz/en/goa-india-travel-guide/",
+      "kind": "travel blog"
+    },
+    "toddler": {
+      "name": "Butt Baby, Goa with a toddler",
+      "url": "https://buttbaby.in/blogs/news/goa-with-a-toddler-real-parents-itinerary",
+      "kind": "family blog"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Goa",
+      "kind": "open travel guide"
+    }
+  }
+}

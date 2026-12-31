@@ -1,0 +1,296 @@
+{
+  "place": "Mumbai",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Good for a two or three day city break with children if you travel outside rush hour and stay near the sea.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Plenty to see and eat, and the new underground metro is easy. Crowds are heavy and the air is worst from October to February.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Zoo with penguins, a science centre and long seafront walks.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Works on Marine Drive, the Worli promenade, Bandra and in malls. Take a carrier for markets and Elephanta.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": null,
+      "why": "No source checked yet.",
+      "sources": []
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Taxi drivers without a meter and touts at the stations and ferry. Metro and app cabs avoid most of it.",
+      "sources": [
+        "scams",
+        "stroller"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Gateway of India, the Victorian station and sunset on Marine Drive.",
+      "sources": [
+        "photos"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 261,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 490,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 1140.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 19,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 176,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Metro Line 3 ride",
+      "amount": 10,
+      "amount_to": 60,
+      "per_person": true,
+      "note": "Runs from both airport terminals to the south of the city.",
+      "sources": [
+        "stroller"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One area a day, for example Fort and Colaba, or Worli and Bandra. Leave out trains at rush hour.",
+    "sources": [
+      "stroller"
+    ]
+  },
+  "things": [
+    {
+      "name": "Gateway of India and Marine Drive",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Sunset on Marine Drive is the easy evening.",
+      "kids": true,
+      "sources": [
+        "stroller",
+        "photos"
+      ]
+    },
+    {
+      "name": "CSMVS museum",
+      "cost": 150,
+      "cost_note": "per adult, 35 for ages 5 to 15",
+      "tip": "Open 10:15 AM to 6 PM. Good for hot or wet hours.",
+      "kids": true,
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "name": "Nehru Science Centre, Worli",
+      "cost": 100,
+      "cost_note": "per person",
+      "tip": "Open nearly every day, 9:30 AM to 6 PM.",
+      "kids": true,
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "name": "Nehru Planetarium",
+      "cost": 150,
+      "cost_note": "for everyone over 5",
+      "tip": "Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "name": "Elephanta Caves",
+      "cost": 200,
+      "cost_note": "for the official ferry, both ways. Cave entry is extra",
+      "tip": "An hour by boat, then steep steps. Closed on Mondays and in the monsoon.",
+      "kids": false,
+      "sources": [
+        "scams",
+        "stroller"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Marine Drive",
+      "tip": "Sunrise or sunset, for the curve of the skyline.",
+      "sources": [
+        "photos"
+      ]
+    },
+    {
+      "name": "Gateway of India",
+      "tip": "With the Taj Mahal Palace hotel behind you.",
+      "sources": [
+        "photos"
+      ]
+    },
+    {
+      "name": "CSMT station",
+      "tip": "The clock tower and arches.",
+      "sources": [
+        "photos"
+      ]
+    },
+    {
+      "name": "Bandra village",
+      "tip": "Narrow lanes with street art.",
+      "sources": [
+        "photos"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Taxis at CSMT without the meter",
+      "what": "A ride worth ₹180 was quoted at ₹800.",
+      "do": "Use Uber or Ola, or insist on the meter.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Your hotel is closed\"",
+      "what": "Someone at the airport takes you to a hotel that pays them.",
+      "do": "Call the hotel yourself and use the official taxi counter.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Elephanta ferry touts",
+      "what": "They ask ₹500 to ₹800. The official ferry is ₹200 for both ways.",
+      "do": "Buy only at the official counter.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Colaba Causeway \"antiques\"",
+      "what": "First prices are 5 to 10 times too high.",
+      "do": "Offer about a quarter, or walk away.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Rush hour trains",
+      "what": "Local trains are packed.",
+      "do": "With children, use the metro or a cab.",
+      "sources": [
+        "stroller"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 100.",
+  "help_sources": [
+    "scams"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 21 Dec 2026",
+      "url": "https://citycost.org/mumbai/",
+      "kind": "price site"
+    },
+    "scams": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/mumbai/",
+      "kind": "travel site"
+    },
+    "stroller": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/mumbai-india/",
+      "kind": "family guide"
+    },
+    "photos": {
+      "name": "Adani One, photo spots in Mumbai",
+      "url": "https://adanione.com/blog/cityscapes-portraits-nature-shutterbugs-of-all-stripes-will-love-these-photography-spots-in-mumbai",
+      "kind": "travel site"
+    }
+  }
+}

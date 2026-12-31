@@ -1,0 +1,286 @@
+{
+  "place": "Patna",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Strong museums and ancient history at tiny prices. Two or three days, with Nalanda and Bodh Gaya as day trips.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Good museums, heavy traffic. Best with a car and driver or app cabs.",
+      "sources": [
+        "wv",
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "A large zoo with boats and a play park, a children's gallery and a science centre.",
+      "sources": [
+        "zoo",
+        "museum",
+        "guide"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here.",
+      "sources": []
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Litti chokha, sattu paratha, khaja and other sweets are vegetarian local favourites.",
+      "sources": [
+        "wv",
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Auto overcharging and fake guides are the main complaints.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 3,
+      "why": "Golghar, the Bihar Museum building and the Ganges.",
+      "sources": [
+        "guide",
+        "museum",
+        "wv"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 154,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 206,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 446,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 29,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 217,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Street food",
+      "amount": 50,
+      "amount_to": 150,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 250,
+      "amount_to": 350,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One museum and one outdoor place a day.",
+    "sources": [
+      "guide"
+    ]
+  },
+  "things": [
+    {
+      "name": "Bihar Museum",
+      "cost": 100,
+      "cost_note": "per Indian adult, 50 per child",
+      "tip": "10 AM to 5 PM, children's gallery until 7 PM. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "museum"
+      ]
+    },
+    {
+      "name": "Patna Zoo",
+      "cost": 50,
+      "cost_note": "per adult, 20 per child",
+      "tip": "Under-3s free. Dearer on 1 January. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "zoo"
+      ]
+    },
+    {
+      "name": "Golghar",
+      "cost": 10,
+      "cost_note": "per Indian visitor",
+      "tip": "The round granary of 1786.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Srikrishna Science Centre",
+      "cost": 60,
+      "cost_note": "per person",
+      "tip": "Hands-on, for a hot or wet day.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Kumhrar",
+      "cost": 5,
+      "cost_note": "per Indian visitor",
+      "tip": "Remains of ancient Pataliputra.",
+      "kids": false,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Golghar",
+      "tip": "The big dome.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Bihar Museum",
+      "tip": "Modern courtyards.",
+      "sources": [
+        "museum"
+      ]
+    },
+    {
+      "name": "Ganges at Gandhi Ghat",
+      "tip": "From a boat.",
+      "sources": [
+        "wv"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Auto overcharging",
+      "what": "Private autos ask high prices from newcomers.",
+      "do": "Know the distance and agree the fare, or use an app cab.",
+      "sources": [
+        "guide",
+        "wv"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake guides at old sites",
+      "what": "They have no papers.",
+      "do": "Ask for identification before you hire.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 18 Oct 2026",
+      "url": "https://citycost.org/patna/",
+      "kind": "price site"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/patna",
+      "kind": "travel site"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Patna",
+      "kind": "open travel guide"
+    },
+    "zoo": {
+      "name": "Patna Zoo, tickets",
+      "url": "https://patnazoo.bihar.gov.in/visit/tickets",
+      "kind": "official"
+    },
+    "museum": {
+      "name": "Business Today, Bihar Museum (Oct 2026)",
+      "url": "https://www.businesstoday.in/india/story/visiting-bihar-museum-check-ticket-prices-timings-and-6-must-see-attractions-564666-2026-10-29",
+      "kind": "news"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/kolkata/",
+      "kind": "travel site"
+    }
+  }
+}
