@@ -52,6 +52,30 @@ class GlobalFareRefreshManager:
                 );
                 CREATE INDEX IF NOT EXISTS idx_global_fare_refresh_requested
                     ON global_fare_refresh_job(requested_at DESC);
+                CREATE TABLE IF NOT EXISTS fare_route_coverage (
+                    id TEXT PRIMARY KEY,
+                    provider TEXT NOT NULL,
+                    origin_airport TEXT NOT NULL,
+                    destination_airport TEXT NOT NULL,
+                    request_signature TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('success_with_rows','success_empty','failed')),
+                    attempted_at TEXT NOT NULL,
+                    succeeded_at TEXT,
+                    provider_row_count INTEGER NOT NULL DEFAULT 0,
+                    observations_inserted INTEGER NOT NULL DEFAULT 0,
+                    error_message TEXT,
+                    request_params_json TEXT NOT NULL DEFAULT '{}',
+                    UNIQUE(provider,origin_airport,destination_airport,request_signature)
+                );
+                CREATE INDEX IF NOT EXISTS idx_fare_route_coverage_freshness
+                    ON fare_route_coverage(origin_airport,status,attempted_at);
+                CREATE TABLE IF NOT EXISTS cached_fare_destination_map (
+                    fare_observation_id TEXT NOT NULL REFERENCES cached_fare_observation(id) ON DELETE CASCADE,
+                    destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+                    PRIMARY KEY(fare_observation_id,destination_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_cached_fare_destination_map_destination
+                    ON cached_fare_destination_map(destination_id,fare_observation_id);
             """)
             c.commit()
         finally:
