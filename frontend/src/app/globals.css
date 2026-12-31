@@ -107,3 +107,6 @@
 .visa-source-capture{border:1px solid var(--border,#d8dee8);border-radius:12px;padding:14px;background:var(--surface-subtle,#f7f8fa);display:grid;gap:8px;min-width:0}
 .visa-source-capture small{color:var(--muted,#667085);overflow-wrap:anywhere}
 .visa-source-capture p{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px;line-height:1.55}
+
+.visa-registry-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.visa-registry-actions .visa-entry-note{flex-basis:100%}

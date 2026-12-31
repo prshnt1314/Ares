@@ -145,3 +145,8 @@ Confirm destination catalogue rows render. Fare absence is a valid cache-miss st
 Record the deployment commit SHA, backend/frontend deployment identifiers, deployment timestamps, health response, browser smoke result, admin login/logout result, fare refresh job summary (if run), and any known provider/cache gaps. Do not record secret values, session cookies, tokens, or passwords.
 
 Phase 1 is not production-release complete until the required live Turso, controlled provider, security configuration and staging checks have actually been performed and their evidence recorded.
+
+
+### F7 visa source registry (optional)
+
+The F7 visa panel can maintain a passport-nationality/destination-country registry of operator-verified official source URLs. Configure each exact hostname in `ARES_VISA_OFFICIAL_HOSTS` on Render. Add only URLs whose official ownership you have independently verified. Registry entries default to a seven-day recheck interval; the operator can choose another interval from 1 hour to 1 year. The **Recheck due registered sources** action fetches only matching entries whose interval has elapsed and stores an immutable capture. This is operator-triggered, not a scheduled background task. Source captures never modify visa assessments automatically.

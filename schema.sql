@@ -666,6 +666,7 @@ CREATE TABLE IF NOT EXISTS visa_assessment_detail (
 -- Captured page text is untrusted evidence and is never itself a visa assessment.
 CREATE TABLE IF NOT EXISTS visa_source_observation (
   id TEXT PRIMARY KEY,
+  registry_id TEXT REFERENCES visa_source_registry(id) ON DELETE SET NULL,
   trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
   destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
   passport_nationality TEXT NOT NULL,
@@ -682,3 +683,25 @@ CREATE TABLE IF NOT EXISTS visa_source_observation (
 );
 CREATE INDEX IF NOT EXISTS idx_visa_source_observation_lookup
   ON visa_source_observation(trip_search_id,destination_id,passport_nationality,retrieved_at DESC);
+
+
+-- v1.17 Phase 2 F7: maintained passport/destination official source registry.
+-- Entries are operator-curated; no country policy or official domain is inferred.
+CREATE TABLE IF NOT EXISTS visa_source_registry (
+  id TEXT PRIMARY KEY,
+  passport_nationality TEXT NOT NULL,
+  destination_country_code TEXT NOT NULL,
+  source_authority TEXT NOT NULL,
+  source_type TEXT NOT NULL CHECK(source_type IN ('government','embassy')),
+  source_url TEXT NOT NULL,
+  source_host TEXT NOT NULL,
+  check_interval_hours INTEGER NOT NULL DEFAULT 168 CHECK(check_interval_hours BETWEEN 1 AND 8760),
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),
+  last_checked_at TEXT,
+  last_fetch_status TEXT CHECK(last_fetch_status IS NULL OR last_fetch_status IN ('success','failed')),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(passport_nationality,destination_country_code,source_url)
+);
+CREATE INDEX IF NOT EXISTS idx_visa_source_registry_due
+  ON visa_source_registry(passport_nationality,destination_country_code,enabled,last_checked_at);

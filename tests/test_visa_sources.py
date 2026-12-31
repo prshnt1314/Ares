@@ -91,8 +91,8 @@ class VisaSourceCaptureApiTests(unittest.TestCase):
                 (id,origin_airport,outbound_date,return_date,currency,created_at)
                 VALUES(?, 'BLR','2027-02-01','2027-02-08','INR','now')""", (self.trip,))
             conn.execute("""INSERT INTO destination
-                (id,canonical_name,country_name,created_at,updated_at)
-                VALUES('source-destination','Bangkok','Thailand','now','now')""")
+                (id,canonical_name,country_name,country_code,created_at,updated_at)
+                VALUES('source-destination','Bangkok','Thailand','TH','now','now')""")
             conn.execute("""INSERT INTO search_destination
                 (id,trip_search_id,destination_id,discovery_source)
                 VALUES('source-sd',?,'source-destination','test')""", (self.trip,))
@@ -151,6 +151,50 @@ class VisaSourceCaptureApiTests(unittest.TestCase):
                 "source_url":"https://immigration.example.gov/entry"})
         self.assertEqual(response.status_code, 503)
 
+
+
+    def test_registry_entry_rechecks_due_source_without_reentering_url(self):
+        created = self.client.post("/api/visa/source-registry", json={
+            "passport_nationality":"IND","destination_country_code":"TH",
+            "source_authority":"Thailand Immigration","source_type":"government",
+            "source_url":"https://immigration.example.gov/entry","check_interval_hours":168})
+        self.assertEqual(created.status_code, 201, created.text)
+        registry_id = created.json()["id"]
+        listed = self.client.get("/api/visa/source-registry?passport_nationality=IND")
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(len(listed.json()["items"]), 1)
+        self.assertEqual(listed.json()["items"][0]["id"], registry_id)
+        rechecked = self.client.post(f"/api/trips/{self.trip}/visa/source-observations/recheck-due",
+            json={"passport_nationality":"IND"})
+        self.assertEqual(rechecked.status_code, 200, rechecked.text)
+        self.assertEqual(rechecked.json()["sources_due"], 1)
+        self.assertEqual(rechecked.json()["results"][0]["fetch_status"], "success")
+        self.assertEqual(self.fake_calls[-1][0], "https://immigration.example.gov/entry")
+        with sqlite3.connect(self.db) as conn:
+            row = conn.execute("SELECT registry_id,fetch_status FROM visa_source_observation").fetchone()
+            self.assertEqual(row, (registry_id, "success"))
+            last = conn.execute("SELECT last_fetch_status FROM visa_source_registry WHERE id=?",
+                                (registry_id,)).fetchone()
+            self.assertEqual(last[0], "success")
+        second = self.client.post(f"/api/trips/{self.trip}/visa/source-observations/recheck-due",
+            json={"passport_nationality":"IND"})
+        self.assertEqual(second.json()["sources_due"], 0)
+
+    def test_registry_rejects_unallowlisted_hostname(self):
+        response = self.client.post("/api/visa/source-registry", json={
+            "passport_nationality":"IND","destination_country_code":"TH",
+            "source_authority":"Unverified","source_type":"government",
+            "source_url":"https://evil.example/entry","check_interval_hours":168})
+        self.assertEqual(response.status_code, 422)
+
+    def test_registry_requires_admin(self):
+        anonymous = TestClient(create_app(self.db, sync_username="admin", sync_password="secret"))
+        response = anonymous.post("/api/visa/source-registry", json={
+            "passport_nationality":"IND","destination_country_code":"TH",
+            "source_authority":"Thailand Immigration","source_type":"government",
+            "source_url":"https://immigration.example.gov/entry"})
+        self.assertEqual(response.status_code, 401)
+        anonymous.close()
 
 if __name__ == "__main__":
     unittest.main()

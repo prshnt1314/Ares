@@ -148,6 +148,21 @@ class VisaSourceFetchRequest(BaseModel):
     source_url: str = Field(min_length=12, max_length=2048)
 
 
+class VisaSourceRegistryCreate(BaseModel):
+    passport_nationality: str = Field(min_length=3, max_length=3)
+    destination_country_code: str = Field(min_length=2, max_length=2)
+    source_authority: str = Field(min_length=2, max_length=200)
+    source_type: str = Field(default="government", pattern="^(government|embassy)$")
+    source_url: str = Field(min_length=12, max_length=2048)
+    check_interval_hours: int = Field(default=168, ge=1, le=8760)
+
+
+class VisaSourceRecheckRequest(BaseModel):
+    passport_nationality: str = Field(min_length=3, max_length=3)
+    destination_id: str | None = Field(default=None, max_length=128)
+    max_sources: int = Field(default=20, ge=1, le=50)
+
+
 class VisaAssessmentCreate(BaseModel):
     destination_id: str = Field(min_length=1, max_length=128)
     passport_nationality: str = Field(min_length=3, max_length=3)
@@ -1451,6 +1466,129 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         return {"id":snapshot_id,"trip_id":trip_id,"destination_id":body.destination_id,
             "passport_nationality":nationality,"visa_status":body.visa_status,"recorded_at":now,
             "note":"Evidence snapshot saved. It does not verify the source or guarantee admission."}
+
+    @app.post("/api/visa/source-registry", status_code=201)
+    def create_visa_source_registry_entry(body: VisaSourceRegistryCreate,
+                                          _auth: bool = Depends(require_sync_auth)):
+        nationality = body.passport_nationality.upper()
+        country_code = body.destination_country_code.upper()
+        parsed = __import__("urllib.parse", fromlist=["urlsplit"]).urlsplit(body.source_url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        if not nationality.isalpha() or not country_code.isalpha():
+            raise HTTPException(422, "Passport nationality and destination country must be ISO alpha codes")
+        if parsed.scheme.lower() != "https" or not host or parsed.username or parsed.password or parsed.port not in (None, 443):
+            raise HTTPException(422, "Registry source URL must use HTTPS on port 443 without embedded credentials")
+        allowed_hosts = {v.strip().lower().rstrip(".") for v in os.getenv("ARES_VISA_OFFICIAL_HOSTS", "").split(",") if v.strip()}
+        if host not in allowed_hosts:
+            raise HTTPException(422, "Source hostname must exactly match ARES_VISA_OFFICIAL_HOSTS")
+        registry_id = "vreg_" + secrets.token_hex(12)
+        now = datetime.now(timezone.utc).isoformat()
+        with connect() as c:
+            # Destination country codes are the supported reference for matching; the registry
+            # does not invent a country or infer a nationality mapping.
+            if not one(c, "SELECT id FROM destination WHERE country_code=? LIMIT 1", (country_code,)):
+                raise HTTPException(422, "Destination country code is not present in the ARES destination master")
+            try:
+                c.execute("""INSERT INTO visa_source_registry
+                    (id,passport_nationality,destination_country_code,source_authority,source_type,
+                     source_url,source_host,check_interval_hours,enabled,created_at,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,1,?,?)""",
+                    (registry_id,nationality,country_code,body.source_authority.strip(),body.source_type,
+                     body.source_url,host,body.check_interval_hours,now,now))
+            except Exception as exc:
+                if "UNIQUE" in str(exc).upper():
+                    raise HTTPException(409, "This source is already registered for that passport and destination country")
+                raise
+        return {"id":registry_id,"passport_nationality":nationality,
+                "destination_country_code":country_code,"source_authority":body.source_authority,
+                "source_type":body.source_type,"source_url":body.source_url,
+                "source_host":host,"check_interval_hours":body.check_interval_hours,
+                "enabled":True,"created_at":now}
+
+    @app.get("/api/visa/source-registry")
+    def list_visa_source_registry(passport_nationality: str | None = None,
+                                  destination_country_code: str | None = None,
+                                  _auth: bool = Depends(require_sync_auth)):
+        sql = """SELECT id,passport_nationality,destination_country_code,source_authority,
+                 source_type,source_url,source_host,check_interval_hours,enabled,
+                 last_checked_at,last_fetch_status,created_at,updated_at
+                 FROM visa_source_registry WHERE 1=1"""
+        args = []
+        if passport_nationality:
+            value = passport_nationality.upper()
+            if len(value) != 3 or not value.isalpha():
+                raise HTTPException(422, "passport_nationality must be ISO alpha-3")
+            sql += " AND passport_nationality=?"; args.append(value)
+        if destination_country_code:
+            value = destination_country_code.upper()
+            if len(value) != 2 or not value.isalpha():
+                raise HTTPException(422, "destination_country_code must be ISO alpha-2")
+            sql += " AND destination_country_code=?"; args.append(value)
+        sql += " ORDER BY passport_nationality,destination_country_code,source_authority"
+        with connect() as c:
+            return {"items":many(c,sql,args),"note":"Registry entries are operator-curated source pointers, not verified visa-policy records."}
+
+    @app.post("/api/trips/{trip_id}/visa/source-observations/recheck-due")
+    def recheck_due_visa_sources(trip_id: str, body: VisaSourceRecheckRequest,
+                                 _auth: bool = Depends(require_sync_auth)):
+        nationality = body.passport_nationality.upper()
+        if not nationality.isalpha():
+            raise HTTPException(422, "passport_nationality must be ISO alpha-3")
+        with connect() as c:
+            if not one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,)):
+                raise HTTPException(404, "Trip not found")
+            sql = """SELECT r.*,d.id AS matched_destination_id
+                     FROM visa_source_registry r
+                     JOIN destination d ON d.country_code=r.destination_country_code
+                     JOIN search_destination sd ON sd.destination_id=d.id AND sd.trip_search_id=?
+                     WHERE r.passport_nationality=? AND r.enabled=1
+                       AND (r.last_checked_at IS NULL OR
+                         julianday('now')-julianday(r.last_checked_at) >= r.check_interval_hours/24.0)"""
+            args = [trip_id,nationality]
+            if body.destination_id:
+                sql += " AND d.id=?"; args.append(body.destination_id)
+            sql += " ORDER BY r.last_checked_at IS NOT NULL,r.last_checked_at LIMIT ?"
+            args.append(body.max_sources)
+            entries = many(c,sql,args)
+        allowed_hosts = {v.strip().lower().rstrip(".") for v in os.getenv("ARES_VISA_OFFICIAL_HOSTS", "").split(",") if v.strip()}
+        if not allowed_hosts:
+            raise HTTPException(503, "Configure ARES_VISA_OFFICIAL_HOSTS before source rechecking")
+        results = []
+        for entry in entries:
+            observation_id = "vsrc_" + secrets.token_hex(12)
+            checked_at = datetime.now(timezone.utc).isoformat()
+            fetched = None; error = None; status_code = None
+            try:
+                if entry["source_host"] not in allowed_hosts:
+                    raise VisaSourceFetchError("Registry host is no longer in ARES_VISA_OFFICIAL_HOSTS")
+                fetcher = visa_source_fetcher or fetch_official_source
+                fetched = fetcher(entry["source_url"], allowed_hosts=allowed_hosts)
+                status_code = fetched.get("http_status")
+            except VisaSourceFetchError as exc:
+                error = str(exc); status_code = exc.http_status
+            except Exception:
+                error = "Official source retrieval failed unexpectedly"
+            with connect() as c:
+                c.execute("""INSERT INTO visa_source_observation
+                    (id,registry_id,trip_search_id,destination_id,passport_nationality,source_url,
+                     source_host,retrieved_at,http_status,content_type,page_title,extracted_text,
+                     content_sha256,fetch_status,error_message)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (observation_id,entry["id"],trip_id,entry["matched_destination_id"],nationality,
+                     entry["source_url"],entry["source_host"],checked_at,status_code,
+                     (fetched or {}).get("content_type"),(fetched or {}).get("page_title"),
+                     (fetched or {}).get("extracted_text"),(fetched or {}).get("content_sha256"),
+                     "success" if fetched else "failed",error))
+                c.execute("""UPDATE visa_source_registry SET last_checked_at=?,last_fetch_status=?,updated_at=?
+                             WHERE id=?""",(checked_at,"success" if fetched else "failed",checked_at,entry["id"]))
+            results.append({"registry_id":entry["id"],"observation_id":observation_id,
+                            "destination_id":entry["matched_destination_id"],"source_url":entry["source_url"],
+                            "fetch_status":"success" if fetched else "failed","http_status":status_code,
+                            "error":error,"page_title":(fetched or {}).get("page_title"),
+                            "content_sha256":(fetched or {}).get("content_sha256")})
+        return {"trip_id":trip_id,"passport_nationality":nationality,
+                "sources_due":len(entries),"results":results,
+                "note":"Due sources were fetched from the maintained registry. Captures are not visa assessments; review changed content and separately save policy evidence."}
 
     @app.post("/api/trips/{trip_id}/visa/source-observations", status_code=201)
     def fetch_trip_visa_source(trip_id: str, body: VisaSourceFetchRequest,
