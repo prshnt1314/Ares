@@ -37,7 +37,7 @@ def build_cost_rollup(base: dict, components: list[dict]) -> dict:
         category for category in MANDATORY_CATEGORIES if category_resolved(category, "mandatory")
     ]
     mandatory_unknown = [
-        category for category in MANDATORY_CATEGORIES if not category_resolved(category)
+        category for category in MANDATORY_CATEGORIES if not category_resolved(category, "mandatory")
     ]
     mandatory_unknown.extend(
         row["category"] for row in components
@@ -55,7 +55,7 @@ def build_cost_rollup(base: dict, components: list[dict]) -> dict:
         row["category"] for row in components
         if row["scope"] == "discretionary" and row["evidence_status"] == "unknown"
     ]
-    activities_resolved = category_resolved("activities")
+    activities_resolved = category_resolved("activities", "discretionary")
     all_in_complete = mandatory_complete and activities_resolved and not discretionary_unknown
     all_in_known = mandatory_known + component_sum("discretionary")
 
