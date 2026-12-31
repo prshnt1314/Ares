@@ -1,0 +1,302 @@
+{
+  "place": "Seoul",
+  "currency": "KRW",
+  "checked_at": "2026-12-31",
+  "summary": "Safe, efficient and fun, with lifts at every city metro station. Vegetarian food takes planning.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Palaces, food streets and city views. Spring and autumn are easiest, with heavy rain from late June to late July.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Palaces free for foreign children, big parks and Lotte World. Under-6s ride the metro free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "Step-free routes at all city metro stations. Bukchon is steep, and palace yards need a carrier.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 2,
+      "why": "Many dishes hide fish or meat stock, kimchi too. Itaewon has Indian restaurants.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Few street tricks. Avoid flat taxi fares and bars picked by strangers.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Temples, Seoul Tower and the Starfield Library.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1270,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 5340,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 11800,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 42800.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 1540,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 8630,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport train, express",
+      "amount": 11000,
+      "amount_to": null,
+      "per_person": true,
+      "note": "43 to 51 minutes to Seoul Station. The slower train is about 4,450.",
+      "sources": [
+        "veg",
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One palace or park and one city area a day.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Gyeongbokgung Palace",
+      "cost": 3000,
+      "cost_note": "per adult, foreign children up to 18 free",
+      "tip": "Closed on Tuesdays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Lotte World",
+      "cost": null,
+      "cost_note": "17,000 for a baby pass from 12 months",
+      "tip": "Some rides are closed for work until November 2027.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Children's Grand Park",
+      "cost": null,
+      "cost_note": "stroller hire 3,000",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Bukchon village",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Steep lanes, so take a carrier.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Namsan cable car",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Weekend queues last 1 to 2 hours.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Seoul Sky",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Strollers cannot go up.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Jogyesa Temple",
+      "tip": "In October, for the flower festival.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Starfield Library",
+      "tip": "From the escalator between floors.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "N Seoul Tower",
+      "tip": "For the city and the mountains.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Seoul Sky",
+      "tip": "Pick the time of day for the light you want.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Bars picked by strangers",
+      "what": "A night worth 200,000 won was billed at up to 2,400,000.",
+      "do": "Choose the bar yourself and see prices first.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Late-night taxis",
+      "what": "45,000 won asked for a ride worth about 15,000.",
+      "do": "Book with Kakao T.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Clinic prices for foreigners",
+      "what": "A 3 million won procedure offered at 9 million.",
+      "do": "Get written, itemised quotes.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Fake monks in Insadong",
+      "what": "A bracelet, then a request for a donation.",
+      "do": "Hand it back and walk on.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Police: 112. Medical and fire: 119. Tourist hotline: 1330.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/seoul/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/seoul-south-korea/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/seoul/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Allblogs, vegetarian food for Indians",
+      "url": "https://allblogs.in/post/seoul-vegetarian-food-guide-for-indian-travelers",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Hotels.com, photo spots",
+      "url": "https://www.hotels.com/go/south-korea/most-instagrammable-places-seoul",
+      "kind": "travel site"
+    }
+  }
+}

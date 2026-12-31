@@ -1,0 +1,331 @@
+{
+  "place": "Baku",
+  "currency": "AZN",
+  "checked_at": "2026-12-31",
+  "summary": "A windy, stylish city by the sea, at fair prices. Easy on the Boulevard, bumpy in the Old City. Indian vegetarian food is limited.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Old City, sea walk and modern buildings. Best from April to June and in September and October.",
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Playgrounds on the Boulevard, a rebuilt zoo and KinderLand for ages 3 to 12.",
+      "sources": [
+        "kid"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Easy on the Boulevard and Nizami Street. Old City cobbles are bumpy.",
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "Few vegetarian places. Desidine and Flavours Fusion serve vegetarian dishes.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Drivers who cancel the app ride and ask for cash, and food sellers who hide the price.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The Flame Towers from Highland Park and the Boulevard at night.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1.12,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 6.12,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 15,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 34,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 0.62,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 8.18,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport bus H1",
+      "amount": 1.3,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Plus 2 for a BakuKart card, sold for cash outside Terminal 1.",
+      "sources": [
+        "air"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 10,
+      "amount_to": 25,
+      "per_person": false,
+      "note": "Bolt or Yango, 30 to 40 minutes.",
+      "sources": [
+        "air"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One area a day. The main sights are too far apart to walk with small children.",
+    "sources": [
+      "fam"
+    ]
+  },
+  "things": [
+    {
+      "name": "Baku Boulevard",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Bike hire, sea views and playgrounds.",
+      "kids": true,
+      "sources": [
+        "kid"
+      ]
+    },
+    {
+      "name": "Old City",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Take a carrier for babies.",
+      "kids": true,
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "name": "Heydar Aliyev Center",
+      "cost": null,
+      "cost_note": "museums cost about 10 to 20 per adult",
+      "tip": "Children like the grassy slopes outside.",
+      "kids": true,
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "name": "National Carpet Museum",
+      "cost": null,
+      "cost_note": "museums cost about 10 to 20 per adult",
+      "tip": "It has a children's zone with workshops.",
+      "kids": true,
+      "sources": [
+        "kid",
+        "fam"
+      ]
+    },
+    {
+      "name": "Baku Zoo",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Reopened with a new layout and playgrounds.",
+      "kids": true,
+      "sources": [
+        "kid"
+      ]
+    },
+    {
+      "name": "KinderLand",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Children aged 3 to 12 act out grown-up jobs.",
+      "kids": true,
+      "sources": [
+        "kid"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Highland Park",
+      "tip": "The Flame Towers, the Boulevard and the port in one picture.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Boulevard and Ferris wheel",
+      "tip": "At night, for the city lights.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Carpet Museum",
+      "tip": "Use the lines of the building.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Bibi-Heybat Mosque",
+      "tip": "In the last hour of sun. Ask before you take pictures.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Security advice",
+      "what": "Governments advise extra caution, mainly near the Armenian border. Police check IDs often.",
+      "do": "Read current travel advice and carry your passport.",
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "App cabs that turn into cash cabs",
+      "what": "The driver cancels after you get in and asks for much more.",
+      "do": "Keep a screenshot of the booking and book again in the app.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Food offered on Nizami Street",
+      "what": "You taste first and hear a high price later.",
+      "do": "Ask the price before you taste.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Carpets at the airport",
+      "what": "Old carpets without papers can be taken away.",
+      "do": "Get the export certificate before you pay.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Flat swapped on arrival",
+      "what": "The host moves you to a worse one.",
+      "do": "Do not cancel for the host. Book with free cancellation.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 102.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/baku/",
+      "kind": "price site"
+    },
+    "fam": {
+      "name": "GoExplore Family, Baku",
+      "url": "https://goexplore-family.pages.dev/country-guides/azerbaijan/baku",
+      "kind": "travel site"
+    },
+    "kid": {
+      "name": "Baku Airport, 48 hours with kids",
+      "url": "https://airport.az/en/journey-notes/48-hours-with-kids/",
+      "kind": "official"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/baku/",
+      "kind": "travel site"
+    },
+    "air": {
+      "name": "Wego, Baku airport to the city",
+      "url": "https://blog.wego.com/baku-airport-to-city-center/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "30 Sundays, Indian food in Azerbaijan",
+      "url": "https://30sundays.club/blog/georgia-vs-azerbaijan-which-is-easier-if-you-need-indian-food-daily",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Baku Airport, photo spots",
+      "url": "https://airport.az/en/journey-notes/instagram-shots-of-baku-10-photo-spots/",
+      "kind": "official"
+    }
+  }
+}

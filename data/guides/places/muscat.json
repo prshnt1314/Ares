@@ -1,0 +1,311 @@
+{
+  "place": "Muscat",
+  "currency": "OMR",
+  "checked_at": "2026-12-31",
+  "summary": "Quiet, clean and good for families, but you need a car. Go between December and March.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "The Grand Mosque, forts, sea and desert. Summers are extreme, above 50°C at times.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "An aquarium, parks and beaches. Some mountain and valley trips do not suit under-6s.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine on Mutrah Corniche and in Qurum Park. Use a carrier in the souq.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Indian vegetarian places such as Kamat and Vasanta Bhavan. The list is from 2018, so check first.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Cabs that quote a price and \"antique\" sellers are the main traps.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The Grand Mosque, Al Alam Palace, dhows and dunes.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 0.2,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 1.92,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 1.94,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 7.58,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 0.5,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 6.33,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus from the airport to Ruwi",
+      "amount": 1,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Price since December 2025.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One sight in the morning, the Corniche in the evening. Most families hire a car.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Mutrah Corniche",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "A flat walk by the sea.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Sultan Qaboos Grand Mosque",
+      "cost": null,
+      "cost_note": "Sources differ: free or 8, so check first",
+      "tip": "Saturday to Thursday, 8 to 11 AM. Cover shoulders and knees. Women and older girls cover their hair.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "National Museum",
+      "cost": 5,
+      "cost_note": "under-6s free",
+      "tip": "Lifts and a child care room.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Qurum Natural Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Reopened in February 2026.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Oman Aquarium",
+      "cost": null,
+      "cost_note": "under-3s free",
+      "tip": "A cool indoor stop.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Nizwa Fort",
+      "cost": 5,
+      "cost_note": "per adult",
+      "tip": "A day trip out of the city.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Sultan Qaboos Grand Mosque",
+      "tip": "Through the curved arches.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Al Alam Palace",
+      "tip": "The blue and gold front between two forts.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Dhow cruise",
+      "tip": "At sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Wahiba Sands",
+      "tip": "Sunset and stars from a desert camp.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Regional tension",
+      "what": "UK travel advice was updated on 18 November 2026 because of it.",
+      "do": "Read current government travel advice before you book.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Cabs without a meter",
+      "what": "About 10 rials asked near the Corniche for a ride worth 3 to 5.",
+      "do": "Use a cab app such as Yango or OTaxi.",
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Antique\" daggers in the souq",
+      "what": "A copy worth about 10 rials sold for 75.",
+      "do": "Do not buy antiques from a stall.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake guides at the Grand Mosque",
+      "what": "The tour ends in shops and a demand for 30 to 50 rials.",
+      "do": "Say no and use the visitor centre.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Cheap desert trips",
+      "what": "Worn tyres, ten minutes on the dunes and no refund.",
+      "do": "Use a known operator and pay only a deposit.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Police and emergency: 9999. Tourist police: 80077000.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 27 Dec 2026",
+      "url": "https://citycost.org/compare/muscat-vs-doha/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/muscat-oman/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/muscat/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Culture Trip, vegetarian restaurants (2018)",
+      "url": "https://theculturetrip.com/middle-east/oman/articles/these-are-the-best-vegetarian-restaurants-in-muscat",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Kempinski, photo spots",
+      "url": "https://www.kempinski.com/en/travelling-in-style/muscat-s-best-photo-spots-instagrammable-moments",
+      "kind": "travel site"
+    }
+  }
+}

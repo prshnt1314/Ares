@@ -1,0 +1,303 @@
+{
+  "place": "Colombo",
+  "currency": "LKR",
+  "checked_at": "2026-12-31",
+  "summary": "A short, cheap hop with sea views, temples and familiar food. Good for a day or two on the way to the rest of Sri Lanka.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Pleasant but hot, at 28 to 29°C all year. November is the wettest month.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 3,
+      "why": "Parks, Galle Face Green and the Lotus Tower. The zoo paths are being rebuilt.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine at Galle Face Green and Viharamahadevi Park. Not in Pettah or at busy crossings.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "South Indian vegetarian places such as Shanmugas and Sri Suryas. The list is from 2017, so check first.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Tuk-tuk overcharging, gem shops and pushy guides.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 3,
+      "why": "The Red Mosque, the lakeside temple and sunsets by the sea.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 150,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 832,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 1430,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 4060.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 50,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 592,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Two or three short stops a day by app cab. The airport is about 50 minutes away.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Galle Face Green",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Kites and street food at sunset.",
+      "kids": true,
+      "sources": [
+        "st",
+        "ph"
+      ]
+    },
+    {
+      "name": "Gangaramaya Temple",
+      "cost": 400,
+      "cost_note": "",
+      "tip": "Shoes off. Streets are full on 19 and 20 February 2027 for the procession.",
+      "kids": true,
+      "sources": [
+        "ph",
+        "st"
+      ]
+    },
+    {
+      "name": "Lotus Tower",
+      "cost": null,
+      "cost_note": "US$20 per adult plus 18% tax",
+      "tip": "Lifts to the top. Ask about free entry for small children.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "National Museum",
+      "cost": 1200,
+      "cost_note": "foreign children about half",
+      "tip": "Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "ph",
+        "st"
+      ]
+    },
+    {
+      "name": "Viharamahadevi Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Easy with a stroller.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Dehiwala Zoo",
+      "cost": null,
+      "cost_note": "US$17.70 per adult, US$8.85 for children",
+      "tip": "Paths under repair in 2026.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Red Mosque, Pettah",
+      "tip": "Early in the morning. Closed to visitors on Fridays.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Galle Face Green",
+      "tip": "At sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Gangaramaya Temple",
+      "tip": "The Buddha statues by Beira Lake.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Lotus Tower",
+      "tip": "Sunset from the deck. Arrive early.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Tuk-tuk fares that grow",
+      "what": "500 rupees quoted, then 1,500 demanded.",
+      "do": "Use the PickMe app.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Gem shops",
+      "what": "A friendly stranger leads you to a \"certified\" stone.",
+      "do": "Do not buy gems from a street offer.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Free\" guides",
+      "what": "They ask for 2,000 to 3,000 rupees at the exit.",
+      "do": "Say no, or agree the fee first.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Padded restaurant bills",
+      "what": "Items you did not order.",
+      "do": "Check the bill line by line.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Sea currents at Mount Lavinia",
+      "what": "Strong and dangerous.",
+      "do": "Do not swim there with children.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 119. Emergency: 110.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/colombo/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/colombo-sri-lanka/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/colombo/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Culture Trip, vegetarian restaurants (2017)",
+      "url": "https://theculturetrip.com/asia/sri-lanka/articles/the-10-best-vegetarian-restaurants-in-colombo",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Salt in our Hair, Colombo",
+      "url": "https://www.saltinourhair.com/sri-lanka/colombo/",
+      "kind": "travel site"
+    }
+  }
+}

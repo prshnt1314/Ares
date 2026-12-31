@@ -1,0 +1,295 @@
+{
+  "place": "Male",
+  "currency": "MVR",
+  "checked_at": "2026-12-31",
+  "summary": "The gateway to the Maldives islands. Wonderful for a slow beach break, but transfers and resort meals decide the budget.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Clear sea and quiet resorts, at 30 to 32°C all year. Dry from December to April.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Calm resort beaches. Kids' clubs usually start at age 3 or 4.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine in Hulhumalé and on paved resort paths. Use a carrier on sand and boats.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "Many resort buffets include Indian dishes. Local islands have fewer Indian places.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Little trouble with touts, but hidden transfer costs and fake bookings are common.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Clear water, manta rays and overwater dining.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 7.23,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 54,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 94,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 305,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 10,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 180,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Fixed-fare taxi, airport to Malé",
+      "amount": 70,
+      "amount_to": null,
+      "per_person": false,
+      "note": "2024 fare.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "label": "Bus, airport to Hulhumalé",
+      "amount": 10,
+      "amount_to": 15,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One water activity a day is plenty.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Resort by speedboat",
+      "cost": null,
+      "cost_note": "about US$100 to 250 for the transfer",
+      "tip": "Pick a resort in North or South Malé Atoll to avoid the seaplane cost.",
+      "kids": true,
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "name": "Resort by seaplane",
+      "cost": null,
+      "cost_note": "about US$290 to 700 per person, both ways",
+      "tip": "Under-2s fly free. 20 kg of checked luggage only.",
+      "kids": true,
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "name": "Maafushi island",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "A local island about 45 minutes away by speedboat.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Dolphin cruise",
+      "cost": null,
+      "cost_note": "US$30 to 40 from captains at the harbour",
+      "tip": "Guesthouses ask about US$80.",
+      "kids": true,
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "name": "Rasfannu beach, Malé",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Sometimes closed for water quality.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Manta rays near North Ari Atoll",
+      "tip": "Bring a waterproof case.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ithaa underwater restaurant",
+      "tip": "Through the glass, from a window table.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Soneva Fushi treetop dinner",
+      "tip": "At sunset.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Hidden transfer costs",
+      "what": "Seaplanes, 16% tax, 10% service and a nightly green tax are added later.",
+      "do": "Get the full total in writing before you book.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Fake dive-boat and island bookings",
+      "what": "Sites 30 to 50% cheaper that vanish with the money.",
+      "do": "Use a known booking site and pay by credit card.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Airport taxi quotes",
+      "what": "Drivers quote 100 to 200 rufiyaa.",
+      "do": "Use the taxi counter with fixed fares, or the ferry.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Dress rules outside resorts",
+      "what": "Shoulders and knees must be covered, also in the sea.",
+      "do": "Carry light cover-ups. Alcohol is served only on resort islands.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 119. Tourist police: 1581. Ambulance: 102.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/male/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/male-maldives/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/maldives/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "30 Sundays, Indian food in Mauritius and Maldives",
+      "url": "https://www.30sundays.club/blog/mauritius-vs-maldives-which-is-easier-if-you-need-indian-food-daily",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Visit Maldives, photo ideas",
+      "url": "https://visitmaldives.com/en/experience/save-it-for-instagram",
+      "kind": "official"
+    }
+  }
+}
