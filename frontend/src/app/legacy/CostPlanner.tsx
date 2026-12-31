@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const CATEGORIES = [
@@ -65,7 +66,7 @@ export default function CostPlanner({ tripId, destinations }: { tripId: string; 
     setLabel(CATEGORIES.find(x => x[0] === category)?.[1] + " estimate for full party");
   }, [category]);
 
-  const add = async (event: React.FormEvent) => {
+  const add = async (event: FormEvent) => {
     event.preventDefault();
     if (!selected) return;
     setSaving(true); setError(""); setNotice("");
