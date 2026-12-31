@@ -3,7 +3,7 @@
   "updated_at": "2026-12-31",
   "description": "Leisure destinations for Indian travellers, most favoured first, alternating between India and abroad while both last. The order is an editorial judgement from the sources below, not a published ranking.",
   "ranking_basis": {
-    "method": "List position is the overall order. popularity_rank is the order within India or within international. No single source ranks cities in both groups, so places named first or most often across the sources come first. Countries that Indians mostly visit for work, family or pilgrimage rank lower, because Ares is for holidays. At the owner's request, Istanbul, Tbilisi, Almaty, Osaka, Seoul, Shanghai, Stockholm, Helsinki, Auckland, Vadodara, Surat and Patna were added, and Manali, Shimla, Ooty, Rishikesh, Munnar, Varanasi, Agra, Kathmandu, Riyadh and Jeddah removed.",
+    "method": "List position is the overall order. popularity_rank is the order within India or within international. No single source ranks cities in both groups, so places named first or most often across the sources come first. Countries that Indians mostly visit for work, family or pilgrimage rank lower, because Ares is for holidays. At the owner's request, Istanbul, Tbilisi, Almaty, Osaka, Seoul, Shanghai, Stockholm, Helsinki, Auckland, Vadodara, Surat, Patna and Indore were added, and Manali, Shimla, Ooty, Rishikesh, Munnar, Varanasi, Agra, Kathmandu, Chennai, Hyderabad, Ayodhya, Tirupati, Riyadh and Jeddah removed.",
     "sources": [
       {
         "name": "MakeMyTrip bookings, Republic Day weekend 2026",
@@ -229,17 +229,17 @@
       }
     },
     {
-      "name": "Hyderabad",
+      "name": "Kochi",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 8,
       "gps_coordinates": {
-        "latitude": 17.385,
-        "longitude": 78.4867
+        "latitude": 9.9312,
+        "longitude": 76.2673
       },
       "destination_airport": {
-        "code": "HYD"
+        "code": "COK"
       }
     },
     {
@@ -257,17 +257,17 @@
       }
     },
     {
-      "name": "Chennai",
+      "name": "Amritsar",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 9,
       "gps_coordinates": {
-        "latitude": 13.0827,
-        "longitude": 80.2707
+        "latitude": 31.634,
+        "longitude": 74.8723
       },
       "destination_airport": {
-        "code": "MAA"
+        "code": "ATQ"
       }
     },
     {
@@ -285,17 +285,17 @@
       }
     },
     {
-      "name": "Kochi",
+      "name": "Port Blair",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 10,
       "gps_coordinates": {
-        "latitude": 9.9312,
-        "longitude": 76.2673
+        "latitude": 11.6234,
+        "longitude": 92.7265
       },
       "destination_airport": {
-        "code": "COK"
+        "code": "IXZ"
       }
     },
     {
@@ -313,17 +313,17 @@
       }
     },
     {
-      "name": "Amritsar",
+      "name": "Leh",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 11,
       "gps_coordinates": {
-        "latitude": 31.634,
-        "longitude": 74.8723
+        "latitude": 34.1526,
+        "longitude": 77.5771
       },
       "destination_airport": {
-        "code": "ATQ"
+        "code": "IXL"
       }
     },
     {
@@ -341,17 +341,17 @@
       }
     },
     {
-      "name": "Port Blair",
+      "name": "Kolkata",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 12,
       "gps_coordinates": {
-        "latitude": 11.6234,
-        "longitude": 92.7265
+        "latitude": 22.5726,
+        "longitude": 88.3639
       },
       "destination_airport": {
-        "code": "IXZ"
+        "code": "CCU"
       }
     },
     {
@@ -369,17 +369,17 @@
       }
     },
     {
-      "name": "Leh",
+      "name": "Jodhpur",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 13,
       "gps_coordinates": {
-        "latitude": 34.1526,
-        "longitude": 77.5771
+        "latitude": 26.2389,
+        "longitude": 73.0243
       },
       "destination_airport": {
-        "code": "IXL"
+        "code": "JDH"
       }
     },
     {
@@ -397,17 +397,17 @@
       }
     },
     {
-      "name": "Ayodhya",
+      "name": "Lucknow",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 14,
       "gps_coordinates": {
-        "latitude": 26.7922,
-        "longitude": 82.1998
+        "latitude": 26.8467,
+        "longitude": 80.9462
       },
       "destination_airport": {
-        "code": "AYJ"
+        "code": "LKO"
       }
     },
     {
@@ -425,17 +425,17 @@
       }
     },
     {
-      "name": "Kolkata",
+      "name": "Vadodara",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 15,
       "gps_coordinates": {
-        "latitude": 22.5726,
-        "longitude": 88.3639
+        "latitude": 22.3072,
+        "longitude": 73.1812
       },
       "destination_airport": {
-        "code": "CCU"
+        "code": "BDQ"
       }
     },
     {
@@ -453,17 +453,17 @@
       }
     },
     {
-      "name": "Jodhpur",
+      "name": "Surat",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 16,
       "gps_coordinates": {
-        "latitude": 26.2389,
-        "longitude": 73.0243
+        "latitude": 21.1702,
+        "longitude": 72.8311
       },
       "destination_airport": {
-        "code": "JDH"
+        "code": "STV"
       }
     },
     {
@@ -481,17 +481,17 @@
       }
     },
     {
-      "name": "Tirupati",
+      "name": "Patna",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 17,
       "gps_coordinates": {
-        "latitude": 13.6288,
-        "longitude": 79.4192
+        "latitude": 25.5941,
+        "longitude": 85.1376
       },
       "destination_airport": {
-        "code": "TIR"
+        "code": "PAT"
       }
     },
     {
@@ -509,17 +509,17 @@
       }
     },
     {
-      "name": "Lucknow",
+      "name": "Indore",
       "country": "India",
       "country_code": "IN",
       "segment": "domestic",
       "popularity_rank": 18,
       "gps_coordinates": {
-        "latitude": 26.8467,
-        "longitude": 80.9462
+        "latitude": 22.7196,
+        "longitude": 75.8577
       },
       "destination_airport": {
-        "code": "LKO"
+        "code": "IDR"
       }
     },
     {
@@ -537,20 +537,6 @@
       }
     },
     {
-      "name": "Vadodara",
-      "country": "India",
-      "country_code": "IN",
-      "segment": "domestic",
-      "popularity_rank": 19,
-      "gps_coordinates": {
-        "latitude": 22.3072,
-        "longitude": 73.1812
-      },
-      "destination_airport": {
-        "code": "BDQ"
-      }
-    },
-    {
       "name": "Istanbul",
       "country": "Turkey",
       "country_code": "TR",
@@ -565,20 +551,6 @@
       }
     },
     {
-      "name": "Surat",
-      "country": "India",
-      "country_code": "IN",
-      "segment": "domestic",
-      "popularity_rank": 20,
-      "gps_coordinates": {
-        "latitude": 21.1702,
-        "longitude": 72.8311
-      },
-      "destination_airport": {
-        "code": "STV"
-      }
-    },
-    {
       "name": "Tbilisi",
       "country": "Georgia",
       "country_code": "GE",
@@ -590,20 +562,6 @@
       },
       "destination_airport": {
         "code": "TBS"
-      }
-    },
-    {
-      "name": "Patna",
-      "country": "India",
-      "country_code": "IN",
-      "segment": "domestic",
-      "popularity_rank": 21,
-      "gps_coordinates": {
-        "latitude": 25.5941,
-        "longitude": 85.1376
-      },
-      "destination_airport": {
-        "code": "PAT"
       }
     },
     {

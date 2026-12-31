@@ -249,7 +249,7 @@ Google does not give flight results to the Render server, but fast-flights works
 3. On Discover, sign in, choose dates and travellers, and press "Save dates only".
 4. Try two destinations with `python scripts/daily_fares.py --limit 2`, then run it without `--limit`. A full run takes roughly an hour.
 
-Each run then takes 50 samples for the **usual fare per month**: the cheapest economy round trip for one adult, once per destination and month, leaving on a random day and returning 3 to 10 days later. That is about 570 searches for the 11 months that airlines already sell, so about 12 runs cover everything. Each month then gets a new random trip every 30 days. Discover shows the average of a month's samples from the last 90 days, multiplied by the number of travellers. Use `--samples 200` to go faster or `--samples 0` to skip it.
+Each run then takes 50 samples for the **usual fare per month**: the cheapest economy round trip for one adult, once per destination and month, leaving on a random day and returning 3 to 10 days later. That is about 540 searches for the 11 months that airlines already sell, so about 11 runs cover everything. Each month then gets a new random trip every 30 days. Discover shows the average of a month's samples from the last 90 days, multiplied by the number of travellers. Use `--samples 200` to go faster or `--samples 0` to skip it.
 
 Searches are 30 seconds apart. The script stops after two failures in a row, or at once when Google shows its "Verifying..." robot check, which can also happen on a home computer. Wait a few hours then. Fares are saved one by one, so running it again continues where it stopped. To run it every day at 9 AM:
 
