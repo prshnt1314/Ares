@@ -31,13 +31,17 @@ def _parsed_datetime(value: Any) -> datetime | None:
 
 
 def _leg_duration(rows: list[dict]) -> int | None:
-    values = [
-        x.get("duration_minutes") for x in rows
-        if isinstance(x.get("duration_minutes"), (int, float))
-        and not isinstance(x.get("duration_minutes"), bool)
-        and x["duration_minutes"] >= 0
-    ]
-    return int(sum(values)) if values else None
+    if not rows:
+        return None
+    values = [x.get("duration_minutes") for x in rows]
+    if any(
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or value < 0
+        for value in values
+    ):
+        return None
+    return int(sum(values))
 
 
 def _elapsed_and_connection(rows: list[dict], reported_minutes: int | None) -> tuple[int | None, int | None]:
