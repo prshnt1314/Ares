@@ -7,6 +7,7 @@ type Destination = { id: string; canonical_name: string; country_name?: string; 
 type SearchResult = {
   trip_id: string; destination_id: string; destination_airport: string;
   provider: string; searched_at: string; result_count: number;
+  skipped_unpriced?: number; skipped_unreadable?: number;
   status: string; note: string;
   items: Array<{
     itinerary_id: string; quoted_total: number | null; currency: string;
@@ -135,12 +136,13 @@ export default function LiveFlightSearch({
       </div>
       {result.items.length > 0 ? <div className="live-flight-results">
         {result.items.map((item, index) => <article key={item.itinerary_id}>
-          <div><small>OPTION {index + 1}</small><strong>{item.quoted_total == null ? "Price not provided" : new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency, maximumFractionDigits: 0 }).format(item.quoted_total)}</strong></div>
+          <div><small>OPTION {index + 1} · WHOLE PARTY, ROUND TRIP</small><strong>{item.quoted_total == null ? "Price not provided" : new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency, maximumFractionDigits: 0 }).format(item.quoted_total)}</strong></div>
           <div><small>AIRLINES</small><span>{item.airlines.length ? item.airlines.join(", ") : "Not provided"}</span></div>
           <div><small>STOPS</small><span>{item.stops == null ? "Unknown" : item.stops}</span></div>
           <div><small>SCHEDULE</small><span>{item.outbound_present ? "Outbound" : "Outbound missing"} · {item.return_present ? "Return" : "Return missing"}</span></div>
         </article>)}
-      </div> : <p className="live-flight-hint">Google Flights returned no options for this search. This is not proof that no flights operate on the route.</p>}
+      </div> : <p className="live-flight-hint">Google Flights returned no priced options for this search. This is not proof that no flights operate on the route.</p>}
+      {((result.skipped_unpriced || 0) + (result.skipped_unreadable || 0)) > 0 && <p className="live-flight-hint">{(result.skipped_unpriced || 0) + (result.skipped_unreadable || 0)} result(s) left out because the price or schedule could not be read.</p>}
       <p className="live-flight-disclaimer">{result.note}</p>
     </>}
   </section>;

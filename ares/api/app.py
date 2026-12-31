@@ -1858,7 +1858,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             retrieved_at = datetime.now(timezone.utc).isoformat()
             observation_id = "obs_" + secrets.token_hex(12)
             search_id = "fsearch_" + secrets.token_hex(12)
+            skipped_unpriced = getattr(offers, "skipped_unpriced", 0)
+            skipped_unreadable = getattr(offers, "skipped_unreadable", 0)
             metadata = {
+                "skipped_unpriced": skipped_unpriced,
+                "skipped_unreadable": skipped_unreadable,
                 "destination_id": body.destination_id,
                 "destination_airport": destination_airport,
                 "request_key": request_key,
@@ -1932,9 +1936,11 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 "destination_airport": destination_airport, "provider": "fast_flights",
                 "search_id": search_id, "source_observation_id": observation_id,
                 "searched_at": retrieved_at, "result_count": len(persisted),
+                "skipped_unpriced": skipped_unpriced,
+                "skipped_unreadable": skipped_unreadable,
                 "items": persisted,
                 "status": "results_returned" if persisted else "provider_returned_no_options",
-                "note": "Google Flights results are scraped, indicative observations—not guaranteed availability or bookable inventory. Prices are stored with provider-unspecified party/price scope. Schedule timestamps are airport-local wall-clock values without UTC offsets; elapsed-time calculations remain unknown until timezone enrichment is available. Missing return-leg data remains missing.",
+                "note": "Google Flights results are scraped, indicative observations—not guaranteed availability or bookable inventory. Each price is the round-trip total for the whole party, as Google Flights showed it; confirm it at checkout. Schedule timestamps are airport-local wall-clock values without UTC offsets; elapsed-time calculations remain unknown until timezone enrichment is available. Missing return-leg data remains missing.",
             }
         finally:
             lock.release()

@@ -103,6 +103,16 @@ class FastFlightsApiTests(unittest.TestCase):
             self.assertEqual({x["leg_type"] for x in legs}, {"outbound", "return"})
             self.assertTrue(all(len(x["departure_at"]) == 16 for x in legs))
 
+    def test_live_price_feeds_trip_flight_cost(self):
+        response = self.client.post(
+            f"/api/trips/{self.trip}/live-flights", json={"destination_id":"live-destination"})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["skipped_unpriced"], 0)
+        estimate = self.client.post(f"/api/trips/{self.trip}/cost-estimates").json()
+        self.assertEqual(estimate["snapshot_count"], 1)
+        self.assertEqual(estimate["items"][0]["flight_cost"], 32000.0)
+        self.assertEqual(estimate["items"][0]["cost_status"], "flight_only")
+
     def test_disabled_provider_is_not_called(self):
         self.app.state.fast_flights_enabled = False
         response = self.client.post(
