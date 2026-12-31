@@ -156,6 +156,11 @@ class VisaAssessmentCreate(BaseModel):
     valid_until: str | None = Field(default=None, max_length=40)
     notes: str | None = Field(default=None, max_length=4000)
     evidence_confidence: str = Field(default="unverified", pattern="^(high|medium|low|unverified)$")
+    visa_fee_amount: float | None = Field(default=None, ge=0)
+    visa_fee_currency: str | None = Field(default=None, min_length=3, max_length=3)
+    processing_days_min: int | None = Field(default=None, ge=0, le=365)
+    processing_days_max: int | None = Field(default=None, ge=0, le=365)
+    recommended_lead_days: int | None = Field(default=None, ge=0, le=730)
 
 
 class TravellerProfileUpdate(BaseModel):
@@ -1319,7 +1324,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     def get_trip_visa(trip_id: str, passport_nationality: str | None = None,
                       freshness_days: int = Query(90, ge=1, le=365)):
         with connect() as c:
-            trip = one(c, "SELECT id FROM trip_search WHERE id=?", (trip_id,))
+            trip = one(c, "SELECT id,outbound_date FROM trip_search WHERE id=?", (trip_id,))
             if not trip:
                 raise HTTPException(404, "Trip not found")
             nationality = (passport_nationality or "").upper()
@@ -1336,9 +1341,12 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for dest in destinations:
                 row = None
                 if nationality:
-                    row = one(c, """SELECT * FROM visa_assessment_snapshot
-                        WHERE trip_search_id=? AND destination_id=? AND passport_nationality=? AND travel_purpose='tourism'
-                        ORDER BY recorded_at DESC LIMIT 1""", (trip_id,dest["destination_id"],nationality))
+                    row = one(c, """SELECT vas.*,vad.visa_fee_amount,vad.visa_fee_currency,
+                        vad.processing_days_min,vad.processing_days_max,vad.recommended_lead_days
+                        FROM visa_assessment_snapshot vas
+                        LEFT JOIN visa_assessment_detail vad ON vad.snapshot_id=vas.id
+                        WHERE vas.trip_search_id=? AND vas.destination_id=? AND vas.passport_nationality=? AND vas.travel_purpose='tourism'
+                        ORDER BY vas.recorded_at DESC LIMIT 1""", (trip_id,dest["destination_id"],nationality))
                 if row:
                     row["entry_conditions"] = _json(row.pop("entry_conditions_json", None), [])
                 freshness = "unverified"
@@ -1352,11 +1360,31 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                         freshness = "fresh" if age_days <= freshness_days and (valid_until is None or valid_until >= now) else "stale"
                     except (ValueError, TypeError):
                         freshness = "unverified"
+                days_until_departure = None
+                if trip.get("outbound_date"):
+                    try:
+                        days_until_departure = (date.fromisoformat(trip["outbound_date"]) - now.date()).days
+                    except (TypeError, ValueError):
+                        days_until_departure = None
+                required_days = ((row or {}).get("recommended_lead_days")
+                                 if (row or {}).get("recommended_lead_days") is not None
+                                 else (row or {}).get("processing_days_max"))
+                application_warning = None
+                if row and row.get("visa_status") in {"evisa", "visa_required"} and required_days is not None and days_until_departure is not None:
+                    if days_until_departure < required_days:
+                        application_warning = {
+                            "code": "insufficient_application_time",
+                            "days_until_departure": days_until_departure,
+                            "required_lead_days": required_days,
+                            "message": "The recorded application lead time exceeds the days remaining before departure. Verify urgent-processing options and official instructions immediately."
+                        }
                 items.append({**dest,
                     "passport_nationality": nationality or None,
                     "assessment": row,
                     "freshness": freshness,
-                    "freshness_window_days": freshness_days})
+                    "freshness_window_days": freshness_days,
+                    "days_until_departure": days_until_departure,
+                    "application_warning": application_warning})
             return {"trip_id":trip_id,"passport_nationality":nationality or None,"items":items,
                 "note":"Visa assessments are source-attributed evidence snapshots, not legal advice or an entry guarantee. Missing, stale or unverified evidence must be checked with the destination government's official immigration authority before travel."}
 
@@ -1366,10 +1394,18 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
         nationality = body.passport_nationality.upper()
         if not nationality.isalpha():
             raise HTTPException(422, "passport_nationality must be a three-letter country code")
-        if body.source_url and not body.source_url.lower().startswith(("https://","http://")):
-            raise HTTPException(422, "source_url must be an HTTP(S) URL")
+        if body.source_url and not body.source_url.lower().startswith("https://"):
+            raise HTTPException(422, "source_url must use HTTPS")
         if body.visa_status != "unknown" and not body.source_url:
-            raise HTTPException(422, "A source_url is required for a non-unknown visa status")
+            raise HTTPException(422, "An HTTPS source_url is required for a non-unknown visa status")
+        if body.evidence_confidence == "high" and body.source_type not in {"government", "embassy"}:
+            raise HTTPException(422, "High-confidence assessments require a government or embassy source")
+        if (body.visa_fee_amount is None) != (body.visa_fee_currency is None):
+            raise HTTPException(422, "visa_fee_amount and visa_fee_currency must be supplied together")
+        if body.visa_fee_currency and not body.visa_fee_currency.isalpha():
+            raise HTTPException(422, "visa_fee_currency must be a three-letter currency code")
+        if body.processing_days_min is not None and body.processing_days_max is not None and body.processing_days_min > body.processing_days_max:
+            raise HTTPException(422, "processing_days_min cannot exceed processing_days_max")
         if body.visa_status == "unknown" and body.evidence_confidence != "unverified":
             raise HTTPException(422, "Unknown visa status must have unverified confidence")
         def parse_optional(value, field):
@@ -1397,6 +1433,13 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 (snapshot_id,trip_id,body.destination_id,nationality,body.travel_purpose,body.visa_status,
                  body.max_stay_days,json.dumps(body.entry_conditions),body.source_authority,body.source_url,
                  body.source_type,published_at,checked_at,now,valid_until,body.notes,body.evidence_confidence))
+            c.execute("""INSERT INTO visa_assessment_detail
+                (snapshot_id,visa_fee_amount,visa_fee_currency,processing_days_min,
+                 processing_days_max,recommended_lead_days)
+                VALUES(?,?,?,?,?,?)""",
+                (snapshot_id,body.visa_fee_amount,
+                 body.visa_fee_currency.upper() if body.visa_fee_currency else None,
+                 body.processing_days_min,body.processing_days_max,body.recommended_lead_days))
         return {"id":snapshot_id,"trip_id":trip_id,"destination_id":body.destination_id,
             "passport_nationality":nationality,"visa_status":body.visa_status,"recorded_at":now,
             "note":"Evidence snapshot saved. It does not verify the source or guarantee admission."}

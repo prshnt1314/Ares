@@ -100,7 +100,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 - Hotel price extraction remains inconsistent across destinations and occupancy can be provider-unspecified. Phase 0 is complete; these are documented provider limitations/follow-ups, not a reason to repeat Phase 0.
 - F4 is being completed in Phase 2. The protected `POST/GET /api/trips/{trip_id}/cost-components` endpoints record full-party ancillary estimates with mandatory/discretionary scope and explicit evidence states (`user_estimate`, `provider_observed`, `official_source`, `unknown`, `not_applicable`). Amounts must use the trip currency; unknown values remain null. The destination rollup exposes full-party flight cost, mandatory known subtotal/total, and all-in known subtotal/total. Mandatory and all-in headline totals remain null until their required categories are explicitly resolved; a known subtotal is never labelled all-in.
 - F5 exposes stored baggage and connection-friction evidence in the legacy trip workspace; the panel distinguishes reported fields from unknowns. Current cached-fare refresh does not ingest complete itinerary-level baggage or connection data, so coverage remains dependent on itinerary records supplied by supported integrations. F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
-- F7 visa evidence is manually/source supplied and must be checked against official government sources.
+- F7 records passport-specific visa status, official source attribution, freshness, maximum stay, fees/currency and processing/application lead times. Insufficient-time warnings are derived only from explicitly recorded lead-time evidence and trip departure date; ARES does not automatically infer visa eligibility or scrape/verify government policy.
 - Admin sessions and login rate limiting are in process memory. Run one backend worker/instance; use a shared session store and distributed rate limiting before horizontal scaling.
 - PR #37 adds a Playwright browser smoke test that starts a disposable SQLite FastAPI backend and exercises Discover → observed fare → fare calendar in Chromium before the Cloudflare worker build. This is CI integration coverage, not a live Turso/provider test or production deployment.
 - When Google Travel Explore returns empty results, ARES displays suggestions from `data/destinations/curated_fallback_v1.json`. This catalog is maintained in-repository, origin-agnostic and not a live ranking; destination airport mappings are used only for a subsequent user-selected exact-date fare search.
@@ -123,6 +123,21 @@ PUT /api/trips/{trip_id}/itineraries/{itinerary_id}/legs
 The request carries `legs[]` with `leg_type` (`outbound` or `return`), `leg_order`, airport codes, departure/arrival timestamps, provider-reported duration, optional segment details and optional `source_observation_id`. The endpoint replaces the itinerary's leg set atomically, verifies itinerary ownership, validates ISO-8601 timestamps and rejects duplicate direction/order pairs. Provider adapters must submit the complete currently known set rather than a partial patch. Source observation references preserve provenance when supplied.
 
 F6 deliberately does not manufacture a return schedule from cached fare rows. A missing return leg remains missing, and a journey assessment remains partial. Naive local timestamps are retained but are not converted or used to calculate elapsed time; a complete elapsed journey and destination window require explicit UTC offsets. Connection time is calculated as elapsed journey time less provider-reported leg durations and is withheld if the arithmetic is inconsistent. Late-night flags use the displayed timestamp clock and are prompts to verify airport-local time, not timezone conversion or ground-transport availability.
+
+
+## Phase 2 F7 — passport-specific visa and entry intelligence
+
+The legacy trip workspace includes a visa evidence panel for each destination and the selected passport nationality. Operators can record visa-free, eVisa, visa-on-arrival, visa-required, transit-visa-may-apply or unknown status, maximum stay, entry conditions, source authority and URL, source type, confidence, publication/check dates and validity.
+
+Optional fee amount/currency, processing-time range and recommended application lead time are stored in the append-only `visa_assessment_detail` record linked to the immutable visa snapshot. Amount and currency must be supplied together; processing ranges are validated. High-confidence assessments require a government or embassy source, and non-unknown statuses require an HTTPS source URL; source authority is captured when supplied. These checks validate record shape and provenance claims only: ARES does not crawl or independently authenticate the source.
+
+The read endpoint reports evidence freshness (90 days by default, configurable up to 365) and derives an insufficient-application-time warning only when the recorded recommended lead time (or, if absent, recorded maximum processing time) exceeds the days remaining before the trip's outbound date. This is a prompt to verify urgent-processing options, not a guarantee that an application can or cannot be completed. Unknown, stale, or missing evidence is never interpreted as visa-free. Visa fees are recorded as published and are not automatically converted into the trip currency.
+
+The API is:
+- `GET /api/trips/{trip_id}/visa?passport_nationality=IND&freshness_days=90`
+- `POST /api/trips/{trip_id}/visa` (administrator-authenticated; append-only snapshot)
+
+Visa policy changes, nationality-specific exceptions, transit rules, passport validity, airline document checks and border decisions must be confirmed against the relevant official government/embassy authority before travel. The panel is a sourced evidence register, not legal advice or an entry guarantee.
 
 ## Product delivery status
 

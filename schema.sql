@@ -642,3 +642,21 @@ CREATE TABLE IF NOT EXISTS trip_cost_component (
 );
 CREATE INDEX IF NOT EXISTS idx_trip_cost_component_trip_destination
   ON trip_cost_component(trip_search_id,destination_id,category,scope);
+
+
+-- v1.15 Phase 2 F7: optional visa fee and processing evidence linked to an
+-- immutable passport/destination assessment snapshot.
+CREATE TABLE IF NOT EXISTS visa_assessment_detail (
+  snapshot_id TEXT PRIMARY KEY REFERENCES visa_assessment_snapshot(id) ON DELETE CASCADE,
+  visa_fee_amount REAL,
+  visa_fee_currency TEXT,
+  processing_days_min INTEGER,
+  processing_days_max INTEGER,
+  recommended_lead_days INTEGER,
+  CHECK(visa_fee_amount IS NULL OR visa_fee_amount >= 0),
+  CHECK(visa_fee_currency IS NULL OR length(visa_fee_currency) = 3),
+  CHECK(processing_days_min IS NULL OR processing_days_min >= 0),
+  CHECK(processing_days_max IS NULL OR processing_days_max >= 0),
+  CHECK(recommended_lead_days IS NULL OR recommended_lead_days >= 0),
+  CHECK(processing_days_min IS NULL OR processing_days_max IS NULL OR processing_days_min <= processing_days_max)
+);
