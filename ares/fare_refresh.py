@@ -10,7 +10,7 @@ from typing import Callable
 
 from ares.database import connect_database, execute_script, is_remote_database
 from ares.providers.travelpayouts import TravelpayoutsClient
-from scripts.refresh_cached_fares import refresh as refresh_cached_fares
+from scripts.refresh_global_fares import refresh_global_fares
 
 
 def utcnow() -> str:
@@ -23,7 +23,7 @@ class GlobalFareRefreshManager:
     def __init__(self, db_path: str, client=None, refresh_fn: Callable | None = None):
         self.db_path = str(db_path)
         self.client = client or TravelpayoutsClient()
-        self.refresh_fn = refresh_fn or refresh_cached_fares
+        self.refresh_fn = refresh_fn or refresh_global_fares
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ares-global-fares")
         self._lock = threading.Lock()
         self._ensure_schema()
