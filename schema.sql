@@ -660,3 +660,25 @@ CREATE TABLE IF NOT EXISTS visa_assessment_detail (
   CHECK(recommended_lead_days IS NULL OR recommended_lead_days >= 0),
   CHECK(processing_days_min IS NULL OR processing_days_max IS NULL OR processing_days_min <= processing_days_max)
 );
+
+
+-- v1.16 Phase 2 F7: operator-triggered live captures from allowlisted official sources.
+-- Captured page text is untrusted evidence and is never itself a visa assessment.
+CREATE TABLE IF NOT EXISTS visa_source_observation (
+  id TEXT PRIMARY KEY,
+  trip_search_id TEXT NOT NULL REFERENCES trip_search(id) ON DELETE CASCADE,
+  destination_id TEXT NOT NULL REFERENCES destination(id) ON DELETE CASCADE,
+  passport_nationality TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  source_host TEXT,
+  retrieved_at TEXT NOT NULL,
+  http_status INTEGER,
+  content_type TEXT,
+  page_title TEXT,
+  extracted_text TEXT,
+  content_sha256 TEXT,
+  fetch_status TEXT NOT NULL CHECK(fetch_status IN ('success','failed')),
+  error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_visa_source_observation_lookup
+  ON visa_source_observation(trip_search_id,destination_id,passport_nationality,retrieved_at DESC);
