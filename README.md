@@ -99,7 +99,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 
 - Hotel price extraction remains inconsistent across destinations and occupancy can be provider-unspecified. Phase 0 is complete; these are documented provider limitations/follow-ups, not a reason to repeat Phase 0.
 - F4 is being completed in Phase 2. The protected `POST/GET /api/trips/{trip_id}/cost-components` endpoints record full-party ancillary estimates with mandatory/discretionary scope and explicit evidence states (`user_estimate`, `provider_observed`, `official_source`, `unknown`, `not_applicable`). Amounts must use the trip currency; unknown values remain null. The destination rollup exposes full-party flight cost, mandatory known subtotal/total, and all-in known subtotal/total. Mandatory and all-in headline totals remain null until their required categories are explicitly resolved; a known subtotal is never labelled all-in.
-- F5 baggage/friction and F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
+- F5 exposes stored baggage and connection-friction evidence in the legacy trip workspace; the panel distinguishes reported fields from unknowns. Current cached-fare refresh does not ingest complete itinerary-level baggage or connection data, so coverage remains dependent on itinerary records supplied by supported integrations. F6 usable-time outputs expose provider evidence and unknowns; current provider ingestion may still lack return-leg schedules.
 - F7 visa evidence is manually/source supplied and must be checked against official government sources.
 - Admin sessions and login rate limiting are in process memory. Run one backend worker/instance; use a shared session store and distributed rate limiting before horizontal scaling.
 - PR #37 adds a Playwright browser smoke test that starts a disposable SQLite FastAPI backend and exercises Discover → observed fare → fare calendar in Chromium before the Cloudflare worker build. This is CI integration coverage, not a live Turso/provider test or production deployment.
@@ -108,7 +108,7 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 
 
 
-The legacy trip workspace now includes the F4 cost planner at `/legacy` after an administrator signs in and loads a trip. It lets the trip owner record full-party destination costs, evidence status and source metadata, and displays the mandatory and all-in rollups separately. The UI does not independently verify provider or official-source claims; it records the evidence attribution supplied by the user. The selected currency must match the trip currency enforced by the API.
+The legacy trip workspace now includes the F4 cost planner and F5 journey-evidence review at `/legacy` after an administrator signs in and loads a trip. The cost planner records full-party destination costs, evidence status and source metadata, and displays mandatory and all-in rollups separately. The journey panel surfaces stored itinerary baggage evidence, connection-friction fields, layovers, airport changes and leg schedules. Provider claims are not independently verified, and missing baggage/connection data remains unknown. F5 currently improves review and presentation of evidence already persisted in `flight_itinerary` and `flight_leg`; it does not create new provider coverage or infer missing self-transfer, baggage or overnight details.
 
 ## Product delivery status
 
