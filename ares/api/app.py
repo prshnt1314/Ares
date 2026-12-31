@@ -1068,6 +1068,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for d in fares.destinations:
                 fare = fares.current(d["id"])
                 items[d["id"]] = {"fare": fare, "deal": fares.deal(d["id"], fare), "score": scores[d["id"]],
+                    "visa": visa_answer(d["country_code"], d["country_name"], fares.trip["outbound_date"]),
                     "cost": {k: v for k, v in costs[d["id"]].items() if k not in {"rollup", "components"}}}
         return {"trip_id": trip_id, "outbound_date": fares.trip["outbound_date"], "return_date": fares.trip["return_date"],
                 "adults": fares.party["adults"], "children": fares.party["children"],

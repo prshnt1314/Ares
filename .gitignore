@@ -7,3 +7,4 @@ frontend/test-results/
 frontend/next-env.d.ts
 frontend/*.tsbuildinfo
 frontend/AGENTS.md
+frontend/.open-next/
