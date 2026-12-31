@@ -8,7 +8,7 @@ type Assessment = {
   visa_status: string; passport_nationality: string; travel_purpose: string;
   max_stay_days?: number | null; entry_conditions: string[]; source_authority?: string | null;
   source_url?: string | null; source_type: string; source_published_at?: string | null;
-  source_published_at?: string | null; evidence_checked_at: string; valid_until?: string | null; notes?: string | null;
+  evidence_checked_at: string; valid_until?: string | null; notes?: string | null;
   evidence_confidence: string; visa_fee_amount?: number | null; visa_fee_currency?: string | null;
   processing_days_min?: number | null; processing_days_max?: number | null;
   recommended_lead_days?: number | null;
