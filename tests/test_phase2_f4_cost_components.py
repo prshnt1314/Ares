@@ -25,6 +25,25 @@ class CostComponentRollupTests(unittest.TestCase):
         self.assertIn("local_transport", result["mandatory_unknown_categories"])
         self.assertIn("activities", result["all_in_unknown_categories"])
 
+    def test_discretionary_scope_cannot_resolve_mandatory_category(self):
+        components = [
+            {"category": category, "scope": "mandatory", "amount": 0,
+             "evidence_status": "not_applicable"}
+            for category in ("local_transport", "transfers", "baggage", "visa",
+                             "insurance", "taxes_fees", "forex_fees")
+        ]
+        components.append({"category": "meals", "scope": "discretionary",
+                           "amount": 12000, "evidence_status": "user_estimate"})
+        components.append({"category": "activities", "scope": "discretionary",
+                           "amount": 5000, "evidence_status": "user_estimate"})
+        result = build_cost_rollup(
+            {"currency": "INR", "flight_cost": 50000, "accommodation_cost": 30000},
+            components,
+        )
+        self.assertIsNone(result["mandatory_trip_total"])
+        self.assertIn("meals", result["mandatory_unknown_categories"])
+        self.assertIsNone(result["all_in_trip_total"])
+
     def test_explicit_not_applicable_categories_allow_complete_rollup(self):
         components = [
             {"category": category, "scope": "mandatory", "amount": 0,
