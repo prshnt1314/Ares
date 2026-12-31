@@ -1260,7 +1260,9 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             base_rows = many(c, """SELECT destination_id,currency,flight_cost,accommodation_cost,
                 cost_status FROM trip_cost_estimate WHERE batch_id=? ORDER BY destination_id,estimated_total""",
                 (latest["batch_id"],)) if latest else []
-            base_by_destination = {row["destination_id"]: row for row in base_rows}
+            base_by_destination = {}
+            for row in base_rows:
+                base_by_destination.setdefault(row["destination_id"], row)
             grouped = {}
             for item in components:
                 grouped.setdefault(item["destination_id"], []).append(item)
