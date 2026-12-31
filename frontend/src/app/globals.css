@@ -56,3 +56,19 @@
 .journey-legs b{font-size:10px;text-transform:capitalize}.journey-legs span{font-size:11px}.journey-legs small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
 .journey-evidence-status{display:block;margin-top:10px}.journey-disclaimer{font-size:10px;line-height:1.5;color:var(--muted);margin-top:13px}
 @media(max-width:650px){.journey-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-facts,.journey-legs{grid-template-columns:1fr}.journey-title{align-items:flex-start;flex-direction:column}}
+
+
+/* On-demand Google Flights search */
+.live-flight-search{margin-top:16px}
+.live-flight-controls{display:grid;grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(100px,.7fr) auto;gap:10px;align-items:end;margin-top:14px}
+.live-flight-controls label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#53686e}
+.live-flight-controls select{height:39px;min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:0 9px;background:#fff;color:var(--ink);font-size:11px}
+.live-flight-hint,.live-flight-disclaimer{font-size:10px;line-height:1.55;color:var(--muted);margin:12px 0}
+.live-flight-result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:16px 0 8px}
+.live-flight-result-head strong{font-size:12px}.live-flight-result-head small{font-size:10px;color:var(--muted)}
+.live-flight-results{display:grid;gap:8px}
+.live-flight-results article{display:grid;grid-template-columns:1fr 1.4fr .5fr 1fr;gap:10px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fbfcfb}
+.live-flight-results article>div{display:grid;gap:5px;min-width:0}
+.live-flight-results small{font-size:9px;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.live-flight-results strong{font-size:13px}.live-flight-results span{font-size:10px;overflow-wrap:anywhere}
+@media(max-width:700px){.live-flight-controls{grid-template-columns:1fr 1fr}.live-flight-controls label:first-child{grid-column:1/-1}.live-flight-controls button{grid-column:1/-1}.live-flight-results article{grid-template-columns:1fr 1fr}.live-flight-result-head{align-items:flex-start;flex-direction:column}}
