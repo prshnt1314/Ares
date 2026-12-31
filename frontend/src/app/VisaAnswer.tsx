@@ -15,7 +15,6 @@ export type VisaTableAnswer = {
 };
 
 const LABELS: Record<string, string> = {
-  domestic: "No visa needed (India)",
   visa_free: "No visa needed",
   visa_on_arrival: "Visa on arrival",
   eta: "Online permit needed",
@@ -29,8 +28,9 @@ function day(value: string) {
 
 export default function VisaAnswer({ answer }: { answer?: VisaTableAnswer | null }) {
   if (!answer) return <p className="visa-answer muted">Visa: no answer stored for this country. Check with its embassy.</p>;
+  // Travel inside India needs no visa line.
+  if (answer.status === "domestic") return null;
   const label = LABELS[answer.status] || answer.status;
-  if (answer.status === "domestic") return <p className="visa-answer"><b>{label}</b></p>;
   return (
     <div className="visa-answer">
       <b>{label}</b>

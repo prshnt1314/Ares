@@ -26,7 +26,7 @@ class TravelpayoutsClientTests(unittest.TestCase):
             for item in reversed(load_destination_catalog())
         ]
         selected = select_destinations(destinations)
-        self.assertEqual(len(selected), 50)
+        self.assertEqual(len(selected), len(load_destination_catalog()))
         self.assertEqual(selected[0]["canonical_name"], load_destination_catalog()[0]["name"])
         self.assertEqual(selected[-1]["canonical_name"], load_destination_catalog()[-1]["name"])
 

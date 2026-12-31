@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Search live Google Flights fares from your own computer and save them to the Ares database.
 
-    python scripts/daily_fares.py            all 50 destinations, most favoured first
+    python scripts/daily_fares.py            all destinations, most favoured first
     python scripts/daily_fares.py --limit 2  a quick first try
 
 It first searches the dates and travellers saved on Discover. Then it takes the
@@ -28,8 +28,9 @@ sys.path.insert(0, str(ROOT))
 from ares.database import connect_database, execute_script  # noqa: E402
 from ares.fare_samples import collect_samples, plan_samples  # noqa: E402
 from ares.fares import TripFares, origin_today  # noqa: E402
-from ares.identity import match_catalogue  # noqa: E402
+from ares.identity import DestinationResolver, add_missing_catalogue_destinations, match_catalogue  # noqa: E402
 from ares.live_search import LiveFlightSearcher  # noqa: E402
+from ares.repositories.sqlite_repository import SQLiteRepository  # noqa: E402
 from ares.resync import build_resync_handlers  # noqa: E402
 from ares.sync_handlers import build_default_sync_handlers  # noqa: E402
 
@@ -138,8 +139,20 @@ def search_chosen_dates(database: str, limit: int | None = None, search_again: b
     return 1 if stopped or not result["destinations_with_live_fares"] else 0
 
 
+def add_new_places(database: str) -> None:
+    """Store places newly added to the list, which the website's backend may not have done yet."""
+    conn = connect_database(database)
+    try:
+        added = add_missing_catalogue_destinations(conn, DestinationResolver(SQLiteRepository(database, ROOT / "schema.sql")))
+    finally:
+        conn.close()
+    if added:
+        print(f"Added {added} new destinations.")
+
+
 def run(database: str, limit: int | None = None, search_again: bool = False, samples: int = DAILY_SAMPLES,
         pause: float = PAUSE_SECONDS, client=None, enrich=None) -> int:
+    add_new_places(database)
     try:
         failed = search_chosen_dates(database, limit, search_again, pause, client, enrich)
     except NoDates as exc:

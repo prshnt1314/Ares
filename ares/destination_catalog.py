@@ -11,15 +11,13 @@ CATALOG_PATH = Path(__file__).resolve().parents[1] / "data" / "destinations" / "
 def load_destination_catalog() -> list[dict]:
     payload = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     entries = payload["destinations"]
-    if len(entries) != 50:
-        raise ValueError(f"ARES catalogue must contain 50 destinations; found {len(entries)}")
     names = [item["name"].casefold() for item in entries]
-    if len(set(names)) != 50:
+    if len(set(names)) != len(names):
         raise ValueError("ARES catalogue contains duplicate destination names")
     for segment in ("domestic", "international"):
         ranks = [item["popularity_rank"] for item in entries if item["segment"] == segment]
-        if sorted(ranks) != list(range(1, 26)):
-            raise ValueError(f"ARES {segment} ranks must be 1 through 25")
+        if not ranks or sorted(ranks) != list(range(1, len(ranks) + 1)):
+            raise ValueError(f"ARES {segment} ranks must run from 1 without gaps")
     codes: dict[str, str] = {}
     for item in entries:
         code = item.get("country_code") or ""

@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
+from ares.destination_catalog import load_destination_catalog
 from ares.database import connect_database
 from ares.sync_handlers import ProviderSyncHandlers, _tracked_call
 
@@ -39,11 +40,11 @@ def test_destination_discovery_loads_curated_catalog_without_external_fare_provi
         db = db_with_trip(tmp)
         handler = ProviderSyncHandlers()
         result = handler.destination_discovery(db, "t1", lambda _: None)
-        assert result["destinations_linked"] == 50
+        assert result["destinations_linked"] == len(load_destination_catalog())
         assert result["discovery_source"] == "ares_curated_catalog_v1"
         with connect_database(db) as c:
-            assert c.execute("SELECT COUNT(*) FROM search_destination WHERE trip_search_id='t1'").fetchone()[0] == 50
-            assert c.execute("SELECT COUNT(DISTINCT d.canonical_name) FROM search_destination sd JOIN destination d ON d.id=sd.destination_id WHERE sd.trip_search_id='t1'").fetchone()[0] == 50
+            assert c.execute("SELECT COUNT(*) FROM search_destination WHERE trip_search_id='t1'").fetchone()[0] == len(load_destination_catalog())
+            assert c.execute("SELECT COUNT(DISTINCT d.canonical_name) FROM search_destination sd JOIN destination d ON d.id=sd.destination_id WHERE sd.trip_search_id='t1'").fetchone()[0] == len(load_destination_catalog())
             assert c.execute("SELECT COUNT(*) FROM source_observation WHERE provider='ARES Curated Destination Catalog'").fetchone()[0] == 1
             assert c.execute("SELECT COUNT(*) FROM api_call_log").fetchone()[0] == 0
 
@@ -64,9 +65,9 @@ def test_flights_stage_reports_cached_observations_without_live_search():
                  7,0,5000,"INR","2026-12-30","2026-12-30",1,"{}"))
             c.commit()
         result = handler.flights(db, "t1", lambda _: None)
-        assert result["master_destinations_processed"] == 50
-        assert result["routes_fetched"] == 50
-        assert len(client.routes) == 50
+        assert result["master_destinations_processed"] == len(load_destination_catalog())
+        assert result["routes_fetched"] == len(load_destination_catalog())
+        assert len(client.routes) == len(load_destination_catalog())
         assert "no live flight search" in result["note"].lower()
         with connect_database(db) as c:
             assert c.execute("SELECT COUNT(*) FROM flight_search").fetchone()[0] == 0

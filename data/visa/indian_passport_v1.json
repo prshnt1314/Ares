@@ -65,36 +65,6 @@
       "note": "The official list says no visa; the MEA list says visa on arrival. The 90 days comes from Wikipedia."
     },
     {
-      "country": "Nepal",
-      "country_code": "NP",
-      "status": "visa_free",
-      "effective_from": null,
-      "effective_to": null,
-      "max_stay_days": null,
-      "stay_text": "No limit",
-      "fee_amount": 0,
-      "fee_currency": null,
-      "fee_text": "Free",
-      "wait_days_min": 0,
-      "wait_days_max": 0,
-      "wait_in_working_days": false,
-      "wait_text": "None",
-      "evidence": "official",
-      "sources_disagree": false,
-      "checked_at": "2026-12-31",
-      "sources": [
-        {
-          "name": "Kathmandu airport immigration",
-          "url": "https://tia.immigration.gov.np/faq"
-        },
-        {
-          "name": "Indian Embassy, Kathmandu",
-          "url": "https://www.indembkathmandu.gov.in/valid-travel-documents"
-        }
-      ],
-      "note": "By air: Indian passport or original voter ID. Nepal immigration accepts a birth certificate for a child without a passport, but the Indian Embassy lists only passport and voter ID, so carry passports."
-    },
-    {
       "country": "Thailand",
       "country_code": "TH",
       "status": "visa_free",
@@ -526,7 +496,7 @@
           "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"
         }
       ],
-      "note": "One Schengen visa covers France and Germany. Apply up to 6 months ahead. The visa centre charges extra."
+      "note": "One Schengen visa covers France, Germany, Sweden and Finland. Apply up to 6 months ahead. The visa centre charges extra."
     },
     {
       "country": "Germany",
@@ -556,37 +526,7 @@
           "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"
         }
       ],
-      "note": "One Schengen visa covers France and Germany. Appointments are often booked out."
-    },
-    {
-      "country": "Saudi Arabia",
-      "country_code": "SA",
-      "status": "visa_required",
-      "effective_from": null,
-      "effective_to": null,
-      "max_stay_days": null,
-      "stay_text": "Not confirmed",
-      "fee_amount": 300,
-      "fee_currency": "SAR",
-      "fee_text": "About SAR 300, plus insurance and centre charges",
-      "wait_days_min": 3,
-      "wait_days_max": 5,
-      "wait_in_working_days": true,
-      "wait_text": "3 to 5 working days",
-      "evidence": "partly_official",
-      "sources_disagree": false,
-      "checked_at": "2026-12-31",
-      "sources": [
-        {
-          "name": "Saudi eVisa site",
-          "url": "https://visa.visitsaudi.com/"
-        },
-        {
-          "name": "Vistolane",
-          "url": "https://www.vistolane.com/destinations/saudi-arabia/tourist-visa"
-        }
-      ],
-      "note": "India is not on the eVisa list, so apply through a visa centre in India. Fee and time are from a visa site."
+      "note": "One Schengen visa covers France, Germany, Sweden and Finland. Appointments are often booked out."
     },
     {
       "country": "UK",
@@ -643,6 +583,242 @@
         }
       ],
       "note": "Average waits updated 18 December 2026: Chennai 4.5 months, Hyderabad 5.5, New Delhi 6.5, Mumbai 7, Kolkata 8. A further USD 250 fee is law but was not being collected in November 2026."
+    },
+    {
+      "country": "Kazakhstan",
+      "country_code": "KZ",
+      "status": "visa_free",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 14,
+      "stay_text": "14 days",
+      "fee_amount": 0,
+      "fee_currency": null,
+      "fee_text": "Free",
+      "wait_days_min": 0,
+      "wait_days_max": 0,
+      "wait_in_working_days": false,
+      "wait_text": "None",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Kazakhstan Embassy, New Delhi",
+          "url": "https://www.gov.kz/memleket/entities/mfa-delhi/press/news/details/398872?lang=en"
+        },
+        {
+          "name": "Indian Embassy, Astana",
+          "url": "https://www.indembastana.gov.in/page/kazakhstan-introduced-visa-free-travel-for-citizens-of-india-for-up-to-14-days/"
+        }
+      ],
+      "note": "At most 42 days in any 180 days."
+    },
+    {
+      "country": "Georgia",
+      "country_code": "GE",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 30,
+      "stay_text": "Usually 30 days",
+      "fee_amount": 35.4,
+      "fee_currency": "USD",
+      "fee_text": "About USD 35.40",
+      "wait_days_min": 5,
+      "wait_days_max": 7,
+      "wait_in_working_days": true,
+      "wait_text": "5 to 7 working days",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Georgia e-Visa portal",
+          "url": "https://www.evisa.gov.ge/GeoVisa/en/Home/FAQ"
+        },
+        {
+          "name": "MEA list",
+          "url": "https://www.mea.gov.in/vffin"
+        },
+        {
+          "name": "Wego",
+          "url": "https://blog.wego.com/georgia-evisa-for-indians/"
+        }
+      ],
+      "note": "USD 20 plus 2%, and USD 15 for an online identity check. The portal says at least 5 working days; the 7 days and the 30-day stay come from Wego. Travel insurance for the whole stay is required."
+    },
+    {
+      "country": "Turkey",
+      "country_code": "TR",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "As printed on the visa, at most 90 days in 180",
+      "fee_amount": 18120,
+      "fee_currency": "INR",
+      "fee_text": "About INR 18,120, including the visa centre",
+      "wait_days_min": 4,
+      "wait_days_max": 15,
+      "wait_in_working_days": true,
+      "wait_text": "4 to 15 working days, plus appointment",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Turkish foreign ministry",
+          "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+        },
+        {
+          "name": "Turkish Embassy, New Delhi",
+          "url": "https://newdelhi-emb.mfa.gov.tr/Mission/ShowAnnouncement/361514"
+        },
+        {
+          "name": "BTW Visas",
+          "url": "https://btwvisas.com/visa-guide/turkey-tourist-visa"
+        }
+      ],
+      "note": "The online e-visa is only for people who hold a valid US, UK, Irish or Schengen visa or residence permit. The fee and the wait come from a visa agency. The ministry advises applying at least one month ahead."
+    },
+    {
+      "country": "China",
+      "country_code": "CN",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "As printed on the visa",
+      "fee_amount": 2900,
+      "fee_currency": "INR",
+      "fee_text": "INR 2,900 (single entry)",
+      "wait_days_min": 7,
+      "wait_days_max": 7,
+      "wait_in_working_days": true,
+      "wait_text": "7 working days, plus online review",
+      "evidence": "partly_official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Chinese Embassy, New Delhi",
+          "url": "https://in.china-embassy.gov.cn/eng/embassy_news/202612/t20261216_12080956.htm"
+        },
+        {
+          "name": "China for Travelers",
+          "url": "https://chinafortravelers.com/guides/china-visa-for-indians/"
+        }
+      ],
+      "note": "The embassy confirms the reduced fee until 31 December 2027. The wait comes from a travel site. Indians cannot use China's 240-hour visa-free transit."
+    },
+    {
+      "country": "South Korea",
+      "country_code": "KR",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days",
+      "fee_amount": 3600,
+      "fee_currency": "INR",
+      "fee_text": "INR 3,600, plus the visa centre's charge",
+      "wait_days_min": 10,
+      "wait_days_max": 27,
+      "wait_in_working_days": true,
+      "wait_text": "10 to 27 working days",
+      "evidence": "partly_official",
+      "sources_disagree": true,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Visahacks",
+          "url": "https://www.visahacks.in/visa/south-korea"
+        },
+        {
+          "name": "BTW Visas",
+          "url": "https://btwvisas.com/visa-guide/south-korea-visa"
+        }
+      ],
+      "note": "Both sites give the same fee. For applications from Bengaluru, one says to travel no sooner than 27 working days after applying; the other says 10 working days. The Korean consulate's own pages could not be opened to settle it."
+    },
+    {
+      "country": "Sweden",
+      "country_code": "SE",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days in 180",
+      "fee_amount": 90,
+      "fee_currency": "EUR",
+      "fee_text": "EUR 90 (age 6 to 12: EUR 45; under 6: free)",
+      "wait_days_min": 15,
+      "wait_days_max": 45,
+      "wait_in_working_days": false,
+      "wait_text": "15 to 45 days, plus appointment",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "European Commission",
+          "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"
+        }
+      ],
+      "note": "One Schengen visa covers France, Germany, Sweden and Finland. Apply up to 6 months ahead. The visa centre charges extra."
+    },
+    {
+      "country": "Finland",
+      "country_code": "FI",
+      "status": "visa_required",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": 90,
+      "stay_text": "Up to 90 days in 180",
+      "fee_amount": 90,
+      "fee_currency": "EUR",
+      "fee_text": "EUR 90 (age 6 to 12: EUR 45; under 6: free)",
+      "wait_days_min": 15,
+      "wait_days_max": 45,
+      "wait_in_working_days": false,
+      "wait_text": "15 to 45 days, plus appointment",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "European Commission",
+          "url": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en"
+        }
+      ],
+      "note": "One Schengen visa covers France, Germany, Sweden and Finland. Apply up to 6 months ahead. The visa centre charges extra."
+    },
+    {
+      "country": "New Zealand",
+      "country_code": "NZ",
+      "status": "evisa",
+      "effective_from": null,
+      "effective_to": null,
+      "max_stay_days": null,
+      "stay_text": "Up to 6 or 9 months",
+      "fee_amount": 441,
+      "fee_currency": "NZD",
+      "fee_text": "From NZD 441",
+      "wait_days_min": null,
+      "wait_days_max": 18,
+      "wait_in_working_days": false,
+      "wait_text": "About 2.5 weeks",
+      "evidence": "official",
+      "sources_disagree": false,
+      "checked_at": "2026-12-31",
+      "sources": [
+        {
+          "name": "Immigration New Zealand",
+          "url": "https://www.immigration.govt.nz/visas/visitor-visa/"
+        }
+      ],
+      "note": "80% of applications are decided within 2.5 weeks. The office is busiest from September to March."
     }
   ],
   "note": "Researched answers for tourism, not legal advice or an entry guarantee. Check the official site before booking."

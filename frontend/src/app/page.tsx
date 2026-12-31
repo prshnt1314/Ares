@@ -19,8 +19,10 @@ type Destination = {
   canonical_name: string;
   popularity: number;
   country_name?: string | null;
+  country_code?: string | null;
   image_url?: string | null;
   destination_airport?: string | null;
+  airport_codes?: string[];
   lowest_observed_price?: number | null;
   fare_currency?: string | null;
   observed_departure_date?: string | null;
@@ -37,6 +39,10 @@ type Destination = {
 type RefreshJob = { id: string; status: string; progress_message?: string | null; started_at?: string | null; finished_at?: string | null; error_message?: string | null; summary?: { routes_fetched?: number; observations_inserted?: number; errors?: unknown[] } };
 
 type Sort = "popularity" | "price" | "name" | "freshness" | "score" | "live" | "usual";
+
+type Region = "all" | "india" | "abroad";
+const REGIONS: [Region, string][] = [["all", "All"], ["india", "India"], ["abroad", "Abroad"]];
+const inRegion = (item: Destination, region: Region) => region === "all" || (item.country_code === "IN") === (region === "india");
 
 type Snapshot = {
   search?: Search | null;
@@ -60,6 +66,12 @@ function formatPrice(value: number, currency = "INR") {
   }
 }
 
+// "Baku" alone hides that it is Azerbaijan, so places abroad carry their country.
+function placeName(item: Destination) {
+  const country = item.country_name;
+  return !country || item.country_code === "IN" || country === item.canonical_name ? item.canonical_name : item.canonical_name + ", " + country;
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "Date not supplied";
   const parsed = new Date(value);
@@ -80,6 +92,7 @@ export default function Home() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [sort, setSort] = useState<Sort>("popularity");
   const [query, setQuery] = useState("");
+  const [region, setRegion] = useState<Region>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [adminChecked, setAdminChecked] = useState(false);
@@ -198,9 +211,9 @@ export default function Home() {
   const destinations = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     const found = (snapshot?.items || []).filter((item) =>
-      !needle ||
+      inRegion(item, region) && (!needle ||
       item.canonical_name.toLocaleLowerCase().includes(needle) ||
-      (item.country_name || "").toLocaleLowerCase().includes(needle)
+      (item.country_name || "").toLocaleLowerCase().includes(needle))
     );
     if (sort === "score") return found.sort((a, b) => (b.overview?.score.value ?? -1) - (a.overview?.score.value ?? -1));
     if (sort === "live") {
@@ -213,7 +226,7 @@ export default function Home() {
       return found.sort((a, b) => fare(a) === fare(b) ? 0 : fare(a) - fare(b));
     }
     return found;
-  }, [snapshot, query, sort, usual, month]);
+  }, [snapshot, query, region, sort, usual, month]);
 
   const reload = useCallback(() => load(sort), [load, sort]);
   // Fares on screen belong to the saved dates, so they say nothing about newly typed ones.
@@ -248,20 +261,23 @@ export default function Home() {
         <section className="panel">
           <div className="heading"><div><small>FROM BENGALURU · BLR</small><h2>Destination opportunities</h2></div><span>{destinations.length} shown</span></div>
           <p className="muted">{search ? <>Fares, scores and costs are for <b>{formatDate(search.outbound_date)} – {formatDate(search.return_date)}</b>, {search.adults} adult{search.adults === 1 ? "" : "s"}{search.children ? " and " + search.children + (search.children === 1 ? " child" : " children") : ""}.</> : "The lowest stored fare for each destination from Bengaluru. The administrator can choose dates to add live fares, scores and trip costs."}</p>
+          <div className="destination-nav" role="group" aria-label="India or abroad">
+            {REGIONS.map(([key, label]) => <button key={key} type="button" aria-pressed={region === key} className={region === key ? "active" : ""} onClick={() => setRegion(key)}>{label} <span>{(snapshot?.items || []).filter((item) => inRegion(item, key)).length}</span></button>)}
+          </div>
           <div className="actions">
-            <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" /></label>
+            <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" style={{ width: 150 }} /></label>
             <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}{month && <option value="usual">Usual fare in {monthName(month)}</option>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
           </div>
           {error && <div className="message error">{error}</div>}
           {loading && !snapshot && <div className="empty">Loading the latest destination snapshot…</div>}
-          {!loading && !error && destinations.length === 0 && <div className="empty">No destinations match your search.</div>}
+          {!loading && !error && destinations.length === 0 && <div className="empty">No destinations match your search{region === "all" ? "" : region === "india" ? " in India" : " abroad"}.</div>}
           <div className="cards">
             {destinations.map((destination) => (
               <article key={destination.id}>
                 {destination.image_url && <img className="destination-image" src={destination.image_url} alt={destination.canonical_name} loading="lazy" />}
                 {admin && <label className="resync-pick"><input type="checkbox" checked={picked.includes(destination.id)} disabled={!picked.includes(destination.id) && picked.length >= MAX_RESYNC} onChange={() => togglePick(destination.id)} /> Resync</label>}
-                <small>#{destination.popularity} · {destination.country_name || "DESTINATION"}{destination.destination_airport ? " · " + destination.destination_airport : ""}</small>
-                <h3>{destination.canonical_name}</h3>
+                <small>#{destination.popularity} · {destination.country_code === "IN" ? "India" : "Abroad"}{destination.destination_airport || destination.airport_codes?.[0] ? " · " + (destination.destination_airport || destination.airport_codes?.[0]) : ""}</small>
+                <h3>{placeName(destination)}</h3>
                 {search && destination.overview ? <>
                   <FareSummary fare={{ ...destination.overview.fare, other_dates_fare: null }} />
                   {destination.overview.deal && <p className="muted">{dealText(destination.overview.deal)}</p>}
