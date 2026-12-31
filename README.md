@@ -79,7 +79,7 @@ npm run preview
 npm run deploy
 ```
 
-See [frontend/README.md](frontend/README.md) for deployment details.
+See [frontend/README.md](frontend/README.md) for frontend setup and [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md) for the controlled staging deployment and release-verification procedure.
 
 ## API documentation
 
