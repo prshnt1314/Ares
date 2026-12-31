@@ -2,7 +2,7 @@ import json
 import unittest
 from types import SimpleNamespace
 
-from ares.providers.fast_flights import FastFlightsClient, FastFlightsProviderError
+from ares.providers.fast_flights import FastFlightsClient, FastFlightsProviderError, RobotCheckError
 
 
 def airport(code):
@@ -139,8 +139,11 @@ class FastFlightsProviderTests(unittest.TestCase):
         for html in ("<html>unusual traffic</html>", limited):
             with self.assertRaises(FastFlightsProviderError):
                 search(html)
-        with self.assertRaisesRegex(FastFlightsProviderError, 'title "Sorry", 0 KB, Google reports unusual traffic'):
-            search("<title>Sorry</title>unusual traffic")
+        for html in ("<title>Sorry</title>unusual traffic", "<title>Verifying...</title>"):
+            with self.assertRaisesRegex(RobotCheckError, "robot check.*page title"):
+                search(html)
+        with self.assertRaisesRegex(FastFlightsProviderError, "without flight data"):
+            search("<title>Other</title>")
         with self.assertRaisesRegex(FastFlightsProviderError, r"without flight results; .*\d data parts"):
             search(limited)
         self.assertEqual(list(search(page())), [])
