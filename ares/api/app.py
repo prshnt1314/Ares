@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request, Response
 from pydantic import BaseModel, Field
 from ares.sync import SyncManager
+from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import load_destination_catalog
 from ares.identity import normalize_name
 from ares.database import connect_database, execute_script, is_remote_database, database_target_from_env
@@ -278,6 +279,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             return {"destinations_processed":len(scores),"destinations_scored":sum(x.desirability_score is not None for x in scores),"score_version":version}
         handlers["scoring"] = score_handler
     app.state.sync_manager = SyncManager(db_path, handlers=handlers, max_workers=int(os.getenv("ARES_SYNC_WORKERS", "1")))
+    app.state.global_fare_refresh_manager = GlobalFareRefreshManager(db_path)
 
     def _session_hash(session_id: str) -> str:
         return hashlib.sha256(session_id.encode("utf-8")).hexdigest()
@@ -780,6 +782,32 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 "price_semantics": "Lowest positive cached fare observed for this route; not a live quote or guaranteed availability. Departure and return dates are the dates attached to that observation.",
                 "items": rows,
             }
+
+    @app.post("/api/global-fare-refresh", status_code=202)
+    def start_global_fare_refresh(_auth: bool = Depends(require_sync_auth)):
+        """Queue the BLR global fare-cache refresh; no trip is created or required."""
+        try:
+            job_id = app.state.global_fare_refresh_manager.enqueue()
+        except RuntimeError as exc:
+            message = str(exc)
+            if message.startswith("global_fare_refresh_already_active:"):
+                active_id = message.split(":", 1)[1]
+                raise HTTPException(409, "A global fare refresh is already queued or running",
+                                    headers={"X-Active-Fare-Refresh-Job": active_id})
+            raise HTTPException(503, message)
+        return {"job_id": job_id, "origin_airport": "BLR", "status": "queued",
+                "status_url": f"/api/global-fare-refresh/{job_id}"}
+
+    @app.get("/api/global-fare-refresh/latest")
+    def latest_global_fare_refresh(_auth: bool = Depends(require_sync_auth)):
+        return {"job": app.state.global_fare_refresh_manager.latest()}
+
+    @app.get("/api/global-fare-refresh/{job_id}")
+    def get_global_fare_refresh(job_id: str, _auth: bool = Depends(require_sync_auth)):
+        job = app.state.global_fare_refresh_manager.get(job_id)
+        if not job:
+            raise HTTPException(404, "Global fare refresh job not found")
+        return job
 
     @app.get("/api/destinations/{destination_id}")
     def destination_detail(destination_id: str):
@@ -1585,6 +1613,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
     @app.on_event("shutdown")
     def shutdown_sync_manager():
         app.state.sync_manager.shutdown(wait=True)
+        app.state.global_fare_refresh_manager.shutdown(wait=True)
 
     return app
 
