@@ -52,6 +52,10 @@ class ApiTests(unittest.TestCase):
              trip_duration_days,trip_class,price,currency,stops,provider_agent,found_at,retrieved_at,actual,source_payload_json)
             VALUES ('fare_2','test','BLR','DPS','dest_bali','2027-03-10','2027-03-17',7,0,22000,'INR',0,
                     'Test Airline','2026-12-30T11:00:00+00:00','2026-12-31T01:00:00+00:00',0,'{}')""")
+        c.execute("""INSERT INTO destination
+            (id,canonical_name,country_name,country_code,latitude,longitude,airport_codes_json,created_at,updated_at)
+            VALUES ('dest_bali_alt','South Bali','Indonesia','ID',-8.7,115.1,'["DPS"]','2026-12-31','2026-12-31')""")
+        c.execute("INSERT INTO cached_fare_destination_map (fare_observation_id,destination_id) VALUES ('fare_1','dest_bali_alt')")
         c.commit(); c.close()
         response=self.client.get('/api/discover')
         self.assertEqual(response.status_code,200,response.text)
@@ -63,6 +67,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(body['items'][0]['observation_count'],2)
         self.assertEqual(body['items'][0]['observed_departure_date'],'2027-02-10')
         self.assertEqual(body['items'][0]['fare_currency'],'INR')
+        mapped = next(item for item in body['items'] if item['id']=='dest_bali_alt')
+        self.assertEqual(mapped['lowest_observed_price'],18500)
+        self.assertEqual(mapped['destination_airport'],'DPS')
 
     def test_global_fare_refresh_api_is_trip_independent_and_admin_protected(self):
         import sqlite3
