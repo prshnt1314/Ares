@@ -89,11 +89,24 @@ class ApiTests(unittest.TestCase):
                  trip_duration_days,trip_class,price,currency,found_at,retrieved_at,source_payload_json)
                 VALUES(?, 'test','BLR','DPS','dest_bali',?,?,?,?,?,'INR',?,?, '{}')""",
                 (fare_id,depart,returned,duration,trip_class,price,found,retrieved))
+        import hashlib, json
+        request_params = {"currency":"inr","market":"in","trip_duration":7,
+                          "trip_class":0,"period_type":"year","one_way":False}
+        signature = hashlib.sha256(json.dumps(request_params, sort_keys=True).encode()).hexdigest()
+        # A newer scan for a different trip duration must not be surfaced.
         c.execute("""INSERT INTO fare_route_coverage
             (id,provider,origin_airport,destination_airport,request_signature,status,attempted_at,
              succeeded_at,provider_row_count,request_params_json)
-            VALUES('coverage_1','test','BLR','DPS','sig','success_with_rows',
-                   '2026-12-31T02:00:00+00:00','2026-12-31T02:00:00+00:00',3,'{}')""")
+            VALUES('coverage_wrong','Travelpayouts Aviasales Data API','BLR','DPS','other',
+                   'success_empty','2026-12-31T04:00:00+00:00',
+                   '2026-12-31T04:00:00+00:00',0,'{}')""")
+        c.execute("""INSERT INTO fare_route_coverage
+            (id,provider,origin_airport,destination_airport,request_signature,status,attempted_at,
+             succeeded_at,provider_row_count,request_params_json)
+            VALUES('coverage_1','Travelpayouts Aviasales Data API','BLR','DPS',?,
+                   'success_with_rows','2026-12-31T02:00:00+00:00',
+                   '2026-12-31T02:00:00+00:00',3,?)""",
+            (signature, json.dumps(request_params, sort_keys=True)))
         c.commit(); c.close()
 
         response=self.client.get(
