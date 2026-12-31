@@ -88,8 +88,8 @@ class VisaSourceCaptureApiTests(unittest.TestCase):
         self.trip = "trip-source"
         with sqlite3.connect(self.db) as conn:
             conn.execute("""INSERT INTO trip_search
-                (id,origin_airport,outbound_date,return_date,currency,adults,children,created_at)
-                VALUES(?, 'BLR','2027-02-01','2027-02-08','INR',2,0,'now')""", (self.trip,))
+                (id,origin_airport,outbound_date,return_date,currency,created_at)
+                VALUES(?, 'BLR','2027-02-01','2027-02-08','INR','now')""", (self.trip,))
             conn.execute("""INSERT INTO destination
                 (id,canonical_name,country_name,created_at,updated_at)
                 VALUES('source-destination','Bangkok','Thailand','now','now')""")
