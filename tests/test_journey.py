@@ -44,6 +44,17 @@ class JourneyAssessmentTests(unittest.TestCase):
         self.assertIsNone(result["usable_destination_window_hours"])
         self.assertEqual(result["warnings"][0]["code"], "return_leg_missing")
 
+    def test_missing_duration_on_any_leg_does_not_understate_journey(self):
+        result = assess_usable_time([
+            {"leg_type":"outbound","leg_order":1,"departure_at":"2027-04-12T08:00:00+05:30",
+             "arrival_at":"2027-04-12T12:00:00+05:30","duration_minutes":180},
+            {"leg_type":"outbound","leg_order":2,"departure_at":"2027-04-12T14:00:00+05:30",
+             "arrival_at":"2027-04-12T18:00:00+05:30","duration_minutes":None},
+        ])
+        self.assertIsNone(result["outbound_journey_minutes"])
+        self.assertEqual(result["outbound_elapsed_minutes"], 600)
+        self.assertIsNone(result["outbound_connection_minutes"])
+
     def test_no_legs_is_unknown(self):
         result = assess_usable_time([])
         self.assertEqual(result["journey_time_status"], "unknown")
