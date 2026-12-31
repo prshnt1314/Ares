@@ -105,7 +105,7 @@ export default function LiveSearch({ search, dates, picked, canPickMore, onPickM
   const problems = job?.summary?.provider_warnings || [];
   return <div className="live-search">
     <h3>Live fares from Google Flights</h3>
-    <p className="muted">Choose dates and travellers, tick up to {MAX_RESYNC} destinations below, then press Resync. Each search takes a few seconds.</p>
+    <p className="muted">Choose dates and travellers, tick up to {MAX_RESYNC} destinations above, then press Resync. Each search takes a few seconds.</p>
     {enabled === false && <p className="message error">Live search is off. Set <code>ARES_FAST_FLIGHTS_ENABLED=true</code> on the backend to use Resync.</p>}
     <div className="tripform">
       <label>Departure<input type="date" value={form.outbound_date} min={inDays(0)} onChange={event => setForm({ ...form, outbound_date: event.target.value })} /></label>

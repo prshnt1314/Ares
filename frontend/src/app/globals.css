@@ -109,3 +109,4 @@
 @media(max-width:650px){.rail{flex-wrap:wrap;gap:8px}.rail nav{flex-wrap:wrap;min-width:0}}
 .fold{margin-top:18px}.fold summary{cursor:pointer;font-weight:700;font-size:14px}.fold[open] summary{margin-bottom:12px}.live-search{margin-bottom:22px}.season{margin-top:12px}
 .cards article>.resync-pick{display:flex;width:fit-content;margin-bottom:8px}.season th,.season td{padding-left:6px;padding-right:6px}
+.jump-resync{display:block;position:sticky;bottom:16px;z-index:5;margin:14px 0 0 auto;box-shadow:0 6px 20px #183b4940}

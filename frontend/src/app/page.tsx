@@ -227,7 +227,7 @@ export default function Home() {
     try {
       await api("/api/trips/" + search?.trip_id + "/feedback", "POST", { destination_id: id, feedback_type: type });
       await reload();
-    } catch (err) { setAdminError((err as Error).message); }
+    } catch (err) { setError((err as Error).message); }
   };
 
   return (
@@ -245,60 +245,14 @@ export default function Home() {
 
         {usual && <UsualFares months={months} month={month} onMonth={setUsualMonth} travellers={travellers} onTravellers={setTravellers} />}
 
-        <section className="panel admin-panel">
-          <div className="heading"><div><small>UPDATE FARES</small><h2>Resync</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
-          {!adminChecked ? <p className="muted">Checking administrator session…</p> : admin ? (
-            <>
-              {snapshot && <LiveSearch search={search} dates={chosenDates} picked={snapshot.items.filter((item) => picked.includes(item.id))}
-                canPickMore={(sameDates) => picked.length < MAX_RESYNC && unpicked(sameDates).length > 0}
-                onPickMore={(sameDates) => setPicked((old) => [...old, ...unpicked(sameDates).map((item) => item.id)].slice(0, MAX_RESYNC))}
-                onRemove={togglePick} onClear={() => setPicked([])} onChanged={reload} />}
-              <h3>Cached fares for browsing</h3>
-              <p className="muted">Loads recent fares that other people found, for all destinations and many dates. It does not search Google Flights.</p>
-              <div className="actions">
-                <button onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
-                  {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh cached fares"}
-                </button>
-                <button onClick={signOut}>Sign out</button>
-              </div>
-              {refreshJob && <div className="refresh-status"><b>{refreshJob.status.replaceAll("_", " ")}</b><p className="muted">{refreshJob.progress_message || "No progress details"}</p>{refreshJob.error_message && <p className="message error">{refreshJob.error_message}</p>}{refreshJob.summary && <small>{refreshJob.summary.routes_fetched ?? 0} routes · {refreshJob.summary.observations_inserted ?? 0} observations inserted · {(refreshJob.summary.errors || []).length} route errors</small>}</div>}
-              <TravelSettings onSaved={reload} />
-            </>
-          ) : (
-            <form className="admin-login" onSubmit={signIn}>
-              <label>Admin username<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required /></label>
-              <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
-              <button className="primary" type="submit">Sign in to Resync</button>
-              <small>Administrator authentication is required to trigger provider requests.</small>
-            </form>
-          )}
-          {adminError && <div className="message error">{adminError}</div>}
-        </section>
-
         <section className="panel">
-          <div className="heading">
-            <div><small>GLOBAL DESTINATION SNAPSHOT</small><h2>Explore indicative airfares</h2></div>
-            <span>{snapshot?.total_destinations ?? "—"} destinations</span>
-          </div>
+          <div className="heading"><div><small>FROM BENGALURU · BLR</small><h2>Destination opportunities</h2></div><span>{destinations.length} shown</span></div>
           <p className="muted">{search ? <>Fares, scores and costs are for <b>{formatDate(search.outbound_date)} – {formatDate(search.return_date)}</b>, {search.adults} adult{search.adults === 1 ? "" : "s"}{search.children ? " and " + search.children + (search.children === 1 ? " child" : " children") : ""}.</> : "The lowest stored fare for each destination from Bengaluru. The administrator can choose dates to add live fares, scores and trip costs."}</p>
-          <div className="snapshot-stats">
-            <article><small>DESTINATIONS</small><strong>{snapshot?.total_destinations ?? "—"}</strong></article>
-            <article><small>WITH OBSERVED FARES</small><strong>{snapshot?.destinations_with_fares ?? "—"}</strong></article>
-            <article><small>WITHOUT FARE DATA</small><strong>{snapshot?.destinations_without_fares ?? "—"}</strong></article>
-          </div>
           <div className="actions">
             <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" /></label>
             <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}{month && <option value="usual">Usual fare in {monthName(month)}</option>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
-            <button onClick={() => void load(sort)} disabled={loading}>{loading ? "Loading…" : "Refresh snapshot"}</button>
           </div>
-          <p className="muted">Last data import: {formatTimestamp(snapshot?.last_refresh_at)}</p>
           {error && <div className="message error">{error}</div>}
-        </section>
-
-        <LongWeekends onUse={admin ? applyDates : undefined} />
-
-        <section className="panel">
-          <div className="heading"><div><small>FROM BENGALURU · BLR</small><h2>Destination opportunities</h2></div><span>{destinations.length} shown</span></div>
           {loading && !snapshot && <div className="empty">Loading the latest destination snapshot…</div>}
           {!loading && !error && destinations.length === 0 && <div className="empty">No destinations match your search.</div>}
           <div className="cards">
@@ -336,8 +290,58 @@ export default function Home() {
               </article>
             ))}
           </div>
+          {admin && picked.length > 0 && <button className="primary jump-resync" onClick={() => document.querySelector(".admin-panel")?.scrollIntoView({ behavior: "smooth" })}>Go to Resync ({picked.length} ticked)</button>}
           <p className="muted">Fares are what Ares last saw, not booking offers. Check the price with the airline before you decide.</p>
         </section>
+
+        <LongWeekends onUse={admin ? applyDates : undefined} />
+
+        <section className="panel">
+          <div className="heading">
+            <div><small>GLOBAL DESTINATION SNAPSHOT</small><h2>Fare data on this page</h2></div>
+            <span>{snapshot?.total_destinations ?? "—"} destinations</span>
+          </div>
+          <div className="snapshot-stats">
+            <article><small>DESTINATIONS</small><strong>{snapshot?.total_destinations ?? "—"}</strong></article>
+            <article><small>WITH OBSERVED FARES</small><strong>{snapshot?.destinations_with_fares ?? "—"}</strong></article>
+            <article><small>WITHOUT FARE DATA</small><strong>{snapshot?.destinations_without_fares ?? "—"}</strong></article>
+          </div>
+          <div className="actions">
+            <button onClick={() => void load(sort)} disabled={loading}>{loading ? "Loading…" : "Refresh snapshot"}</button>
+          </div>
+          <p className="muted">Last data import: {formatTimestamp(snapshot?.last_refresh_at)}</p>
+        </section>
+
+        <section className="panel admin-panel">
+          <div className="heading"><div><small>UPDATE FARES</small><h2>Resync</h2></div><span>{admin ? "Administrator" : "Protected"}</span></div>
+          {!adminChecked ? <p className="muted">Checking administrator session…</p> : admin ? (
+            <>
+              {snapshot && <LiveSearch search={search} dates={chosenDates} picked={snapshot.items.filter((item) => picked.includes(item.id))}
+                canPickMore={(sameDates) => picked.length < MAX_RESYNC && unpicked(sameDates).length > 0}
+                onPickMore={(sameDates) => setPicked((old) => [...old, ...unpicked(sameDates).map((item) => item.id)].slice(0, MAX_RESYNC))}
+                onRemove={togglePick} onClear={() => setPicked([])} onChanged={reload} />}
+              <h3>Cached fares for browsing</h3>
+              <p className="muted">Loads recent fares that other people found, for all destinations and many dates. It does not search Google Flights.</p>
+              <div className="actions">
+                <button onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
+                  {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh cached fares"}
+                </button>
+                <button onClick={signOut}>Sign out</button>
+              </div>
+              {refreshJob && <div className="refresh-status"><b>{refreshJob.status.replaceAll("_", " ")}</b><p className="muted">{refreshJob.progress_message || "No progress details"}</p>{refreshJob.error_message && <p className="message error">{refreshJob.error_message}</p>}{refreshJob.summary && <small>{refreshJob.summary.routes_fetched ?? 0} routes · {refreshJob.summary.observations_inserted ?? 0} observations inserted · {(refreshJob.summary.errors || []).length} route errors</small>}</div>}
+              <TravelSettings onSaved={reload} />
+            </>
+          ) : (
+            <form className="admin-login" onSubmit={signIn}>
+              <label>Admin username<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required /></label>
+              <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
+              <button className="primary" type="submit">Sign in to Resync</button>
+              <small>Administrator authentication is required to trigger provider requests.</small>
+            </form>
+          )}
+          {adminError && <div className="message error">{adminError}</div>}
+        </section>
+
         <footer>ARES · Global destination and fare intelligence · Origin fixed to BLR for Phase 1.</footer>
       </section>
     </main>
