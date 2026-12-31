@@ -130,6 +130,31 @@ class FastFlightsApiTests(unittest.TestCase):
         self.assertEqual(response.json()["result_count"], 0)
         self.assertIn("not guaranteed availability", response.json()["note"])
 
+    def test_under_two_child_requires_explicit_infant_seat_type(self):
+        trip_response = self.client.post("/api/trips", json={
+            "origin_airport": "BLR", "outbound_date": "2027-04-12",
+            "return_date": "2027-04-18", "currency": "INR",
+            "adults": 1, "children": 1, "child_ages": [1],
+        })
+        self.assertEqual(trip_response.status_code, 201, trip_response.text)
+        infant_trip = trip_response.json()["trip_id"]
+        with sqlite3.connect(self.db) as conn:
+            conn.execute("""INSERT INTO search_destination
+                (id,trip_search_id,destination_id,discovery_source)
+                VALUES('infant-sd',?,'live-destination','test')""", (infant_trip,))
+        missing_mode = self.client.post(
+            f"/api/trips/{infant_trip}/live-flights",
+            json={"destination_id":"live-destination"},
+        )
+        self.assertEqual(missing_mode.status_code, 422)
+        selected_mode = self.client.post(
+            f"/api/trips/{infant_trip}/live-flights",
+            json={"destination_id":"live-destination","infants_in_seat":1},
+        )
+        self.assertEqual(selected_mode.status_code, 200, selected_mode.text)
+        self.assertEqual(self.fake.kwargs["children"], 0)
+        self.assertEqual(self.fake.kwargs["infants_in_seat"], 1)
+
     def test_recent_search_is_rate_limited(self):
         first = self.client.post(
             f"/api/trips/{self.trip}/live-flights",
