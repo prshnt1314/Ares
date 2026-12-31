@@ -143,6 +143,14 @@ def connect_database(database: str | Path, timeout: int = 30):
         if not token:
             raise RuntimeError("TURSO_AUTH_TOKEN is required when ARES_DATABASE_URL is a remote URL")
         connection = turso_serverless.connect(value, auth_token=token)
+        try:
+            # SQLite-compatible databases do not guarantee foreign-key checks are
+            # enabled by default. This PRAGMA is connection-scoped, so set it on
+            # every remote connection before returning it to application code.
+            connection.execute("PRAGMA foreign_keys=ON")
+        except Exception:
+            connection.close()
+            raise
         return _TursoConnection(connection)
 
     conn = sqlite3.connect(value, timeout=timeout)
