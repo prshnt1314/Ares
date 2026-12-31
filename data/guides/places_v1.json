@@ -1,0 +1,356 @@
+{
+  "version": "1.0.0",
+  "guides": [
+    {
+      "place": "Bangkok",
+      "currency": "THB",
+      "checked_at": "2026-12-31",
+      "summary": "Easy with children if you slow down: one big sight in the morning, a mall or pool in the afternoon heat, and a carrier instead of a big stroller.",
+      "ratings": [
+        {
+          "key": "adults",
+          "label": "Comfort for adults",
+          "score": 4,
+          "why": "Cool trains, malls and food everywhere. Heat and traffic cost you energy.",
+          "sources": [
+            "kids",
+            "access"
+          ]
+        },
+        {
+          "key": "kids",
+          "label": "Comfort for kids",
+          "score": 4,
+          "why": "Plenty of indoor places, and pools for the afternoon. It is 32 to 35°C most of the year, so mornings and evenings are for outdoors.",
+          "sources": [
+            "kids"
+          ]
+        },
+        {
+          "key": "stroller",
+          "label": "Stroller",
+          "score": 2,
+          "why": "Pavements are broken or blocked in many areas, and temples have steps. Metro (MRT) stations have lifts, but Skytrain (BTS) stations often have one lift, at a single exit. Take a light folding stroller and a carrier.",
+          "sources": [
+            "access",
+            "kids",
+            "toddler"
+          ]
+        },
+        {
+          "key": "food",
+          "label": "Indian and vegetarian food",
+          "score": 5,
+          "why": "Pure vegetarian and Jain restaurants in Sukhumvit and Pratunam, and Little India at Pahurat.",
+          "sources": [
+            "veg"
+          ]
+        },
+        {
+          "key": "calm",
+          "label": "Freedom from hassle",
+          "score": 3,
+          "why": "Touts and taxi drivers without a meter are common near the big sights and nightlife. An app cab avoids most of it.",
+          "sources": [
+            "nz",
+            "scams"
+          ]
+        },
+        {
+          "key": "photos",
+          "label": "Photos and stories",
+          "score": 5,
+          "why": "Riverside temples, neon streets, rooftops and markets within one city.",
+          "sources": [
+            "klook",
+            "timeout"
+          ]
+        }
+      ],
+      "prices": [
+        {
+          "label": "Bottle of water, 1.5 litres",
+          "amount": 15,
+          "amount_to": null,
+          "per_person": false,
+          "note": null,
+          "sources": [
+            "citycost"
+          ]
+        },
+        {
+          "label": "Cappuccino",
+          "amount": 87,
+          "amount_to": null,
+          "per_person": true,
+          "note": null,
+          "sources": [
+            "citycost"
+          ]
+        },
+        {
+          "label": "Simple meal",
+          "amount": 97,
+          "amount_to": null,
+          "per_person": true,
+          "note": null,
+          "sources": [
+            "citycost"
+          ]
+        },
+        {
+          "label": "Dinner at a mid-range restaurant",
+          "amount": 594,
+          "amount_to": null,
+          "per_person": true,
+          "note": "Three courses. Half of the listed price for two.",
+          "sources": [
+            "citycost"
+          ]
+        },
+        {
+          "label": "Train ride",
+          "amount": 17,
+          "amount_to": 65,
+          "per_person": true,
+          "note": "Skytrain, by distance. Children under 90 cm ride free.",
+          "sources": [
+            "kids"
+          ]
+        },
+        {
+          "label": "Cab ride in the centre",
+          "amount": 35,
+          "amount_to": 200,
+          "per_person": false,
+          "note": "The meter starts at 35, and most central rides stay under 200.",
+          "sources": [
+            "scams"
+          ]
+        }
+      ],
+      "pace": {
+        "text": "One big sight a day, plus something easy nearby. With small children, plan outdoors from 8 to 11 AM and after 4:30 PM, and stay indoors in between.",
+        "sources": [
+          "kids"
+        ]
+      },
+      "things": [
+        {
+          "name": "Grand Palace and Wat Phra Kaew",
+          "cost": 500,
+          "cost_note": "per foreign visitor",
+          "tip": "Tickets are sold from 8:30 AM to 3:30 PM. No sleeveless tops, short skirts or shorts. Hot and hard work with toddlers.",
+          "kids": false,
+          "sources": [
+            "palace",
+            "kids"
+          ]
+        },
+        {
+          "name": "Wat Pho, the reclining Buddha",
+          "cost": 300,
+          "cost_note": "free under 120 cm",
+          "tip": "Broad paved courtyards, but shoes come off in the halls.",
+          "kids": true,
+          "sources": [
+            "fees",
+            "access"
+          ]
+        },
+        {
+          "name": "Wat Arun",
+          "cost": 200,
+          "cost_note": "per person",
+          "tip": "Cross by the public ferry from Tha Tien. With toddlers, seeing it from a river boat is easier.",
+          "kids": true,
+          "sources": [
+            "fees",
+            "timeout",
+            "kids"
+          ]
+        },
+        {
+          "name": "SEA LIFE Bangkok aquarium",
+          "cost": 799,
+          "cost_note": "child ticket online, 1,199 at the door",
+          "tip": "A good place for the hottest hours. Book online.",
+          "kids": true,
+          "sources": [
+            "kids"
+          ]
+        },
+        {
+          "name": "Safari World",
+          "cost": 780,
+          "cost_to": 1130,
+          "cost_note": "per person online",
+          "tip": "45 to 60 minutes by taxi, so it takes the day. It has animal shows, which some families prefer to avoid.",
+          "kids": true,
+          "sources": [
+            "kids"
+          ]
+        },
+        {
+          "name": "Lumphini Park",
+          "cost": 0,
+          "cost_note": "",
+          "tip": "Paddle boats and open space. Nicest from November to February.",
+          "kids": true,
+          "sources": [
+            "fees",
+            "toddler"
+          ]
+        }
+      ],
+      "photos": [
+        {
+          "name": "Wat Arun from the river",
+          "tip": "From a boat, with the Rama VIII Bridge on the same ride.",
+          "sources": [
+            "klook"
+          ]
+        },
+        {
+          "name": "Grand Palace on a sunny morning",
+          "tip": "The gold is at its best in full sun.",
+          "sources": [
+            "timeout"
+          ]
+        },
+        {
+          "name": "ICONSIAM riverside",
+          "tip": "The fountain show in front of the mall. Flat and easy with a stroller.",
+          "sources": [
+            "klook",
+            "access"
+          ]
+        },
+        {
+          "name": "Mahanakhon Skywalk",
+          "tip": "City view from the 74th floor. Needs a ticket.",
+          "sources": [
+            "klook"
+          ]
+        },
+        {
+          "name": "Maeklong Railway Market",
+          "tip": "About an hour away. A train runs through the stalls, so shoot before it passes.",
+          "sources": [
+            "klook",
+            "timeout"
+          ]
+        }
+      ],
+      "warnings": [
+        {
+          "level": "high",
+          "title": "\"The Grand Palace is closed today\"",
+          "what": "A friendly stranger offers another trip instead, which ends at a gem or tailor shop.",
+          "do": "Walk on to the ticket gate and check for yourself.",
+          "sources": [
+            "nz"
+          ]
+        },
+        {
+          "level": "high",
+          "title": "Cabs that refuse the meter",
+          "what": "Common near sights and nightlife, late at night and in rain. The flat price is usually higher.",
+          "do": "Say no and take the next cab, or book on Grab, which shows the price first.",
+          "sources": [
+            "scams"
+          ]
+        },
+        {
+          "level": "medium",
+          "title": "Very cheap tuk-tuk tours",
+          "what": "A city tour for 20 to 50 baht means shop stops, where the driver earns commission.",
+          "do": "Say \"no stops\" and agree the price first, or skip it.",
+          "sources": [
+            "scams",
+            "nz"
+          ]
+        },
+        {
+          "level": "medium",
+          "title": "Patpong \"free\" shows",
+          "what": "Touts promise cheap drinks, then the bill runs to thousands.",
+          "do": "Stay away.",
+          "sources": [
+            "nz"
+          ]
+        },
+        {
+          "level": "low",
+          "title": "Taxis rarely have child seats",
+          "what": "You are unlikely to find one on the street.",
+          "do": "Bring your own if you need one.",
+          "sources": [
+            "kids"
+          ]
+        }
+      ],
+      "help": "Tourist Police: 1155, day and night. Police emergency: 191.",
+      "help_sources": [
+        "scams"
+      ],
+      "sources": {
+        "citycost": {
+          "name": "CityCost, prices of 28 Dec 2026",
+          "url": "https://citycost.org/bangkok/",
+          "kind": "price site"
+        },
+        "palace": {
+          "name": "Grand Palace",
+          "url": "https://royalgrandpalace.th/en/visit/practical-information",
+          "kind": "official"
+        },
+        "fees": {
+          "name": "Your Thai Guide, entry fees (May 2026)",
+          "url": "https://yourthaiguide.com/bangkok-big-list-of-entry-fees",
+          "kind": "local guide"
+        },
+        "kids": {
+          "name": "OutThailand, Bangkok with kids (July 2026)",
+          "url": "https://outthailand.com/guide/bangkok-with-kids/",
+          "kind": "local guide"
+        },
+        "toddler": {
+          "name": "ToddlerTrip",
+          "url": "https://www.toddlertrip.com/destinations/bangkok",
+          "kind": "family guide"
+        },
+        "access": {
+          "name": "Bangkok Up, accessible Bangkok",
+          "url": "https://bangkokup.com/accessible-bangkok",
+          "kind": "local guide"
+        },
+        "nz": {
+          "name": "New Zealand Embassy, scams in Thailand",
+          "url": "https://mfat.govt.nz/en/countries-and-regions/asia/thailand/new-zealand-embassy/living-in-thailand/scams-in-thailand",
+          "kind": "official"
+        },
+        "scams": {
+          "name": "Thailand Insider Guide, scams (2026)",
+          "url": "https://thailandinsiderguide.com/en/travel-essentials/scams-in-thailand/",
+          "kind": "local guide"
+        },
+        "veg": {
+          "name": "HappyFares, vegetarian and Jain food (June 2026)",
+          "url": "https://www.happyfares.in/vegetarian-jain-food/bangkok",
+          "kind": "travel site"
+        },
+        "klook": {
+          "name": "Klook, photo spots",
+          "url": "https://www.klook.com/blog/bangkok-photo-spots/",
+          "kind": "travel site"
+        },
+        "timeout": {
+          "name": "Time Out, places to Instagram",
+          "url": "https://www.timeout.com/bangkok/things-to-do/best-places-to-instagram-in-bangkok",
+          "kind": "magazine"
+        }
+      }
+    }
+  ]
+}

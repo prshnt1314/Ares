@@ -7,6 +7,7 @@ import VisaAnswer, { type VisaTableAnswer } from "./VisaAnswer";
 import { api } from "./api";
 import LiveSearch, { MAX_RESYNC, type Dates, type Search } from "./LiveSearch";
 import LongWeekends from "./LongWeekends";
+import PlaceGuide from "./PlaceGuide";
 import SeasonGuide from "./SeasonGuide";
 import TravelSettings from "./TravelSettings";
 import UsualFares, { monthName, type UsualFareData } from "./usualFares";
@@ -32,6 +33,7 @@ type Destination = {
   observation_count: number;
   latest_retrieved_at?: string | null;
   has_observed_fare: boolean;
+  has_guide?: boolean;
   visa?: VisaTableAnswer | null;
   overview?: Overview | null;
 };
@@ -72,6 +74,13 @@ function placeName(item: Destination) {
   return !country || item.country_code === "IN" || country === item.canonical_name ? item.canonical_name : item.canonical_name + ", " + country;
 }
 
+// Opens the live fares on Google. The number of travellers is chosen there.
+function googleFlights(item: Destination, search: Search | null) {
+  const to = item.destination_airport || item.airport_codes?.[0] || item.canonical_name;
+  const dates = search ? " on " + search.outbound_date + " through " + search.return_date : "";
+  return "https://www.google.com/travel/flights?curr=INR&q=" + encodeURIComponent("Flights to " + to + " from BLR" + dates);
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "Date not supplied";
   const parsed = new Date(value);
@@ -104,6 +113,7 @@ export default function Home() {
   const [refreshBusy, setRefreshBusy] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [chosenDates, setChosenDates] = useState<Dates | null>(null);
+  const [guideOpen, setGuideOpen] = useState<string | null>(null);
   const [season, setSeason] = useState<string | null>(null);
   const [calendarDestination, setCalendarDestination] = useState<string | null>(null);
 
@@ -256,7 +266,7 @@ export default function Home() {
           <span className="pill good">BLR · INR</span>
         </header>
 
-        {usual && <UsualFares months={months} month={month} onMonth={setUsualMonth} travellers={travellers} onTravellers={setTravellers} />}
+        {months.length > 0 && <UsualFares months={months} month={month} onMonth={setUsualMonth} travellers={travellers} onTravellers={setTravellers} />}
 
         <section className="panel">
           <div className="heading"><div><small>FROM BENGALURU · BLR</small><h2>Destination opportunities</h2></div><span>{destinations.length} shown</span></div>
@@ -293,14 +303,17 @@ export default function Home() {
                 ) : (
                   <><div className="fare unavailable">No fare observed yet</div><p className="muted">ARES has no qualifying cached fare for this destination from BLR. This does not mean flights are unavailable.</p></>
                 )}
-                {month && (usual?.items[destination.id]?.[month]
-                  ? <p className="usual-fare">Usual fare in {monthName(month)}: <b>about {formatPrice(usual.items[destination.id][month].average * travellers)}</b> for {travellers === 1 ? "one adult" : travellers + " travellers"}</p>
-                  : <p className="muted">Usual fare in {monthName(month)}: no recent sample</p>)}
+                {month && usual?.items[destination.id]?.[month] && <p className="usual-fare">Usual fare in {monthName(month)}: <b>about {formatPrice(usual.items[destination.id][month].average * travellers)}</b> for {travellers === 1 ? "one adult" : travellers + " travellers"}</p>}
                 <VisaAnswer answer={search && destination.overview ? destination.overview.visa : destination.visa} />
                 {search && destination.overview && <ScoreAndCost overview={destination.overview} />}
                 {admin && search && <div className="feedback-actions"><button onClick={() => void feedback(destination.id, "interested")}>Interested</button><button onClick={() => void feedback(destination.id, "not_interested")}>Not interested</button></div>}
-                <button className="calendar-toggle" onClick={() => setSeason(season === destination.id ? null : destination.id)}>{season === destination.id ? "Hide best months" : "Best months"}</button>{" "}
+                <div className="card-actions">
+                {destination.has_guide && <button className="calendar-toggle guide-toggle" onClick={() => setGuideOpen(guideOpen === destination.id ? null : destination.id)}>{guideOpen === destination.id ? "Hide place guide" : "Place guide"}</button>}
+                <a className="calendar-toggle" href={googleFlights(destination, search)} target="_blank" rel="noreferrer">Google Flights ↗</a>
+                <button className="calendar-toggle" onClick={() => setSeason(season === destination.id ? null : destination.id)}>{season === destination.id ? "Hide best months" : "Best months"}</button>
                 <button className="calendar-toggle" onClick={() => setCalendarDestination(calendarDestination === destination.id ? null : destination.id)}>{calendarDestination === destination.id ? "Hide fare calendar" : "View fare calendar"}</button>
+                </div>
+                {guideOpen === destination.id && <PlaceGuide destinationId={destination.id} travellers={travellers} />}
                 {season === destination.id && <SeasonGuide destinationId={destination.id} fares={usual?.items[destination.id]} />}
                 {calendarDestination === destination.id && <FareCalendar destinationId={destination.id} destinationName={destination.canonical_name} />}
               </article>

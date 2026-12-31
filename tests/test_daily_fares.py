@@ -105,6 +105,21 @@ class DailyFaresTests(unittest.TestCase):
         self.assertIn("Added 1 new destinations.", printed)
         self.assertEqual((code, google.asked), (0, ["GOI", "DXB"]))
 
+    def test_places_marked_interested_are_the_only_ones_searched(self):
+        self.save_dates()
+        body = self.site.get("/api/discover").json()
+        conn = connect_database(self.db)
+        trip = conn.execute("SELECT id FROM trip_search WHERE status='discover'").fetchone()["id"]
+        conn.close()
+        ids = {item["canonical_name"]: item["id"] for item in body["items"]}
+        for name, mark in (("Tokyo", "interested"), ("Goa", "interested"), ("Dubai", "interested"), ("Dubai", "not_interested")):
+            answer = self.site.post(f"/api/trips/{trip}/feedback", auth=("admin", "secret"),
+                                    json={"destination_id": ids[name], "feedback_type": mark})
+            self.assertEqual(answer.status_code, 201, answer.text)
+        google = FakeGoogle()
+        self.run_script(google)
+        self.assertEqual(google.asked, ["GOI", "HND"])
+
     def test_total_failure_is_reported_and_dates_are_required(self):
         google = FakeGoogle()
         self.assertIn("Save dates only", self.run_script(google)[1])

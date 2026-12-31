@@ -80,6 +80,17 @@ test("India and abroad can be shown apart, and Indian places carry no visa line"
   await expect(cards).toHaveCount(places.length);
 });
 
+test("A place guide shows ratings, warnings and prices, and cards open Google Flights", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator(".cards article").filter({ has: page.getByRole("heading", { name: "Bangkok, Thailand" }) });
+  await expect(card.getByRole("link", { name: /Google Flights/ })).toHaveAttribute("href", /google\.com\/travel\/flights.*BKK/);
+  await card.getByRole("button", { name: "Place guide" }).click();
+  await expect(card.getByText("Stroller", { exact: true })).toBeVisible();
+  await expect(card.getByText(/Cabs that refuse the meter/)).toBeVisible();
+  await expect(card.getByRole("row", { name: /Bottle of water/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Place guide" })).toHaveCount(1);
+});
+
 test("The trip planner is hidden", async ({ page }) => {
   await page.goto("/legacy");
   await expect(page).toHaveURL("http://127.0.0.1:3000/");

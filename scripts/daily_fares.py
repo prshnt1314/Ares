@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Search live Google Flights fares from your own computer and save them to the Ares database.
 
-    python scripts/daily_fares.py            all destinations, most favoured first
+    python scripts/daily_fares.py            the places marked "Interested" on Discover,
+                                             or the 10 most favoured if there are none
     python scripts/daily_fares.py --limit 2  a quick first try
 
-It first searches the dates and travellers saved on Discover. Then it takes the
-next 50 samples for the usual fare per month: one adult, one round trip
-per destination in each coming month, on random dates. All months are covered after
-about 11 daily runs, and each month gets a new trip every 30 days. Google does not answer these
+It searches the dates and travellers saved on Discover. With --samples 20 it also
+takes 20 samples for the usual fare per month: one adult, one round trip per
+destination in each coming month, on random dates. Google does not answer these
 searches from the Render server, so they run where fast-flights works. Put
 ARES_DATABASE_URL and TURSO_AUTH_TOKEN (the values Render has) in a file named
 .env in the repository folder. Each fare is saved as soon as it is found, and a
@@ -35,7 +35,7 @@ from ares.resync import build_resync_handlers  # noqa: E402
 from ares.sync_handlers import build_default_sync_handlers  # noqa: E402
 
 FRESH_HOURS = 12
-DAILY_SAMPLES = 50
+DAILY_PLACES = 10
 PAUSE_SECONDS = 30.0
 
 
@@ -66,12 +66,21 @@ def plan(conn, limit: int | None = None, search_again: bool = False) -> tuple[Tr
     for item in fares.destinations:
         if item["id"] in ranks and item["airport_codes"]:
             chosen.setdefault(ranks[item["id"]], item["id"])
-    ids = [chosen[rank] for rank in sorted(chosen)][:limit]
+    marked = shortlist(conn, fares.trip["id"])
+    ids = [chosen[rank] for rank in sorted(chosen) if not marked or chosen[rank] in marked][:limit]
     since = (datetime.now(timezone.utc) - timedelta(hours=FRESH_HOURS)).isoformat()
     recent = set() if search_again else {r["destination_id"] for r in conn.execute(
         "SELECT destination_id FROM flight_search WHERE trip_search_id=? AND searched_at>=? AND travel_class=?",
         (fares.trip["id"], since, fares.travel_class)).fetchall()}
     return fares, [did for did in ids if did not in recent], sum(did in recent for did in ids)
+
+
+def shortlist(conn, trip_id: str) -> set[str]:
+    """Places whose latest mark on Discover is "Interested"."""
+    latest = {row["destination_id"]: row["feedback_type"] for row in conn.execute(
+        """SELECT destination_id,feedback_type FROM trip_feedback WHERE trip_search_id=?
+           AND feedback_type IN ('interested','not_interested') ORDER BY created_at""", (trip_id,)).fetchall()}
+    return {did for did, mark in latest.items() if mark == "interested"}
 
 
 def link(conn, trip_id: str, ids: list[str]) -> None:
@@ -150,7 +159,7 @@ def add_new_places(database: str) -> None:
         print(f"Added {added} new destinations.")
 
 
-def run(database: str, limit: int | None = None, search_again: bool = False, samples: int = DAILY_SAMPLES,
+def run(database: str, limit: int | None = None, search_again: bool = False, samples: int = 0,
         pause: float = PAUSE_SECONDS, client=None, enrich=None) -> int:
     add_new_places(database)
     try:
@@ -166,14 +175,12 @@ def run(database: str, limit: int | None = None, search_again: bool = False, sam
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Save live Google Flights fares to the Ares database.")
-    parser.add_argument("--limit", type=int, help="search only the first N destinations")
+    parser.add_argument("--limit", type=int, default=DAILY_PLACES, help="search at most N destinations (normally %(default)s)")
     parser.add_argument("--again", action="store_true", help=f"also search destinations done in the last {FRESH_HOURS} hours")
     parser.add_argument("--local", metavar="FILE", help="save to this SQLite file instead of the live database")
-    parser.add_argument("--samples", type=int, help=f"how many monthly samples to take, 0 for none "
-                        f"(normally {DAILY_SAMPLES}, or the same as --limit)")
+    parser.add_argument("--samples", type=int, default=0, help="how many monthly fare samples to take as well (normally none)")
     parser.add_argument("--pause", type=float, default=PAUSE_SECONDS, help="seconds between searches (normally %(default)g, at least 10)")
     args = parser.parse_args()
-    samples = args.samples if args.samples is not None else args.limit or DAILY_SAMPLES
     load_env(ROOT / ".env")
     if args.local and not Path(args.local).exists():
         raise SystemExit(f"No database file at {args.local}")
@@ -181,7 +188,7 @@ def main() -> int:
     if not database or not (args.local or os.getenv("TURSO_AUTH_TOKEN", "").strip()):
         raise SystemExit(f"Add ARES_DATABASE_URL and TURSO_AUTH_TOKEN to {ROOT / '.env'}, with the values Render has.")
     print("Saving to " + ("the local file " + args.local if args.local else "the live Ares database"))
-    return run(database, args.limit, args.again, max(0, samples), max(10.0, args.pause))
+    return run(database, args.limit, args.again, max(0, args.samples), max(10.0, args.pause))
 
 
 if __name__ == "__main__":
