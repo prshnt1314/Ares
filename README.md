@@ -110,6 +110,20 @@ GitHub Actions validates Python 3.11/3.12 and builds the frontend. Automated pro
 
 The legacy trip workspace now includes the F4 cost planner and F5 journey-evidence review at `/legacy` after an administrator signs in and loads a trip. The cost planner records full-party destination costs, evidence status and source metadata, and displays mandatory and all-in rollups separately. The journey panel surfaces stored itinerary baggage evidence, connection-friction fields, layovers, airport changes and leg schedules. Provider claims are not independently verified, and missing baggage/connection data remains unknown. F5 currently improves review and presentation of evidence already persisted in `flight_itinerary` and `flight_leg`; it does not create new provider coverage or infer missing self-transfer, baggage or overnight details.
 
+## Phase 2 F6 — usable holiday time and journey burden
+
+The legacy trip workspace now extends the F5 journey-evidence review with F6 usable-time metrics. The existing `GET /api/trips/{trip_id}/usable-time` endpoint reports outbound and return provider-reported leg duration separately, elapsed journey time when explicit-offset timestamps exist, derived connection time, and the elapsed destination window. It also surfaces late-night timestamp warnings for operator review. The destination window is elapsed time between outbound arrival and return departure; it is not sightseeing time.
+
+Trusted provider adapters can persist the complete currently known leg set through the protected endpoint:
+
+```http
+PUT /api/trips/{trip_id}/itineraries/{itinerary_id}/legs
+```
+
+The request carries `legs[]` with `leg_type` (`outbound` or `return`), `leg_order`, airport codes, departure/arrival timestamps, provider-reported duration, optional segment details and optional `source_observation_id`. The endpoint replaces the itinerary's leg set atomically, verifies itinerary ownership, validates ISO-8601 timestamps and rejects duplicate direction/order pairs. Provider adapters must submit the complete currently known set rather than a partial patch. Source observation references preserve provenance when supplied.
+
+F6 deliberately does not manufacture a return schedule from cached fare rows. A missing return leg remains missing, and a journey assessment remains partial. Naive local timestamps are retained but are not converted or used to calculate elapsed time; a complete elapsed journey and destination window require explicit UTC offsets. Connection time is calculated as elapsed journey time less provider-reported leg durations and is withheld if the arithmetic is inconsistent. Late-night flags use the displayed timestamp clock and are prompts to verify airport-local time, not timezone conversion or ground-transport availability.
+
 ## Product delivery status
 
 The repository contains implementation work across the PRD phases, but feature presence is distinct from release acceptance. Phase 0 is complete. Phase 1 implementation and disposable-backend browser smoke coverage are merged; live Turso, controlled provider, production configuration and staging deployment gates remain. Phase 2 true-cost/deal capabilities retain documented evidence and provider limitations; do not interpret them as a complete all-in trip budget.
