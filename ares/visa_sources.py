@@ -74,7 +74,7 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
 
 def _allowed_host(host: str, allowed_hosts: set[str]) -> bool:
-    return any(host == allowed or host.endswith("." + allowed) for allowed in allowed_hosts)
+    return host in allowed_hosts
 
 
 def _public_address(host: str, resolver=socket.getaddrinfo) -> str:
