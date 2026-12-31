@@ -227,7 +227,7 @@ Content-Type: application/json
 }
 ```
 
-The caller must have an administrator session. A destination must belong to the trip and have a mapped primary airport. The package supports at most nine passengers; ARES rejects larger parties rather than silently changing the passenger mix. A destination can be searched once per minute, and only one live Google Flights request is allowed at a time per backend process. Search calls and failures are recorded in `api_call_log`; successful responses are retained in `source_observation`, `flight_search`, `flight_itinerary` and `flight_leg`.
+The caller must have an administrator session. A destination must belong to the trip and have a mapped primary airport. The package supports at most nine passengers; ARES rejects larger parties rather than silently changing the passenger mix. For travellers under age 2, the operator must explicitly classify each infant as travelling in their own seat or on an adult's lap; ARES never guesses this from age alone. A destination can be searched once per minute, and only one live Google Flights request is allowed at a time per backend process. Search calls and failures are recorded in `api_call_log`; successful responses are retained in `source_observation`, `flight_search`, `flight_itinerary` and `flight_leg`.
 
 Important data limitations:
 - This is scraped Google Flights data, not an official Google or airline API. Requests can be blocked, challenged, rate-limited or broken by upstream page changes. A provider error is not evidence that no flights exist.
