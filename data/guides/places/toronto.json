@@ -241,9 +241,9 @@
     },
     {
       "level": "high",
-      "title": "Fake eTA websites",
-      "what": "They charge 89 to 120 dollars for a permit that costs 7.",
-      "do": "Apply only at canada.ca/eta.",
+      "title": "Fake travel permit websites",
+      "what": "They charge 89 to 120 dollars for an eTA permit that costs 7.",
+      "do": "Apply only on canada.ca, and check there which permit or visa you need.",
       "sources": [
         "sc"
       ]

@@ -33,10 +33,10 @@
     {
       "key": "food",
       "label": "Vegetarian food",
-      "score": null,
-      "why": "No vegetarian source checked yet. Local menus lean to fish and beef.",
+      "score": 4,
+      "why": "Pure vegetarian places such as Saravana Bhavan, Brindhavan and Gokul Oottupura. Dishes cost about ₹29 to ₹192.",
       "sources": [
-        "guide"
+        "veg"
       ]
     },
     {
@@ -270,6 +270,11 @@
       "name": "Tabiji, scams (2026)",
       "url": "https://tabiji.ai/scams/mumbai/",
       "kind": "travel site"
+    },
+    "veg": {
+      "name": "ThreeBestRated, vegetarian restaurants in Kochi",
+      "url": "https://threebestrated.in/pure-vegetarian-restuarants-in-kochi-kl",
+      "kind": "review site"
     }
   }
 }

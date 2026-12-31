@@ -52,9 +52,11 @@
     {
       "key": "photos",
       "label": "Photos and stories",
-      "score": null,
-      "why": "No photo guide checked yet.",
-      "sources": []
+      "score": 5,
+      "why": "Lucky-cat temple, mirrored entrances, lantern alleys and rooftop views.",
+      "sources": [
+        "spots"
+      ]
     }
   ],
   "prices": [
@@ -189,6 +191,27 @@
   ],
   "photos": [
     {
+      "name": "Gotokuji Temple",
+      "tip": "Thousands of waving lucky cats.",
+      "sources": [
+        "spots"
+      ]
+    },
+    {
+      "name": "Shibuya Sky",
+      "tip": "From the Sky Edge corner.",
+      "sources": [
+        "spots"
+      ]
+    },
+    {
+      "name": "Omoide Yokocho",
+      "tip": "In the evening, when the lanterns are lit.",
+      "sources": [
+        "spots"
+      ]
+    },
+    {
       "name": "Senso-ji",
       "tip": "The temple and its lanes. Entry is free.",
       "sources": [
@@ -198,13 +221,6 @@
     {
       "name": "Shinjuku Gyoen",
       "tip": "Open on Mondays too in cherry blossom season.",
-      "sources": [
-        "st"
-      ]
-    },
-    {
-      "name": "Skytree",
-      "tip": "The city from above. Needs a ticket.",
       "sources": [
         "st"
       ]
@@ -280,6 +296,11 @@
     "veg": {
       "name": "HappyFares, vegetarian and Jain food (2026)",
       "url": "https://www.happyfares.in/vegetarian-jain-food/tokyo",
+      "kind": "travel site"
+    },
+    "spots": {
+      "name": "Time Out Tokyo, photo spots",
+      "url": "https://www.timeout.com/tokyo/things-to-do/the-top-10-places-to-instagram-in-tokyo",
       "kind": "travel site"
     }
   }

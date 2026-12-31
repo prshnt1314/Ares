@@ -1,0 +1,305 @@
+{
+  "place": "Helsinki",
+  "currency": "EUR",
+  "checked_at": "2026-12-31",
+  "summary": "Calm, honest and very easy with a stroller. Best in summer, since winter days are short.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "A quiet city by the sea. Nearly 19 hours of light at midsummer, under six at Christmas.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "A science centre, a zoo, a free library and a free children's museum.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 5,
+      "why": "Lifts at every metro station, and an adult with a pram rides free on most lines.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "The South Indian in the centre has many vegetarian dishes, at about 12 to 18 euros.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 5,
+      "why": "Only pickpockets at Market Square and unlicensed airport cabs are reported.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 3,
+      "why": "The cathedral, Suomenlinna and Cafe Regatta.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1.7,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 4.77,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 16,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 50,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 3.36,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 12,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "City ticket, zone AB",
+      "amount": 3.35,
+      "amount_to": null,
+      "per_person": true,
+      "note": "From 1 January 2027. Under-7s ride free. The airport needs an ABC ticket.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "label": "Metered taxi from the airport",
+      "amount": 35,
+      "amount_to": 50,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Two stops a day. The city is compact.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Suomenlinna sea fortress",
+      "cost": 0,
+      "cost_note": "the ferry takes a city ticket",
+      "tip": "Cobbles and hills, with an easier 1.5 km route.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Korkeasaari Zoo",
+      "cost": 24,
+      "cost_note": "per adult, 17 for ages 4 to 17",
+      "tip": "One very steep hill.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Heureka science centre",
+      "cost": 23,
+      "cost_note": "per adult, 16 for ages 5 to 17 online",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Natural History Museum",
+      "cost": 21,
+      "cost_note": "per adult, 7 for ages 5 to 18",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Oodi library and Children's Town",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Warm and free on a cold day.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Temppeliaukio rock church",
+      "cost": 8,
+      "cost_note": "under-18s free",
+      "tip": "Closed until 31 May 2027.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Helsinki Cathedral",
+      "tip": "The white church in the centre.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Suomenlinna",
+      "tip": "The sea fortress, by ferry.",
+      "sources": [
+        "ph",
+        "st"
+      ]
+    },
+    {
+      "name": "Cafe Regatta",
+      "tip": "A small, pretty café.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Pickpockets at Market Square",
+      "what": "One person bumps you while the other takes your wallet.",
+      "do": "Use an inner pocket with a zip.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Unlicensed airport cabs",
+      "what": "60 euros quoted, then more than 100 with extras.",
+      "do": "Use the official rank or the train.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Petitions and \"document checks\"",
+      "what": "A trick to reach your bag or passport.",
+      "do": "Never hand over your passport. Ask for official ID.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Winter closures",
+      "what": "Linnanmäki amusement park is shut until next season, and pavements are icy but gritted.",
+      "do": "Check opening dates before you book.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/compare/stockholm-vs-helsinki/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/helsinki-finland/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/helsinki/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Pickyourtrail, Indian restaurants",
+      "url": "https://pickyourtrail.com/blog/best-indian-restaurants-in-helsinki",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "In Your Pocket, photo spots",
+      "url": "https://www.inyourpocket.com/finland/helsinki/articles/most-instagrammable-spots-in-helsinki",
+      "kind": "travel site"
+    }
+  }
+}

@@ -33,10 +33,10 @@
     {
       "key": "food",
       "label": "Vegetarian food",
-      "score": null,
-      "why": "No vegetarian source checked yet. Snacks and street food are at nearly every sight.",
+      "score": 5,
+      "why": "Khaman, locho, ponk and undhiyu are the local snacks. Some famous stalls sell egg and meat, so ask first.",
       "sources": [
-        "sights"
+        "veg"
       ]
     },
     {
@@ -275,6 +275,11 @@
       "name": "Way4i, Surat safety (2027)",
       "url": "https://way4i.com/tourist-safety-guides-2027/surat-india-tourist-safety-2027/",
       "kind": "travel site"
+    },
+    "veg": {
+      "name": "Incredible India, Surat food trail",
+      "url": "https://incredibleindia.gov.in/en/gujarat/surat/food-trail-eat-your-way-through-surat",
+      "kind": "official"
     }
   }
 }

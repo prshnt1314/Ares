@@ -34,9 +34,11 @@
     {
       "key": "food",
       "label": "Indian and vegetarian food",
-      "score": null,
-      "why": "No vegetarian source checked yet.",
-      "sources": []
+      "score": 5,
+      "why": "Many Indian places in Patong and other areas, some with Jain food. About 300 to 900 baht.",
+      "sources": [
+        "veg"
+      ]
     },
     {
       "key": "calm",
@@ -287,6 +289,11 @@
     "ph": {
       "name": "Phuket Insider, photo spots",
       "url": "https://phuket-insider.com/en/blog/top-photo-spots-in-phuket",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Phuket 101, Indian restaurants",
+      "url": "https://www.phuket101.net/best-indian-restaurants-in-phuket/",
       "kind": "travel site"
     }
   }

@@ -34,9 +34,11 @@
     {
       "key": "food",
       "label": "Vegetarian food",
-      "score": null,
-      "why": "No source checked yet.",
-      "sources": []
+      "score": 5,
+      "why": "Many pure vegetarian places, such as Swati Snacks, B Bhagat Tarachand and Ramashraya. About ₹350 to ₹1,000 for two.",
+      "sources": [
+        "veg"
+      ]
     },
     {
       "key": "calm",
@@ -291,6 +293,11 @@
       "name": "Adani One, photo spots in Mumbai",
       "url": "https://adanione.com/blog/cityscapes-portraits-nature-shutterbugs-of-all-stripes-will-love-these-photography-spots-in-mumbai",
       "kind": "travel site"
+    },
+    "veg": {
+      "name": "Free Press Journal, vegetarian restaurants (2025)",
+      "url": "https://www.freepressjournal.in/lifestyle/food-guide-10-budget-friendly-vegetarian-restaurants-in-south-mumbai",
+      "kind": "news site"
     }
   }
 }

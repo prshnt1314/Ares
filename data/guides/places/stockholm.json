@@ -1,0 +1,322 @@
+{
+  "place": "Stockholm",
+  "currency": "SEK",
+  "checked_at": "2026-12-31",
+  "summary": "Clean, safe and made for children, with free museums and transport for them. Costly to eat out, and very dark in December.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Islands, museums and long summer evenings. December has about six hours of daylight, with highs near 1°C.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Many museums are free for children, and under-7s ride free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "Lifts at most metro stations and free red buses with a pram. Gamla Stan is cobbled and Södermalm is hilly.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "Several Indian restaurants in the centre have vegetarian dishes.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Pickpockets in the old town and overpriced airport cabs.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Metro art, Monteliusvägen at sunset and the islands.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 18,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 49,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 154,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 510,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 43,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 134,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport bus, Flygbussarna",
+      "amount": 119,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "label": "Arlanda Express train",
+      "amount": 280,
+      "amount_to": null,
+      "per_person": true,
+      "note": "About 20 minutes. Free up to age 7, and for ages 8 to 17 with an adult aged 26 or over.",
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "label": "Regular taxi from the airport",
+      "amount": 550,
+      "amount_to": 800,
+      "per_person": false,
+      "note": "800 is the cap.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One or two museums a day, with a walk between them.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Vasa Museum",
+      "cost": 195,
+      "cost_note": "per adult from October to April, under-18s free",
+      "tip": "No lockers.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Skansen",
+      "cost": null,
+      "cost_note": "under-16s free, adult price changes by season",
+      "tip": "Open-air museum and animals, on a hill.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Junibacken",
+      "cost": 140,
+      "cost_note": "lowest price, under-2s free",
+      "tip": "No strollers inside.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Natural History Museum",
+      "cost": 170,
+      "cost_note": "per adult, free for children",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Drottningholm Palace",
+      "cost": 170,
+      "cost_note": "per adult, 85 for ages 7 to 17",
+      "tip": "No lifts.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Gamla Stan",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "The cobbled old town.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Monteliusvägen",
+      "tip": "At sunset. Arrive early for a place at the rail.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "T-Centralen metro station",
+      "tip": "The painted walls.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Vanadislunden",
+      "tip": "A high view over the north of the city.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Vaxholm",
+      "tip": "An easy island town to reach.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Unlicensed airport cabs",
+      "what": "Some charged 5,000 to 6,000 kronor. A regular fare is 550 to 650.",
+      "do": "Use Taxi Stockholm or Taxi Kurir, the train or the bus.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Shell games in Gamla Stan",
+      "what": "Pickpockets work the crowd.",
+      "do": "Do not stop to watch.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Staged spills",
+      "what": "A \"helper\" cleans you while another takes your phone.",
+      "do": "Hold your bag first and refuse help.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Petition clipboards",
+      "what": "They then ask for 50 to 200 kronor.",
+      "do": "Say no and keep walking.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police, not urgent: 114 14.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/compare/stockholm-vs-helsinki/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/stockholm-sweden/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.pages.dev/scams/stockholm",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "View Stockholm, Indian restaurants",
+      "url": "https://viewstockholm.com/indian-restaurants-stockholm/",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Visit Stockholm, photo spots",
+      "url": "https://www.visitstockholm.com/guides/best-instagram-spots",
+      "kind": "official"
+    }
+  }
+}

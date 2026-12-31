@@ -45,10 +45,10 @@ class PlaceGuideTests(unittest.TestCase):
         self.assertEqual(guide.status_code, 200)
         self.assertIsNone(guide.json()["inr_per_unit"])
 
-    def test_every_indian_place_has_a_guide(self):
-        indian = {item["name"] for item in load_destination_catalog() if item["segment"] == "domestic"}
-        self.assertLessEqual(indian, {guide["place"] for guide in load_guides().values()})
-        self.assertTrue(all(self.ids[name]["has_guide"] for name in indian))
+    def test_every_place_in_the_list_has_a_guide(self):
+        self.assertEqual({guide["place"] for guide in load_guides().values()},
+                         {item["name"] for item in load_destination_catalog()})
+        self.assertTrue(all(item["has_guide"] for item in self.ids.values()))
 
     def test_indian_places_need_no_exchange_rate(self):
         self.app.state.fx_retry_after = float("inf")
@@ -74,6 +74,10 @@ class PlaceGuideTests(unittest.TestCase):
         self.assertEqual(report([guide], ["Goa", "Surat"], date(2027, 8, 1)),
                          ["2026-12-31  Goa  CHECK AGAIN  not rated: Stroller", "no guide    Surat"])
         self.assertEqual(dead_links(guide, {"https://a.test": 404, "https://b.test": 403}.get), ["https://a.test (404)"])
+
+        def offline(url):
+            raise OSError("no network")
+        self.assertEqual(dead_links(guide, offline), ["https://a.test (no connection: OSError)", "https://b.test (no connection: OSError)"])
 
     def test_every_fact_needs_a_listed_source(self):
         guide = copy.deepcopy(next(iter(load_guides().values())))

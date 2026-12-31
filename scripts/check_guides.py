@@ -48,7 +48,7 @@ def dead_links(guide: dict, get=None) -> list[str]:
         try:
             status = get(source["url"])
         except OSError as error:
-            dead.append(f"{source['url']} ({type(error).__name__})")
+            dead.append(f"{source['url']} (no connection: {type(error).__name__})")
             continue
         if status >= 400 and status not in (401, 403, 429):
             dead.append(f"{source['url']} ({status})")
