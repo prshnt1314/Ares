@@ -140,7 +140,7 @@ The API is:
 
 ### Live official visa-source capture (v1.16)
 
-The administrator-facing F7 panel can fetch an official source page on demand using `POST /api/trips/{trip_id}/visa/source-observations`. Configure `ARES_VISA_OFFICIAL_HOSTS` on the backend as a comma-separated list of exact approved hostnames (for example, `immigration.example.gov,consular.example.gov`). A host and its subdomains are accepted; no host is implicitly trusted. The endpoint is administrator-authenticated and requires the destination to belong to the trip.
+The administrator-facing F7 panel can fetch an official source page on demand using `POST /api/trips/{trip_id}/visa/source-observations`. Configure `ARES_VISA_OFFICIAL_HOSTS` on the backend as a comma-separated list of exact approved hostnames (for example, `immigration.example.gov,consular.example.gov`). Only exact configured hostnames are accepted; subdomains must be listed separately and no host is implicitly trusted. The endpoint is administrator-authenticated and requires the destination to belong to the trip.
 
 ARES only retrieves HTTPS on port 443, rejects embedded URL credentials, resolves the host and rejects non-public IP addresses, pins the HTTPS connection to the validated public IP while retaining TLS hostname verification, and refuses redirects. Only HTML/plain-text responses up to 1 MB are captured; extracted text is limited to 30,000 characters. Captures are append-only records in `visa_source_observation` with URL, host, retrieval time, HTTP status, title, extracted text and SHA-256 of the original response bytes. Failed fetches are also recorded.
 
