@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\\/$/, "");
+const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 type Leg = { leg_type: string; leg_order: number; departure_airport?: string | null; arrival_airport?: string | null; departure_at?: string | null; arrival_at?: string | null; duration_minutes?: number | null; segments: Array<Record<string, unknown>> };
 type Item = { itinerary_id: string; destination_id: string; destination: string; quoted_total: number; currency: string; stops: number | null; baggage: { status: string; evidence: Array<Record<string, unknown>>; evidence_status: string }; friction: { evidence_status: string; overnight_connection?: string; self_transfer?: boolean | string; airport_changes?: unknown[]; layovers?: Array<Record<string, unknown>> }; legs: Leg[]; evidence_completeness: string };
