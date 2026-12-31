@@ -818,11 +818,25 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             destination_airport = str(airport_codes[0]).strip().upper() if airport_codes else None
             coverage = None
             if destination_airport:
+                # Coverage is scoped to the exact provider request shape. A more
+                # recent scan for another cabin/duration/currency must not be
+                # presented as coverage for this calendar query.
+                coverage_params = {
+                    "currency": currency.lower(), "market": "in",
+                    "trip_duration": int(trip_duration), "trip_class": int(trip_class),
+                    "period_type": "year", "one_way": False,
+                }
+                coverage_signature = hashlib.sha256(
+                    json.dumps(coverage_params, sort_keys=True).encode()
+                ).hexdigest()
                 coverage = one(c, """SELECT provider,status,attempted_at,succeeded_at,
                     provider_row_count,error_message,request_params_json
                     FROM fare_route_coverage
-                    WHERE origin_airport=? AND destination_airport=?
-                    ORDER BY attempted_at DESC LIMIT 1""", (origin_airport, destination_airport))
+                    WHERE provider=? AND origin_airport=? AND destination_airport=?
+                      AND request_signature=?
+                    ORDER BY attempted_at DESC LIMIT 1""",
+                    ("Travelpayouts Aviasales Data API", origin_airport,
+                     destination_airport, coverage_signature))
             observations = many(c, """SELECT cf.id,cf.depart_date,cf.return_date,cf.price,
                     cf.currency,cf.stops,cf.provider_agent,cf.found_at,cf.retrieved_at,cf.actual
                 FROM cached_fare_observation cf
