@@ -112,3 +112,18 @@ test("The trip planner is hidden", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Where can you go?" })).toBeVisible();
   await expect(page.getByText(/Plan a trip|trip ID/i)).toHaveCount(0);
 });
+
+test("A sleeping server shows a spinner until the places load", async ({ page }) => {
+  let asleep = true;
+  // Render's answers for a sleeping server carry no CORS headers, so the browser reports a failed fetch.
+  await page.route(/:8000\//, route => asleep ? route.abort() : route.continue());
+  await page.goto("/");
+  await expect(page.locator(".empty .spinner")).toBeVisible();
+  await expect(page.getByText(/Waking up the server/)).toBeVisible();
+  await expect(page.getByText(/Failed to fetch/)).toHaveCount(0);
+
+  asleep = false;
+  await expect(page.locator(".cards h3")).toHaveCount(places.length, { timeout: 15_000 });
+  await expect(page.locator(".spinner")).toHaveCount(0);
+  await expect(page.locator(".message.error")).toHaveCount(0);
+});

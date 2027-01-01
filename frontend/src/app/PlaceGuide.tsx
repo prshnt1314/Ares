@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import Loading from "./Loading";
 import { money } from "./legacy/DestinationCard";
 
 type Cited = { sources: string[] };
@@ -61,7 +62,7 @@ function PlaceGuide({ destinationId, travellers }: { destinationId: string; trav
   }, [destinationId]);
 
   if (error) return <p className="message error">{error}</p>;
-  if (!guide) return <p className="muted">Loading the guide…</p>;
+  if (!guide) return <Loading text="Loading the guide…" />;
 
   const numbers = Object.keys(guide.sources);
   const cite = (keys: string[]) => <span className="cite">{keys.map(key =>

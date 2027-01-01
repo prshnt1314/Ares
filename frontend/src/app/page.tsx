@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import FareCalendar from "./FareCalendar";
 import VisaAnswer, { type VisaTableAnswer } from "./VisaAnswer";
-import { api } from "./api";
+import { api, request, useWaking } from "./api";
+import Loading from "./Loading";
 import LiveSearch, { MAX_RESYNC, type Dates, type Search } from "./LiveSearch";
 import LongWeekends from "./LongWeekends";
 import PlaceGuidePopup from "./PlaceGuide";
@@ -13,7 +14,6 @@ import TravelSettings from "./TravelSettings";
 import UsualFares, { monthName, type UsualFareData } from "./usualFares";
 import { FareSummary, ScoreAndCost, dealText, type Overview } from "./legacy/DestinationCard";
 
-const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 type Destination = {
   id: string;
@@ -120,12 +120,14 @@ export default function Home() {
   const [usual, setUsual] = useState<UsualFareData | null>(null);
   const [usualMonth, setUsualMonth] = useState("");
   const [travellers, setTravellers] = useState(1);
+  const waking = useWaking();
 
   // Estimates are extra: without them the page works as before.
   useEffect(() => { api<UsualFareData>("/api/fare-estimates").then(setUsual).catch(() => undefined); }, []);
 
   const load = useCallback(async (selectedSort: string) => {
     setLoading(true);
+    setError("");
     try {
       // The two sorts for the chosen dates are done here, because they need the cards' own data.
       const serverSort = ["popularity", "price", "name", "freshness"].includes(selectedSort) ? selectedSort : "popularity";
@@ -145,7 +147,7 @@ export default function Home() {
   }, [load, sort]);
 
   const loadLatestRefresh = useCallback(async () => {
-    const response = await fetch(API + "/api/global-fare-refresh/latest", { credentials: "include", cache: "no-store" });
+    const response = await request("/api/global-fare-refresh/latest");
     if (!response.ok) return;
     const body = await response.json();
     setRefreshJob(body.job || null);
@@ -153,7 +155,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    fetch(API + "/api/admin/session", { credentials: "include", cache: "no-store" })
+    request("/api/admin/session")
       .then((response) => response.ok ? response.json() : { authenticated: false })
       .then(async (body) => {
         if (!active) return;
@@ -167,9 +169,12 @@ export default function Home() {
 
   useEffect(() => {
     if (!admin || !refreshJob || !["queued", "running"].includes(refreshJob.status)) return;
+    let asking = false;
     const timer = window.setInterval(async () => {
+      if (asking) return;
+      asking = true;
       try {
-        const response = await fetch(API + "/api/global-fare-refresh/" + refreshJob.id, { credentials: "include", cache: "no-store" });
+        const response = await request("/api/global-fare-refresh/" + refreshJob.id);
         if (!response.ok) return;
         const body = await response.json();
         setRefreshJob(body);
@@ -177,7 +182,7 @@ export default function Home() {
           setRefreshBusy(false);
           await load(sort);
         }
-      } catch { /* The next poll retries transient network errors. */ }
+      } catch { /* The next poll retries transient network errors. */ } finally { asking = false; }
     }, 2500);
     return () => window.clearInterval(timer);
   }, [admin, refreshJob?.id, refreshJob?.status, load, sort]);
@@ -186,8 +191,8 @@ export default function Home() {
     event.preventDefault();
     setAdminError("");
     try {
-      const response = await fetch(API + "/api/admin/session", {
-        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      const response = await request("/api/admin/session", {
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
       const body = await response.json().catch(() => ({}));
@@ -199,7 +204,7 @@ export default function Home() {
   const startRefresh = async () => {
     setRefreshBusy(true); setAdminError("");
     try {
-      const response = await fetch(API + "/api/global-fare-refresh", { method: "POST", credentials: "include" });
+      const response = await request("/api/global-fare-refresh", { method: "POST" });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.detail || "Could not queue the global fare refresh.");
       setRefreshJob({ id: body.job_id, status: body.status, progress_message: "Waiting for fare refresh worker" });
@@ -207,7 +212,7 @@ export default function Home() {
   };
 
   const signOut = async () => {
-    await fetch(API + "/api/admin/session", { method: "DELETE", credentials: "include" }).catch(() => undefined);
+    await request("/api/admin/session", { method: "DELETE" }).catch(() => undefined);
     setAdmin(false); setRefreshJob(null); setPicked([]); await load(sort);
   };
 
@@ -279,8 +284,8 @@ export default function Home() {
             <label className="inline-field">Find a destination <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="City or country" style={{ width: 150 }} /></label>
             <label className="inline-field">Sort by <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="popularity">Most popular with Indians</option>{search && <><option value="score">Score for these dates</option><option value="live">Fare for these dates</option></>}{month && <option value="usual">Usual fare in {monthName(month)}</option>}<option value="price">Lowest cached fare, any date</option><option value="freshness">Recently refreshed</option><option value="name">Destination name</option></select></label>
           </div>
-          {error && <div className="message error">{error}</div>}
-          {loading && !snapshot && <div className="empty">Loading the latest destination snapshot…</div>}
+          {error && <div className="message error">{error}{!snapshot && <button type="button" onClick={() => void load(sort)}>Try again</button>}</div>}
+          {loading && !snapshot && <div className="empty"><Loading text="Loading the latest destination snapshot…" /></div>}
           {!loading && !error && destinations.length === 0 && <div className="empty">No destinations match your search{region === "all" ? "" : region === "india" ? " in India" : " abroad"}.</div>}
           <div className="cards">
             {destinations.map((destination) => (
@@ -372,6 +377,8 @@ export default function Home() {
         </section>
 
         {guidePlace && <PlaceGuidePopup title={placeName(guidePlace)} destinationId={guidePlace.id} travellers={travellers} onClose={() => setGuideOpen(null)} />}
+
+        {waking && snapshot && <div className="waking"><Loading text="" /></div>}
 
         <footer>ARES · Global destination and fare intelligence · Origin fixed to BLR for Phase 1.</footer>
       </section>
