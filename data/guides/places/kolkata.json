@@ -1,0 +1,321 @@
+{
+  "place": "Kolkata",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Food, trams and museums at low prices. A good city for curious school-age children.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Rich in culture and called one of the safest big cities in India. Traffic makes walking hard.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Science City can fill a day, and there are trams, ferries and the Maidan.",
+      "sources": [
+        "science",
+        "trip"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "Much of the city is not friendly to walkers. The riverfront and the edge of the Maidan are the good walks.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Many vegetarian restaurants at every price, and famous sweets.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Touts at Howrah, Kalighat and New Market, and pickpockets in crowds.",
+      "sources": [
+        "scams",
+        "wv"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Victoria Memorial, Howrah Bridge at night, yellow taxis and trams.",
+      "sources": [
+        "wv"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 27,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 173,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 203,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 644,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 21,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 196,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Street food at New Market",
+      "amount": 100,
+      "amount_to": 200,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 350,
+      "amount_to": 500,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One big place and one walk a day. Give Science City its own day.",
+    "sources": [
+      "guide",
+      "science"
+    ]
+  },
+  "things": [
+    {
+      "name": "Science City",
+      "cost": 60,
+      "cost_note": "per person, rides and shows ₹20 to ₹100 each",
+      "tip": "Open 9 AM to 8 PM nearly every day.",
+      "kids": true,
+      "sources": [
+        "science"
+      ]
+    },
+    {
+      "name": "Victoria Memorial",
+      "cost": 30,
+      "cost_note": "per Indian visitor",
+      "tip": "Go on a weekday. The metro is 10 minutes away.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Indian Museum",
+      "cost": 75,
+      "cost_note": "per Indian visitor",
+      "tip": "Five minutes from Park Street metro.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Howrah Bridge from the ferry",
+      "cost": 0,
+      "cost_note": "to see, a small fare for the boat",
+      "tip": "The flower market is at its foot.",
+      "kids": true,
+      "sources": [
+        "trip",
+        "guide"
+      ]
+    },
+    {
+      "name": "Maidan",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "The big city park.",
+      "kids": true,
+      "sources": [
+        "trip"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Howrah Bridge",
+      "tip": "From the river, or lit up at night.",
+      "sources": [
+        "trip",
+        "wv"
+      ]
+    },
+    {
+      "name": "Mallick Ghat flower market",
+      "tip": "Colours below the bridge.",
+      "sources": [
+        "trip"
+      ]
+    },
+    {
+      "name": "Victoria Memorial",
+      "tip": "White marble in the gardens.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "name": "Trams and yellow taxis",
+      "tip": "Classic Kolkata street scenes.",
+      "sources": [
+        "wv",
+        "trip"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Donation pressure at Kalighat",
+      "what": "A \"priest\" shows a book with ₹3,000 to ₹5,000 entries.",
+      "do": "Take nothing from strangers and use the official box.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Hotel diversion from the airport",
+      "what": "The driver says your hotel is closed.",
+      "do": "Call the hotel, or use an app cab.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Rickshaw price jumps",
+      "what": "₹50 agreed, ₹500 demanded.",
+      "do": "Show the price on your phone first and carry small notes.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "New Market \"guides\"",
+      "what": "They earn 30 to 40% on what you buy.",
+      "do": "Say no, and compare prices.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "The swapped note",
+      "what": "A driver says your ₹500 note is fake and hands back another.",
+      "do": "Pay with small notes.",
+      "sources": [
+        "scams"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 100.",
+  "help_sources": [
+    "scams"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 20 Dec 2026",
+      "url": "https://citycost.org/kolkata/",
+      "kind": "price site"
+    },
+    "scams": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/kolkata/",
+      "kind": "travel site"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Kolkata",
+      "kind": "open travel guide"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/kolkata",
+      "kind": "travel site"
+    },
+    "science": {
+      "name": "Veena World, Science City",
+      "url": "https://www.veenaworld.com/blog/science-city-kolkata-timing-entry-fee-how-to-visit",
+      "kind": "travel site"
+    },
+    "trip": {
+      "name": "Culture Trip, Kolkata with children",
+      "url": "https://theculturetrip.com/asia/india/articles/8-places-to-visit-with-your-children-in-kolkata-india",
+      "kind": "magazine"
+    }
+  }
+}

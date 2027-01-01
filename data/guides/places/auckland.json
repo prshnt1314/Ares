@@ -1,0 +1,310 @@
+{
+  "place": "Auckland",
+  "currency": "NZD",
+  "checked_at": "2026-12-31",
+  "summary": "Harbour, beaches and volcano views, and a good base for the North Island. Rain can come at any time.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Warm, humid summers and mild winters, with rain all year.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "The zoo, aquarium, museum and beaches. Under-5s ride free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Easy at the waterfront and Mission Bay. Queen Street and Mount Eden need a carrier.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Sandringham is the Indian food area, with the vegetarian Eggs and More.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "One airport cab trick and hire car damage claims are the main worries.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Piha Beach, Mount Eden and Achilles Point.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1.58,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 6.14,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 25,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 60,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 2.92,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 21,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Usual cab fare from the airport",
+      "amount": 60,
+      "amount_to": 100,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One paid sight and one beach or park a day. Day trips such as Hobbiton take a full day.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Auckland Zoo",
+      "cost": 39,
+      "cost_note": "per adult, 22 for ages 4 to 14",
+      "tip": "Pram hire is 8 for up to 3 hours.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Sky Tower",
+      "cost": 47,
+      "cost_note": "per adult, 25 for ages 3 to 9",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Auckland Museum",
+      "cost": 27,
+      "cost_note": "per adult from overseas, under-5s free",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Wintergardens",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Cornwall Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Roads and grass that work with a stroller.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Hobbiton",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Only strollers that fold flat fit on the bus, and child seats do not.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Piha Beach",
+      "tip": "At sunset, with Lion Rock.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Achilles Point",
+      "tip": "At sunrise, towards Rangitoto Island.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Mount Eden",
+      "tip": "Keep to the paths, since the top is sacred.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Kitekite Falls",
+      "tip": "Early, for the soft light.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport cabs without a meter",
+      "what": "163 to 800 dollars for a ride worth 60 to 100.",
+      "do": "Book Uber or Co-op Taxis before you leave the terminal.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake visa websites",
+      "what": "They look official and charge much more.",
+      "do": "Type immigration.govt.nz yourself.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Hire car damage claims",
+      "what": "500 to 3,000 dollars, weeks after you return it.",
+      "do": "Photograph the car at pick-up and return.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "False booking messages",
+      "what": "They ask you to \"verify\" your card.",
+      "do": "Do not use the link. Log in yourself or call the hotel.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Swimming after rain",
+      "what": "The water can be unsafe for a day or two.",
+      "do": "Check Safeswim first.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 111. Police, not urgent: 105.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/auckland/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/auckland-new-zealand/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/auckland/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "The Spinoff, where to eat in Sandringham (Sep 2026)",
+      "url": "https://thespinoff.co.nz/kai/18-09-2026/where-to-eat-in-sandringham-auckland-an-insiders-guide",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Auckland NZ, photo spots",
+      "url": "https://www.aucklandnz.com/inspire/the-most-instagrammable-spots-in-auckland",
+      "kind": "official"
+    }
+  }
+}

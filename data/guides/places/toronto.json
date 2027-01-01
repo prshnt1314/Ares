@@ -1,0 +1,301 @@
+{
+  "place": "Toronto",
+  "currency": "CAD",
+  "checked_at": "2026-12-31",
+  "summary": "Easy with children, who ride public transport free up to age 12. Go in the warm months, since winters are icy.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Islands, museums and Niagara Falls nearby. January is about minus 1°C by day and minus 8°C at night.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Free transport up to age 12, a science centre, a zoo and island ferries.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "All buses and streetcars have ramps, and most subway stations have lifts. Pavements stay icy after snow.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Udupi Palace and Bombay Chowpatty in Little India serve vegetarian food.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Card swaps in taxis and phone theft downtown.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The CN Tower, the Distillery District and Casa Loma.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.15,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 5.74,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 25,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 60,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 3.34,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 13,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport train to Union Station",
+      "amount": 12.35,
+      "amount_to": null,
+      "per_person": true,
+      "note": "9.25 with a PRESTO card, free up to age 12. 28 minutes.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Two sights a day, or a full day for Niagara Falls.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "CN Tower",
+      "cost": 47,
+      "cost_note": "per adult, 34 for ages 6 to 13, 18 for ages 3 to 5",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Toronto Islands ferry",
+      "cost": 9.57,
+      "cost_note": "per adult, 4.51 for ages 2 to 14",
+      "tip": "The amusement park and farm are closed until spring 2027.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Casa Loma",
+      "cost": 45,
+      "cost_note": "per adult, 30 for ages 4 to 13",
+      "tip": "Take a carrier.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Ontario Science Centre",
+      "cost": 15,
+      "cost_note": "free up to age 2",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Riverdale Farm",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Royal Ontario Museum",
+      "cost": null,
+      "cost_note": "free on the third Tuesday evening of the month",
+      "tip": "Large strollers may be refused.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Distillery District",
+      "tip": "Old brick streets, best with the winter lights.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "CN Tower",
+      "tip": "The glass floor or the skyline.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Nathan Phillips Square",
+      "tip": "The Toronto sign and the ice rink in winter.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Graffiti Alley",
+      "tip": "The murals change often.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Card swap in taxis",
+      "what": "The driver says tap is broken, takes your card and returns another.",
+      "do": "Tap or pay cash, or use Uber or Lyft.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Fake travel permit websites",
+      "what": "They charge 89 to 120 dollars for an eTA permit that costs 7.",
+      "do": "Apply only on canada.ca, and check there which permit or visa you need.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Pickpockets downtown",
+      "what": "Around Yonge-Dundas Square and the Eaton Centre.",
+      "do": "Keep your phone in a closed front pocket.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Niagara in winter",
+      "what": "The boat does not run from 30 November to 30 April.",
+      "do": "Go in the warmer months for the boat.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 911. Police, not urgent: 416-808-2222.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/compare/sydney-vs-toronto/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/toronto-canada/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/toronto/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Streets of Toronto, Little India guide",
+      "url": "https://streetsoftoronto.com/toronto-culture/little-india-neighbourhood-guide/",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "CityPASS, photo spots",
+      "url": "https://citypass.com/articles/toronto/the-best-toronto-instagram-spots-for-aesthetic-pictures",
+      "kind": "travel site"
+    }
+  }
+}

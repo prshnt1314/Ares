@@ -1,0 +1,322 @@
+{
+  "place": "Kuala Lumpur",
+  "currency": "MYR",
+  "checked_at": "2026-12-31",
+  "summary": "Good value, with big malls and Indian food everywhere. Hot and rainy, so mix indoor places with short outdoor ones.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Cheap and easy with app cabs. 32 to 33°C all year, wettest in November.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "KLCC Park, an aquarium, a bird park and the Genting cable car.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine in malls, KLCC Park and the cooled walkway to Bukit Bintang. Elsewhere pavements are uneven or missing.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Little India in Brickfields and Bangsar have several Indian vegetarian places, some with Jain food.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Airport taxi touts, false Petronas tickets and pushy sellers at Batu Caves.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The Batu Caves steps, Thean Hou Temple and city murals.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.25,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 13,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 20,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 61,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 2.94,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport train, KLIA Ekspres",
+      "amount": 65,
+      "amount_to": null,
+      "per_person": true,
+      "note": "From 1 January 2027. Ages 6 to 15 pay 29, under-6s free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 65,
+      "amount_to": 95,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One outdoor place in the morning, a mall or museum at midday, and the park fountains later.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "KLCC Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Below the Petronas Towers. Open 10 AM to 10 PM.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Petronas Towers",
+      "cost": 98,
+      "cost_note": "per adult, 50 for children",
+      "tip": "No strollers inside. Buy only at the counter or the official site.",
+      "kids": true,
+      "sources": [
+        "st",
+        "sc"
+      ]
+    },
+    {
+      "name": "Batu Caves",
+      "cost": 0,
+      "cost_note": "for the main cave",
+      "tip": "272 steep steps, so a carrier only. Packed on 22 January 2027 for Thaipusam.",
+      "kids": true,
+      "sources": [
+        "st",
+        "sc"
+      ]
+    },
+    {
+      "name": "Islamic Arts Museum",
+      "cost": 20,
+      "cost_note": "per adult, under-6s free",
+      "tip": "A cool, quiet indoor stop.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Genting cable car",
+      "cost": 19,
+      "cost_note": "both ways, free under 90 cm",
+      "tip": "From 18 to 22 January 2027 strollers must be folded.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Aquaria KLCC",
+      "cost": null,
+      "cost_note": "from about US$13, under-3s free",
+      "tip": "Next to the park.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Batu Caves",
+      "tip": "The coloured steps. Watch your bag, because of the monkeys.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Thean Hou Temple",
+      "tip": "Red roofs and lanterns.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Sultan Abdul Samad Building",
+      "tip": "From across Merdeka Square.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "KL Forest Eco Park",
+      "tip": "From the canopy bridge.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport taxi touts",
+      "what": "250 to 500 ringgit for a ride worth 65 to 95.",
+      "do": "Use Grab from the marked pick-up area, or the train.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Sold out\" Petronas tickets",
+      "what": "Touts ask 350 for a ticket that costs 98.",
+      "do": "Buy only at the counter or the official site.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Garlands and photos at Batu Caves",
+      "what": "A \"gift\", then 30 to 50 ringgit.",
+      "do": "Take nothing. The main cave is free.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Gem \"investments\"",
+      "what": "Glass sold as sapphire.",
+      "do": "Do not follow strangers to a shop.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake police",
+      "what": "They ask to inspect your wallet.",
+      "do": "Ask for their card and offer to go to the station.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Police and emergency: 999. Scam centre: 997.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/kuala-lumpur/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/kuala-lumpur-malaysia/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/kuala-lumpur/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "HappyFares, vegetarian and Jain food (2026)",
+      "url": "https://www.happyfares.in/vegetarian-jain-food/kuala-lumpur",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Klook, photo spots",
+      "url": "https://www.klook.com/en-AU/blog/ig-worthy-spots-kl/",
+      "kind": "travel site"
+    }
+  }
+}

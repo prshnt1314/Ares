@@ -1,0 +1,301 @@
+{
+  "place": "London",
+  "currency": "GBP",
+  "checked_at": "2026-12-31",
+  "summary": "Expensive, but the best museums and parks are free and children ride free. Buses beat the Tube with a stroller.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Easy to get around, with good parks. Food and hotels are the costly part.",
+      "sources": [
+        "st",
+        "cost"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Free museums, playgrounds and boats. Under-11s ride buses free, and the Tube with a paying adult.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "Every bus has a ramp and the Elizabeth line is step-free. Only about a third of Tube stations are.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Vegetarian and Jain food in Wembley, Neasden, Harrow and Tooting, and some in the centre.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Phone snatching and unlicensed cabs are the real risks.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Tower Bridge, Notting Hill, Neal's Yard and Kew.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1.28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 4.31,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 20,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 39,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 3.3,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 17,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One museum in the morning and one park or market after. Book the free museum slots ahead.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Natural History and Science Museums",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Next to each other. Book a free time slot online.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Diana Memorial Playground",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Closes at 3:45 PM from November to January.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Windsor Castle",
+      "cost": 32,
+      "cost_note": "and up per adult, 16 for ages 5 to 17",
+      "tip": "Lends baby carriers. Closed on Tuesdays and Wednesdays this winter.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "London Eye",
+      "cost": null,
+      "cost_note": "from about US$38, under-3s free",
+      "tip": "Fold the stroller before the queue.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "London Zoo",
+      "cost": null,
+      "cost_note": "from about US$36, under-3s free",
+      "tip": "Rents strollers.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Thames boat to Greenwich",
+      "cost": null,
+      "cost_note": "from about US$22, under-5s free",
+      "tip": "The park paths up to the Observatory are steep.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Tower Bridge",
+      "tip": "Early morning or golden hour.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Notting Hill",
+      "tip": "Before the crowds come.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Neal's Yard",
+      "tip": "Bright walls and plants.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Kew Gardens",
+      "tip": "Cherry blossom in spring.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Phone snatching",
+      "what": "Riders grab phones near Tube exits.",
+      "do": "Put the phone away before you step outside.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Unlicensed minicabs",
+      "what": "A 20 pound quote became 60.",
+      "do": "Use Uber, Bolt or a black cab.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Cup and ball game on Westminster Bridge",
+      "what": "The winners are part of the group.",
+      "do": "Walk past.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Tube strikes",
+      "what": "Two 24-hour strikes start at midday on 4 and 6 January 2027.",
+      "do": "Use buses and the Elizabeth line.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake holiday flats",
+      "what": "A deposit is asked outside the booking site.",
+      "do": "Pay only on the platform.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Emergency: 999. Police, not urgent: 101.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 27 Dec 2026",
+      "url": "https://citycost.org/london/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/london-united-kingdom/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/london/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "HappyFares, vegetarian and Jain food (2026)",
+      "url": "https://www.happyfares.in/vegetarian-jain-food/london",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Headout, photo spots",
+      "url": "https://www.headout.com/blog/instagrammable-places-in-london/",
+      "kind": "travel site"
+    }
+  }
+}

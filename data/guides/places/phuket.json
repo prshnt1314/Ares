@@ -1,0 +1,300 @@
+{
+  "place": "Phuket",
+  "currency": "THB",
+  "checked_at": "2026-12-31",
+  "summary": "A beach holiday that suits toddlers from November to April. Pick one beach and stay put. Avoid jet skis and west-coast swimming in the monsoon.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Good resorts and food. The dry season is roughly November to April.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Pools, kids' clubs, an aquarium and a water park. Children under 90 cm often go free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Smooth in resorts and malls. Road pavements are unreliable and hills are steep.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Many Indian places in Patong and other areas, some with Jain food. About 300 to 900 baht.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Jet ski, tuk-tuk and scooter tricks are common around Patong.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Promthep Cape, Samet Nangshe and planes over Mai Khao.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 18,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 93,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 149,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 583,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 51,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 180,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Smart Bus along the west coast",
+      "amount": 100,
+      "amount_to": null,
+      "per_person": true,
+      "note": "One flat fare. Under-6s ride free.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One outing a day at most, and a boat trip only every second or third day.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Kata and Karon beaches",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Never swim when red flags are up.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Old Phuket Town Sunday market",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Go at 4 or 5 PM, before it fills up.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Big Buddha",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "94 steps, so bring a carrier. Cover shoulders and knees.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Andamanda water park",
+      "cost": null,
+      "cost_note": "from about US$48, under 90 cm free",
+      "tip": "Bring a carrier.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Phang Nga Bay by big boat",
+      "cost": null,
+      "cost_note": "from about US$59",
+      "tip": "Calmer than a speedboat, which may refuse under-2s.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Promthep Cape",
+      "tip": "At sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Samet Nangshe",
+      "tip": "At sunrise over the bay.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Mai Khao Beach",
+      "tip": "Planes land just above you.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Windmill Viewpoint",
+      "tip": "Afternoon into sunset. Drive up.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Rip currents",
+      "what": "People drowned at Kata, Karon and Bang Tao in June 2025.",
+      "do": "Stay out of the sea on red-flag days.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Jet ski damage claims",
+      "what": "30,000 to 300,000 baht for old scratches.",
+      "do": "Do not rent them on the beach.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Tuk-tuk and taxi prices",
+      "what": "2 to 3 times the app fare.",
+      "do": "Use Grab, or the metered counter at the airport.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Scooter shops that keep your passport",
+      "what": "Then a large repair bill.",
+      "do": "Leave cash instead, and take photos.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake island tours",
+      "what": "The voucher is worthless.",
+      "do": "Book with the operator or a known site, by card.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Tourist Police: 1155, day and night. Police: 191.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 27 Dec 2026",
+      "url": "https://citycost.org/phuket/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/phuket-thailand/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/phuket/",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Phuket Insider, photo spots",
+      "url": "https://phuket-insider.com/en/blog/top-photo-spots-in-phuket",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Phuket 101, Indian restaurants",
+      "url": "https://www.phuket101.net/best-indian-restaurants-in-phuket/",
+      "kind": "travel site"
+    }
+  }
+}

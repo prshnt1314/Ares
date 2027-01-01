@@ -1,0 +1,300 @@
+{
+  "place": "Ho Chi Minh City",
+  "currency": "VND",
+  "checked_at": "2026-12-31",
+  "summary": "Lively and cheap, but tiring with a stroller. Best from December to April, with app cabs instead of walking far.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Great food and energy. Hot all year, with April around 35°C and rain from May to November.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 3,
+      "why": "Zoo, boat rides and the walking street. Traffic, heat and few changing rooms are the limits.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "Motorbikes and stalls block the pavements. Use a carrier.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Buddhist vegetarian places and Indian pure vegetarian branches. Always say no fish sauce.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Airport touts, copied taxis and phone snatching are all common.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The Post Office, the Opera House and City Hall at night.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 13400,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 50400,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 50400,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 305000.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 7340,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 110000,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Real app fare from the airport",
+      "amount": 150000,
+      "amount_to": 230000,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One museum or palace in the cool morning, a long break, and the walking street in the evening.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Independence Palace",
+      "cost": 80000,
+      "cost_note": "per adult, 20,000 for ages 6 to 15",
+      "tip": "Big lawns. No lift, according to one guide.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Saigon Waterbus",
+      "cost": 15000,
+      "cost_note": "per person, under-1s free",
+      "tip": "The cheapest breeze in the city.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Nguyen Hue walking street",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "670 metres without cars. Slippery after rain.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "War Remnants Museum",
+      "cost": null,
+      "cost_note": "not checked, under-6s free",
+      "tip": "The photos are graphic. Not for children.",
+      "kids": false,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Mekong Delta day trip",
+      "cost": null,
+      "cost_note": "from about US$17",
+      "tip": "A long day.",
+      "kids": false,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Central Post Office",
+      "tip": "Inside, like an old railway station.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "City Hall",
+      "tip": "From Nguyen Hue at night.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Opera House",
+      "tip": "Lit up after dark.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ben Thanh Market",
+      "tip": "The busy stalls.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "False Grab drivers at the airport",
+      "what": "600,000 to 1 million for a ride worth about 200,000.",
+      "do": "Book it yourself and match the number plate.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Phone and bag snatching",
+      "what": "Riders grab them from people on foot.",
+      "do": "Keep the phone away and walk on the building side.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Copied taxis",
+      "what": "They look like the big brands and the meter runs fast.",
+      "do": "Use Grab or Be.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Ben Thanh prices",
+      "what": "3 to 5 times too high.",
+      "do": "Start at a third, or shop elsewhere.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Water and ice",
+      "what": "Tap water is not safe to drink.",
+      "do": "Use bottled water and skip ice for children.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 113. Tourist police: +84 28 3838 2990.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/ho-chi-minh-city/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/ho-chi-minh-city-vietnam/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/ho-chi-minh-city/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Zurich Kotak, veg food in Vietnam",
+      "url": "https://www.zurichkotak.com/knowledge-center/travel-insurance/veg-food-in-vietnam",
+      "kind": "travel insurer"
+    },
+    "ph": {
+      "name": "Culture Trip, photo spots",
+      "url": "https://theculturetrip.com/asia/vietnam/articles/the-15-most-instagrammable-spots-in-ho-chi-minh-city-vietnam",
+      "kind": "magazine"
+    }
+  }
+}

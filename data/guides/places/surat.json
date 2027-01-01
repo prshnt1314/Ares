@@ -1,0 +1,285 @@
+{
+  "place": "Surat",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "More a food and family city than a sightseeing one. Good for a weekend with an aquarium, a science centre and riverside evenings.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Busy and commercial. Avoid midday walks from March to May and river edges in the monsoon.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Aquarium, science centre with a play gallery for ages 3 to 12, nature park and water parks.",
+      "sources": [
+        "sights",
+        "fees"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here.",
+      "sources": []
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "Khaman, locho, ponk and undhiyu are the local snacks. Some famous stalls sell egg and meat, so ask first.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Few tourist tricks. Watch fares and your bag in the markets.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 2,
+      "why": "Few famous spots. The castle, the Dutch Garden and the riverfront are the best of them.",
+      "sources": [
+        "sights"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 29,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 178,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 305,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 498,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 21,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 162,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One indoor place in the hot hours and the riverfront or a beach in the evening.",
+    "sources": [
+      "sights",
+      "safe"
+    ]
+  },
+  "things": [
+    {
+      "name": "Science Centre and Diamond Gallery",
+      "cost": 60,
+      "cost_note": "per adult, 40 for ages 5 to 18",
+      "tip": "The play gallery for ages 3 to 12 is ₹40. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "fees",
+        "sights"
+      ]
+    },
+    {
+      "name": "Jagdishchandra Bose Aquarium",
+      "cost": 100,
+      "cost_note": "per adult, 40 per child",
+      "tip": "From 10 AM. A good indoor stop.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Sarthana Nature Park",
+      "cost": 30,
+      "cost_note": "per adult, 20 per child",
+      "tip": "Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Surat Castle",
+      "cost": 50,
+      "cost_note": "per adult",
+      "tip": "Closed on Mondays. The listed child price is higher, so check at the gate.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Dumas Beach",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "For snacks and sunset.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Gopi Talav",
+      "cost": 30,
+      "cost_note": "per person",
+      "tip": "Lake with a children's zone and boats.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Surat Castle",
+      "tip": "Old walls by the river.",
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Dutch Garden",
+      "tip": "Lawns by the Tapi.",
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Tapi riverfront",
+      "tip": "In the evening.",
+      "sources": [
+        "sights"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Unofficial diamond deals",
+      "what": "Strangers offer stones, currency or tickets.",
+      "do": "Buy only from known shops.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Monsoon water",
+      "what": "The Tapi edge and low roads flood from June to September.",
+      "do": "Stay behind barriers.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Crowded markets",
+      "what": "Textile and food markets are good for pickpockets.",
+      "do": "Carry little and zip your bag.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Gujarat is a dry state",
+      "what": "Alcohol needs a permit.",
+      "do": "Learn the rules before you carry any.",
+      "sources": [
+        "safe"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "safe"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 9 Nov 2026",
+      "url": "https://citycost.org/surat/",
+      "kind": "price site"
+    },
+    "sights": {
+      "name": "Surat Tourism, places to visit",
+      "url": "https://surattourism.in/places-to-visit-in-surat",
+      "kind": "travel site"
+    },
+    "fees": {
+      "name": "Surat Municipal Corporation, ticket rates",
+      "url": "https://www.suratmunicipal.gov.in/Services/TicketRates",
+      "kind": "official"
+    },
+    "safe": {
+      "name": "Way4i, Surat safety (2027)",
+      "url": "https://way4i.com/tourist-safety-guides-2027/surat-india-tourist-safety-2027/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Incredible India, Surat food trail",
+      "url": "https://incredibleindia.gov.in/en/gujarat/surat/food-trail-eat-your-way-through-surat",
+      "kind": "official"
+    }
+  }
+}

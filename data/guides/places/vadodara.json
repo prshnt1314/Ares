@@ -1,0 +1,304 @@
+{
+  "place": "Vadodara",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "A calm palace city, and the base for the Statue of Unity. Two or three days, from October to March.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Relaxed and full of museums. Summers are very hot and the monsoon floods some roads.",
+      "sources": [
+        "guide",
+        "safe"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "The palace, a big garden, and a safari park near the statue where children can touch small animals.",
+      "sources": [
+        "guide",
+        "safari"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here.",
+      "sources": []
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "Gujarati thalis and street food like sev usal, dabeli and vada pav.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Few tricks beyond auto fares and unofficial guides.",
+      "sources": [
+        "guide",
+        "safe"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 3,
+      "why": "Laxmi Vilas Palace and the Statue of Unity.",
+      "sources": [
+        "press"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 28,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 178,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 202,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 491,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 24,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 198,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Gujarati thali",
+      "amount": 400,
+      "amount_to": 600,
+      "per_person": true,
+      "note": "Half of the listed price for two.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 250,
+      "amount_to": 350,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One palace or museum and one garden a day. The Statue of Unity needs a full day, 2 to 2.5 hours each way.",
+    "sources": [
+      "guide",
+      "safari"
+    ]
+  },
+  "things": [
+    {
+      "name": "Laxmi Vilas Palace",
+      "cost": 225,
+      "cost_note": "per Indian visitor",
+      "tip": "Audio guide at the entrance. Open 10 AM to 5 PM.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "press"
+      ]
+    },
+    {
+      "name": "Sayaji Baug",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Garden with the Baroda Museum, whale skeleton and mummy. Museum ₹20.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "press"
+      ]
+    },
+    {
+      "name": "Statue of Unity, viewing gallery",
+      "cost": 380,
+      "cost_note": "per adult, 230 per child",
+      "tip": "Under-3s free. The page gives two sets of hours and may close on Mondays, so check first.",
+      "kids": true,
+      "sources": [
+        "statue"
+      ]
+    },
+    {
+      "name": "Jungle safari near the statue",
+      "cost": 200,
+      "cost_note": "per adult, 125 for ages 3 to 15",
+      "tip": "Walk-through aviary and a petting zone. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "safari"
+      ]
+    },
+    {
+      "name": "EME Temple",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "An aluminium-clad temple run by the army. No photos inside.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Laxmi Vilas Palace",
+      "tip": "The palace and its huge grounds.",
+      "sources": [
+        "press"
+      ]
+    },
+    {
+      "name": "Sur Sagar lake",
+      "tip": "The tall golden Shiva in the water.",
+      "sources": [
+        "press"
+      ]
+    },
+    {
+      "name": "Tambekar Wada",
+      "tip": "Painted walls in an old wooden house.",
+      "sources": [
+        "press"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Auto fares",
+      "what": "Visitors may be asked too much.",
+      "do": "Agree first, or use an app cab.",
+      "sources": [
+        "guide",
+        "safe"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Monsoon floods",
+      "what": "July and August can flood underpasses and roads near the Vishwamitri river.",
+      "do": "Do not drive through water of unknown depth.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Helpers\" with links and QR codes",
+      "what": "False news of closed roads or hotels, then a payment request.",
+      "do": "Pay only official counters.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Gujarat is a dry state",
+      "what": "Alcohol needs a permit.",
+      "do": "Learn the rules before you carry any.",
+      "sources": [
+        "safe"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "safe"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 6 Dec 2026",
+      "url": "https://citycost.org/vadodara/",
+      "kind": "price site"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/vadodara",
+      "kind": "travel site"
+    },
+    "safe": {
+      "name": "Way4i, Vadodara safety (2027)",
+      "url": "https://way4i.com/tourist-safety-guides-2027/vadodara-india-tourist-safety-2027/",
+      "kind": "travel site"
+    },
+    "press": {
+      "name": "Free Press Journal, Vadodara guide",
+      "url": "https://www.freepressjournal.in/lifestyle/vadodara-travel-guide-a-royal-journey-through-palaces-art-heritage-and-flavours-of-gujarat",
+      "kind": "news"
+    },
+    "statue": {
+      "name": "The Unity Tourism, statue tickets (2026)",
+      "url": "https://theunitytourism.com/blog/statue-of-unity-ticket-price-timings-and-booking-guide-(2026)",
+      "kind": "booking site"
+    },
+    "safari": {
+      "name": "The Unity Tourism, jungle safari (2026)",
+      "url": "https://theunitytourism.com/blog/statue-of-unity-jungle-safari-2026:-ticket-price-timings-and-booking-guide",
+      "kind": "booking site"
+    }
+  }
+}

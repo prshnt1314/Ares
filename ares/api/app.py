@@ -29,6 +29,7 @@ from ares.fare_refresh import GlobalFareRefreshManager
 from ares.destination_catalog import backfill_country_codes, load_destination_catalog
 from ares.repositories.sqlite_repository import SQLiteRepository
 from ares.identity import DestinationResolver, add_missing_catalogue_destinations, match_catalogue, normalize_name
+from ares.place_guides import load_guides, needs_check
 from ares.visa_table import PASSPORT, visa_answer
 from ares.visa_sources import fetch_official_source, VisaSourceFetchError
 from ares.database import add_missing_columns, connect_database, execute_script, is_remote_database, database_target_from_env
@@ -938,6 +939,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
             for row in rows:
                 row["airport_codes"] = _json(row.pop("airport_codes_json"), [])
                 row["popularity"] = ranks[row["id"]]
+                row["has_guide"] = ranks[row["id"]] in load_guides()
                 row["has_observed_fare"] = row["lowest_observed_price"] is not None
                 row["visa"] = visa_answer(row["country_code"], row["country_name"], row["observed_departure_date"])
             chosen = discover_fares(c)
@@ -2041,11 +2043,8 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 "method":"Usual weather from past years, not a forecast. Full marks for dry days between 15 and 22°C.",
                 "source":"Open-Meteo historical weather"}
 
-    @app.get("/api/forex/estimate")
-    def forex_estimate(base: str=Query("INR",min_length=3,max_length=3),quote: str=Query(...,min_length=3,max_length=3),
-        local_spend: float=Query(...,ge=0),card_markup_percent: float=Query(3.5,ge=0,le=20),
-        atm_fee_foreign: float=Query(0,ge=0),atm_withdrawal_foreign: float=Query(0,ge=0)):
-        base=base.upper(); quote=quote.upper()
+    def reference_rate(base: str, quote: str):
+        """The newest stored rate, fetched again when it is over a day old."""
         def stored_rate():
             with connect() as c:
                 return one(c,"SELECT rate,rate_date,retrieved_at,provider FROM fx_rate WHERE base_currency=? AND quote_currency=? ORDER BY rate_date DESC,retrieved_at DESC LIMIT 1",(base,quote))
@@ -2059,6 +2058,26 @@ def create_app(db_path: str | Path = DEFAULT_DB, sync_handlers: dict | None = No
                 rate=stored_rate()
             except Exception:
                 pass  # An older stored rate is still shown with its date.
+        return rate
+
+    @app.get("/api/destinations/{destination_id}/guide")
+    def place_guide(destination_id: str):
+        """What the place is like for a family, with everyday prices and the rate to show them in rupees."""
+        with connect() as c:
+            guide=load_guides().get(match_catalogue(c).get(destination_id))
+        if not guide: raise HTTPException(404,"There is no guide for this place yet")
+        if guide["currency"]=="INR":
+            return {**guide,"inr_per_unit":1,"rate_date":None,"needs_check":needs_check(guide)}
+        rate=reference_rate("INR",guide["currency"])
+        return {**guide,"needs_check":needs_check(guide),"inr_per_unit":1/float(rate["rate"]) if rate and rate["rate"] else None,
+                "rate_date":rate["rate_date"] if rate else None}
+
+    @app.get("/api/forex/estimate")
+    def forex_estimate(base: str=Query("INR",min_length=3,max_length=3),quote: str=Query(...,min_length=3,max_length=3),
+        local_spend: float=Query(...,ge=0),card_markup_percent: float=Query(3.5,ge=0,le=20),
+        atm_fee_foreign: float=Query(0,ge=0),atm_withdrawal_foreign: float=Query(0,ge=0)):
+        base=base.upper(); quote=quote.upper()
+        rate=reference_rate(base,quote)
         with connect() as c:
             if not rate:
                 raise HTTPException(404,"No exchange rate is available for this currency yet. Try again later.")

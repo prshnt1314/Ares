@@ -1,0 +1,288 @@
+{
+  "place": "Port Blair",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "The door to the Andaman islands. Slow down, book ferries early and carry everything a baby needs.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Quiet beaches and clear water. Ferries set the pace.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Feels safe with children. Heat and sea days tire them, so go out early or late.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here.",
+      "sources": []
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "North and South Indian vegetarian places around Aberdeen Bazaar, with some Jain food. Fewer choices on the islands.",
+      "sources": [
+        "veg",
+        "family"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Taxi prices, unofficial ferry sellers and water sport agents need care.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Radhanagar Beach, Chidiya Tapu sunsets and Cellular Jail in the evening.",
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 29,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 151,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 203,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 502,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 19,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 219,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Private ferry between islands",
+      "amount": 900,
+      "amount_to": 3000,
+      "per_person": true,
+      "note": "By class. Government ferries cost under ₹1,000.",
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "7 to 10 days for Port Blair, Havelock and Neil, with 2 to 3 days on each. Five days is the least.",
+    "sources": [
+      "family"
+    ]
+  },
+  "things": [
+    {
+      "name": "Cellular Jail",
+      "cost": 30,
+      "cost_note": "per Indian visitor",
+      "tip": "The freedom fighters' prison.",
+      "kids": true,
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Cellular Jail light and sound show",
+      "cost": 300,
+      "cost_note": "per adult, 150 for ages 5 to 11",
+      "tip": "Mostly in Hindi. English is at 6:30 PM on Monday, Wednesday and Friday.",
+      "kids": true,
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Samudrika Marine Museum",
+      "cost": 50,
+      "cost_note": "per adult, 25 per child",
+      "tip": "A marine museum, good for a wet day.",
+      "kids": true,
+      "sources": [
+        "fees"
+      ]
+    },
+    {
+      "name": "Ross and North Bay islands",
+      "cost": 1000,
+      "cost_note": "and up, per person, as a tour",
+      "tip": "By boat from Port Blair.",
+      "kids": true,
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Chatham Museum",
+      "cost": 20,
+      "cost_note": "per adult, 10 per child",
+      "tip": "A small, cheap museum.",
+      "kids": true,
+      "sources": [
+        "fees"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Radhanagar Beach, Havelock",
+      "tip": "White sand and sunset.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Chidiya Tapu",
+      "tip": "Birds and sunset near Port Blair.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Cellular Jail",
+      "tip": "At dusk, before the show.",
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Unlicensed water sports",
+      "what": "Cheap scuba and snorkel offers without details.",
+      "do": "Check the operator's licence before you pay.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Ferry tickets from strangers",
+      "what": "Fake or overpriced tickets.",
+      "do": "Buy only from the ferry company or the official counter.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Taxi prices",
+      "what": "Drivers may ask visitors too much.",
+      "do": "Agree the total before you get in.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Baby supplies",
+      "what": "Small islands may not stock them.",
+      "do": "Bring food, nappies and medicine from the mainland or Port Blair.",
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 17 Nov 2026",
+      "url": "https://citycost.org/port-blair/",
+      "kind": "price site"
+    },
+    "family": {
+      "name": "Go2Andaman, family holiday (2026)",
+      "url": "https://go2andaman.com/andaman-family-vacation/",
+      "kind": "local agency"
+    },
+    "scams": {
+      "name": "Chal Banjare, Andaman scams",
+      "url": "https://chalbanjare.com/blog/andaman-nicobar-islands/common-tourist-scams-and-overpricing-awareness-guide-in-andaman",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Chal Banjare, vegetarian food in Andaman",
+      "url": "https://chalbanjare.com/blog/andaman-and-nicobar-islands/vegetarian-food-in-andaman-complete-travel-guide",
+      "kind": "travel site"
+    },
+    "fees": {
+      "name": "Andaman Tourism, official fees",
+      "url": "https://www.andamantourism.gov.in/etourist/index.php/home/faredetails",
+      "kind": "official"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/mumbai/",
+      "kind": "travel site"
+    }
+  }
+}

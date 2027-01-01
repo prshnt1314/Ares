@@ -1,0 +1,307 @@
+{
+  "place": "Tokyo",
+  "currency": "JPY",
+  "checked_at": "2026-12-31",
+  "summary": "Clean, safe and very good with children. Food needs planning if you are strictly vegetarian, and mornings on the trains are packed.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Everything runs on time. Spring and late autumn are the most comfortable. July and August are muggy.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Cheap zoo and gardens, over 1,600 baby rooms, and under-6s ride free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "Every Metro station has a step-free way and trains have stroller spaces. Avoid the rush before 9:30 AM.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 2,
+      "why": "Fish stock is in many dishes. The Indian pure vegetarian kitchens in Okachimachi and Nishi-Kasai are the safe choice.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Trouble is limited to bar touts in Kabukicho and Roppongi.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Lucky-cat temple, mirrored entrances, lantern alleys and rooftop views.",
+      "sources": [
+        "spots"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 116,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 567,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 1220,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 2940.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 205,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 2960,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Two areas a day at most, starting after 9:30 AM.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Ueno Zoo",
+      "cost": 600,
+      "cost_note": "per adult, primary school and younger free",
+      "tip": "Closed on Mondays. The pandas left in January 2026.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Shinjuku Gyoen garden",
+      "cost": 500,
+      "cost_note": "per adult, 15 and under free",
+      "tip": "Wide lawns. Closed on most Mondays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Senso-ji and Meiji Jingu",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "The way to Meiji Jingu is gravel, so keep to the paved edge.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Great Buddha, Kamakura",
+      "cost": 300,
+      "cost_note": "per person, under-6s free",
+      "tip": "An easy day trip.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "teamLab Planets",
+      "cost": null,
+      "cost_note": "from about US$26, under-4s free",
+      "tip": "No strollers, and some rooms have knee-deep water.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Tokyo Disneyland",
+      "cost": null,
+      "cost_note": "from about US$56, under-3s free",
+      "tip": "Strollers for 1,000 yen a day.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Gotokuji Temple",
+      "tip": "Thousands of waving lucky cats.",
+      "sources": [
+        "spots"
+      ]
+    },
+    {
+      "name": "Shibuya Sky",
+      "tip": "From the Sky Edge corner.",
+      "sources": [
+        "spots"
+      ]
+    },
+    {
+      "name": "Omoide Yokocho",
+      "tip": "In the evening, when the lanterns are lit.",
+      "sources": [
+        "spots"
+      ]
+    },
+    {
+      "name": "Senso-ji",
+      "tip": "The temple and its lanes. Entry is free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Shinjuku Gyoen",
+      "tip": "Open on Mondays too in cherry blossom season.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Bar touts",
+      "what": "A bill can reach 80,000 yen.",
+      "do": "Never follow a tout, and leave if no prices are shown.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Taxis that take the long way",
+      "what": "An 800 yen ride became 4,000 at night.",
+      "do": "Use the Go app and follow the map.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake monks",
+      "what": "They hand you a bracelet, then ask for 3,000 yen or more.",
+      "do": "Take nothing.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Fish in \"vegetable\" dishes",
+      "what": "Soup and sauces often have fish stock.",
+      "do": "Eat at Indian vegetarian places or ask first.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "No child seats in taxis",
+      "what": "The law does not require them.",
+      "do": "Pre-book a car with one if you need it.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 110.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/tokyo/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/tokyo-japan/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/tokyo/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "HappyFares, vegetarian and Jain food (2026)",
+      "url": "https://www.happyfares.in/vegetarian-jain-food/tokyo",
+      "kind": "travel site"
+    },
+    "spots": {
+      "name": "Time Out Tokyo, photo spots",
+      "url": "https://www.timeout.com/tokyo/things-to-do/the-top-10-places-to-instagram-in-tokyo",
+      "kind": "travel site"
+    }
+  }
+}

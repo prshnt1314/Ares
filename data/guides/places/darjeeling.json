@@ -1,0 +1,279 @@
+{
+  "place": "Darjeeling",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Toy train, red pandas and mountain views. Steep roads mean a carrier instead of a stroller, and mornings are the clear part of the day.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Cool air, tea gardens and Kanchenjunga on a clear morning. Weather changes fast and the roads get crowded.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Toy train, zoo and ropeway are all short enough for small children.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 1,
+      "why": "Steep slopes and sharp bends. Use a carrier.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 3,
+      "why": "Momos, bakeries and cafes. No vegetarian guide was checked.",
+      "sources": [
+        "kids",
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Taxi drivers may overcharge and there are fake guides, but few other tricks are reported.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Sunrise at Tiger Hill, the train at Batasia Loop and the tea gardens.",
+      "sources": [
+        "fares",
+        "guide"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Momos or thukpa",
+      "amount": 250,
+      "amount_to": 400,
+      "per_person": true,
+      "note": "Half of the listed price for two.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Street food at Chowk Bazaar",
+      "amount": 50,
+      "amount_to": 150,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Taxi from Bagdogra airport",
+      "amount": 3500,
+      "amount_to": 4500,
+      "per_person": false,
+      "note": "Another source says ₹2,000 to ₹3,000. Shared jeep ₹350 to ₹500 a seat.",
+      "sources": [
+        "fares",
+        "guide"
+      ]
+    },
+    {
+      "label": "Private car to Tiger Hill, both ways",
+      "amount": 1500,
+      "amount_to": 2500,
+      "per_person": false,
+      "note": "A seat in a shared jeep is ₹150 to ₹200.",
+      "sources": [
+        "fares"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Start early and rest by the afternoon. Two sights a day are enough, over 3 to 4 days.",
+    "sources": [
+      "kids",
+      "guide"
+    ]
+  },
+  "things": [
+    {
+      "name": "Toy train joy ride to Ghum",
+      "cost": 1200,
+      "cost_to": 1500,
+      "cost_note": "per person, up to 1,500 for steam",
+      "tip": "Book on IRCTC. It sells out in peak season.",
+      "kids": true,
+      "sources": [
+        "fares",
+        "kids"
+      ]
+    },
+    {
+      "name": "Himalayan zoo",
+      "cost": 100,
+      "cost_note": "per Indian visitor",
+      "tip": "Red pandas and snow leopards. An easy walk, open 8:30 AM to 4:30 PM.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "name": "Himalayan Mountaineering Institute",
+      "cost": 50,
+      "cost_note": "per Indian visitor",
+      "tip": "Everest history, next to the zoo.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "name": "Tiger Hill sunrise",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Arrive an hour before sunrise with warm layers. An upper gallery costs ₹40 to ₹50.",
+      "kids": false,
+      "sources": [
+        "guide",
+        "fares"
+      ]
+    },
+    {
+      "name": "Batasia Loop",
+      "cost": 20,
+      "cost_note": "per person",
+      "tip": "The train circles the garden.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Happy Valley tea estate",
+      "cost": 100,
+      "cost_to": 200,
+      "cost_note": "per person, 200 in another source",
+      "tip": "Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "fares",
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Tiger Hill",
+      "tip": "Kanchenjunga at sunrise.",
+      "sources": [
+        "fares",
+        "guide"
+      ]
+    },
+    {
+      "name": "Batasia Loop",
+      "tip": "The toy train with mountains behind.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Happy Valley",
+      "tip": "Rows of tea bushes.",
+      "sources": [
+        "fares"
+      ]
+    },
+    {
+      "name": "Chowrasta and Mall Road",
+      "tip": "The old town square.",
+      "sources": [
+        "fares"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Taxi overcharging",
+      "what": "There is no meter to rely on.",
+      "do": "Agree the fare first, or use a prepaid taxi.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake guides",
+      "what": "They approach visitors near the sights.",
+      "do": "Hire through the tourism office or a known operator.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Sold-out rides",
+      "what": "Toy train and ropeway have few places.",
+      "do": "Book ahead.",
+      "sources": [
+        "kids",
+        "fares"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Fast weather changes",
+      "what": "Sun turns to cold mist quickly.",
+      "do": "Pack layers, and water too.",
+      "sources": [
+        "kids"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "kids": {
+      "name": "The Better India, Darjeeling with kids",
+      "url": "https://thebetterindia.com/483445/darjeeling-with-kids-travel-guide",
+      "kind": "magazine"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/darjeeling",
+      "kind": "travel site"
+    },
+    "fares": {
+      "name": "HappyFares, Darjeeling guide (2026)",
+      "url": "https://happyfares.in/blog/darjeeling-travel-guide-india-2026/",
+      "kind": "travel site"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/kolkata/",
+      "kind": "travel site"
+    }
+  }
+}

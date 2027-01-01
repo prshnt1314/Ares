@@ -1,0 +1,317 @@
+{
+  "place": "New Delhi",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Big sights and an easy metro, but choose the month: February and March are kindest. Until 21 March 2027 many monuments need a Biennale pass.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "The metro is good and there is much to see. Smog peaks from November to January, and May and June reach the mid-40s.",
+      "sources": [
+        "stroller",
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 3,
+      "why": "Sunder Nursery, the zoo and big malls are easy days. Crowds, heat and bad air are the limits.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "Metro lifts, Lodhi Garden, Sunder Nursery and malls work. The Old Delhi lanes need a carrier.",
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "From Saravana Bhavan to Chandni Chowk sweets, and free meals at Bangla Sahib.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 1,
+      "why": "Station touts, fake tourist offices and \"closed\" monuments are the classic Delhi tricks.",
+      "sources": [
+        "scams",
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Humayun's Tomb, Red Fort walls at sunset and India Gate at night.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 31,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 228,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 369,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 992,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 37,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 210,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Metro ride",
+      "amount": 11,
+      "amount_to": 64,
+      "per_person": true,
+      "note": "Children up to 90 cm ride free.",
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "label": "Airport Express metro",
+      "amount": 64,
+      "amount_to": null,
+      "per_person": true,
+      "note": "About 20 minutes to New Delhi station.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One monument in the morning and one park or mall after that. Check the air quality before an outdoor day.",
+    "sources": [
+      "stroller"
+    ]
+  },
+  "things": [
+    {
+      "name": "Red Fort, Qutub Minar, Humayun's Tomb and 8 more",
+      "cost": 100,
+      "cost_note": "for a one-day Biennale pass, 200 for three days",
+      "tip": "Single tickets are suspended from 4 December 2026 to 21 March 2027.",
+      "kids": true,
+      "sources": [
+        "pass"
+      ]
+    },
+    {
+      "name": "Sunder Nursery",
+      "cost": 50,
+      "cost_note": "per adult, 25 for ages 5 to 12",
+      "tip": "Open 7 AM to 10 PM. Good with a stroller.",
+      "kids": true,
+      "sources": [
+        "stroller"
+      ]
+    },
+    {
+      "name": "Lodhi Garden",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Tombs and lawns, with room to run.",
+      "kids": true,
+      "sources": [
+        "stroller",
+        "guide"
+      ]
+    },
+    {
+      "name": "Akshardham",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Grounds are free, exhibitions are ₹260. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Gurudwara Bangla Sahib",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Free vegetarian meals. Cover your head.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Humayun's Tomb",
+      "tip": "Reflected in the water channel.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Red Fort",
+      "tip": "The walls at sunset.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "India Gate and Kartavya Path",
+      "tip": "Lit up in the evening. Closed for parade rehearsals in mid-January.",
+      "sources": [
+        "guide",
+        "stroller"
+      ]
+    },
+    {
+      "name": "Lotus Temple",
+      "tip": "From the gardens. Entry is free.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Fake tourist office at New Delhi station",
+      "what": "\"Your booking is cancelled\", then a costly package.",
+      "do": "Ignore helpers. The real office is at 88 Janpath.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "\"The Red Fort is closed\"",
+      "what": "The driver takes you to a shop that pays 30 to 40% commission.",
+      "do": "Check at the gate, or book a cab straight there.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Your guesthouse is full\" in Paharganj",
+      "what": "You land in a similar name at double the price.",
+      "do": "Call your hotel before you leave the station.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Metro token \"helpers\"",
+      "what": "They take a ₹500 note for a ₹30 token and keep the change.",
+      "do": "Use the machine or the counter.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Smog",
+      "what": "Usually worst in early November.",
+      "do": "Check the air quality index, and keep an indoor plan.",
+      "sources": [
+        "stroller",
+        "guide"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 100.",
+  "help_sources": [
+    "scams"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 22 Dec 2026",
+      "url": "https://citycost.org/delhi/",
+      "kind": "price site"
+    },
+    "scams": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/delhi/",
+      "kind": "travel site"
+    },
+    "stroller": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/new-delhi-india/",
+      "kind": "family guide"
+    },
+    "guide": {
+      "name": "Loudavým krokem, Delhi guide (2026)",
+      "url": "https://loudavymkrokem.cz/en/delhi-india-what-to-see/",
+      "kind": "travel blog"
+    },
+    "pass": {
+      "name": "Time Out Delhi, India Biennale pass (Dec 2026)",
+      "url": "https://www.timeout.com/delhi/news/entry-to-red-fort-qutub-minar-and-more-now-requires-an-india-biennale-pass-120726",
+      "kind": "magazine"
+    }
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "place": "Indore",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Come hungry. Night food at Sarafa, palaces in the day and an easy pace, from October to March.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Compact, with a moderate pace. April to June is very hot.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Zoo, science centre, water parks and family-friendly food streets. Sarafa is late in the evening.",
+      "sources": [
+        "kids",
+        "sights"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here.",
+      "sources": []
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "Poha, jalebi, bhutte ka kees and garadu, mostly vegetarian street food.",
+      "sources": [
+        "guide",
+        "sights"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Little beyond auto fares and unofficial guides.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 3,
+      "why": "Rajwada, Lal Bagh gates and lotus time at Gulawat.",
+      "sources": [
+        "sights"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 31,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 161,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 206,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 762,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 19,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 172,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Street food evening at Sarafa",
+      "amount": 100,
+      "amount_to": 300,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 250,
+      "amount_to": 350,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One palace, one temple and one food stop a day.",
+    "sources": [
+      "sights"
+    ]
+  },
+  "things": [
+    {
+      "name": "Rajwada Palace",
+      "cost": 10,
+      "cost_note": "per Indian visitor",
+      "tip": "Open 10 AM to 5 PM. Closed on Mondays in one source.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "name": "Lal Bagh Palace",
+      "cost": 40,
+      "cost_note": "per Indian visitor, 20 in another source",
+      "tip": "Some rooms may be closed for repair.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids",
+        "sights"
+      ]
+    },
+    {
+      "name": "Indore Zoo",
+      "cost": 20,
+      "cost_to": 30,
+      "cost_note": "per Indian adult, children free",
+      "tip": "Open from 9 AM.",
+      "kids": true,
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "name": "Regional Science Centre",
+      "cost": 50,
+      "cost_note": "per person",
+      "tip": "10 AM to 6 PM.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Sarafa Bazaar at night",
+      "cost": 0,
+      "cost_note": "to walk",
+      "tip": "The food stalls open late in the evening. Allow 1 to 2 hours.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Chappan Dukan",
+      "cost": 0,
+      "cost_note": "to walk",
+      "tip": "56 food shops, open all day. Easier with small children.",
+      "kids": true,
+      "sources": [
+        "sights"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Rajwada",
+      "tip": "The tall gate and courtyards.",
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Gulawat Lotus Valley",
+      "tip": "When the lotuses flower.",
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Patalpani waterfall",
+      "tip": "From the marked viewpoints only.",
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "name": "Lal Bagh gates",
+      "tip": "Rules on photos inside.",
+      "sources": [
+        "sights"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Auto fares",
+      "what": "Visitors may be asked too much.",
+      "do": "Agree first, or use an app cab.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Unofficial guides",
+      "what": "They wait at the palaces.",
+      "do": "Use authorised guides only.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Waterfall edges",
+      "what": "Patalpani is dangerous near the water.",
+      "do": "Keep children behind the barriers.",
+      "sources": [
+        "sights"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "No photos in Kanch Mandir",
+      "what": "The mirror temple does not allow them, according to one guide.",
+      "do": "Ask before you take one.",
+      "sources": [
+        "guide",
+        "sights"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 22 Dec 2026",
+      "url": "https://citycost.org/indore/",
+      "kind": "price site"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/indore",
+      "kind": "travel site"
+    },
+    "sights": {
+      "name": "Chal Banjare, places in Indore",
+      "url": "https://chalbanjare.com/blog/madhya-pradesh/best-places-to-visit-in-indore",
+      "kind": "travel site"
+    },
+    "kids": {
+      "name": "Yometro, Indore with kids (Dec 2026)",
+      "url": "https://yometro.com/travel-guide/places-to-visit-with-kids-in-indore",
+      "kind": "travel site"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/delhi/",
+      "kind": "travel site"
+    }
+  }
+}

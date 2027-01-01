@@ -1,0 +1,280 @@
+{
+  "place": "Kochi",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "An easy first Kerala stop: sights in Fort Kochi are close together, and a ferry ride is half the fun.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Calm old streets, cafes and sea air. Visit sights in the morning, before the heat.",
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "The ferry, a tuk-tuk ride and a Kathakali show, all within a small area.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here.",
+      "sources": []
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Pure vegetarian places such as Saravana Bhavan, Brindhavan and Gokul Oottupura. Dishes cost about ₹29 to ₹192.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Auto drivers at the station are persistent, and some shops in Jew Town sell fakes.",
+      "sources": [
+        "kids",
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Chinese fishing nets at sunset, street art and spice lanes.",
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 30,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 122,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 146,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 390,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 31,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 215,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Taxi from the airport",
+      "amount": 800,
+      "amount_to": 1200,
+      "per_person": false,
+      "note": "About 30 km. The bus is ₹100.",
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Two easy half days cover Fort Kochi and Mattancherry. Keep the evening for the Kathakali show.",
+    "sources": [
+      "guide",
+      "kids"
+    ]
+  },
+  "things": [
+    {
+      "name": "Chinese fishing nets",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Agree a price before you photograph the fishermen or help lift a net.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Mattancherry Palace",
+      "cost": 15,
+      "cost_note": "per Indian visitor",
+      "tip": "Open 9:30 AM to 4:30 PM.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Paradesi Synagogue",
+      "cost": 5,
+      "cost_note": "per person",
+      "tip": "Closed from noon to 3 PM.",
+      "kids": false,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Kathakali show",
+      "cost": 400,
+      "cost_to": 500,
+      "cost_note": "per adult, 500 in another source",
+      "tip": "About an hour. The make-up before it is fun, but long for toddlers.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "name": "Ferry from Ernakulam to Fort Kochi",
+      "cost": 0,
+      "cost_note": "for under-5s, a few rupees for others",
+      "tip": "Looks old, and children love it.",
+      "kids": true,
+      "sources": [
+        "kids"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Fishing nets",
+      "tip": "Sunrise or sunset.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Street art in Fort Kochi",
+      "tip": "Around Princess Street and Burgher Street.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "name": "Mattancherry spice market",
+      "tip": "Sacks, colours and old warehouses.",
+      "sources": [
+        "kids"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Fake gems and antiques in Jew Town",
+      "what": "New pieces are sold as old.",
+      "do": "Buy only from shops with a good name.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Auto overcharging",
+      "what": "Drivers wait for visitors at the station.",
+      "do": "Use the prepaid auto stand or an app.",
+      "sources": [
+        "kids",
+        "guide"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "A fierce ending",
+      "what": "The Kathakali show can end with a mock killing.",
+      "do": "Tell small children it is a play.",
+      "sources": [
+        "kids"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 18 Oct 2026",
+      "url": "https://citycost.org/kochi/",
+      "kind": "price site"
+    },
+    "kids": {
+      "name": "Travelynn Family, Kochi with kids",
+      "url": "https://travelynnfamily.com/kochi-with-kids-top-5-things-to-do/",
+      "kind": "family blog"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/kochi",
+      "kind": "travel site"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/mumbai/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "ThreeBestRated, vegetarian restaurants in Kochi",
+      "url": "https://threebestrated.in/pure-vegetarian-restuarants-in-kochi-kl",
+      "kind": "review site"
+    }
+  }
+}

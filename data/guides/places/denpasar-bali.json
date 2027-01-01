@@ -1,0 +1,301 @@
+{
+  "place": "Denpasar (Bali)",
+  "currency": "IDR",
+  "checked_at": "2026-12-31",
+  "summary": "Lovely with children if you choose the base well: Sanur or Nusa Dua for calm water and flat paths. The island closes for a day on 8 March 2027.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Temples, rice fields and beaches at 29 to 31°C all year. December to February is the wettest.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Water park, safari park and shallow beaches at Sanur. Open surf at Kuta, Seminyak and Canggu.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Good on the beach paths of Sanur and Nusa Dua. Ubud, Kuta and temples need a carrier.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Indian and Jain-friendly places in Ubud, Seminyak and Canggu. Elsewhere, explain what you do not eat.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Airport touts, money changers and scooter shops are known for tricks.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Temple gates, rice terraces and waterfalls.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 6150,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 40600,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 53500,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 256000.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 4620,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 47300,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Tourist levy, paid once",
+      "amount": 150000,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Babies too. Pay only on lovebali.baliprov.go.id.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One trip a day by private car, back by the afternoon. Split a week between two bases at most.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Waterbom Bali",
+      "cost": 630000,
+      "cost_note": "per adult, 495,000 for ages 2 to 11",
+      "tip": "No outside food.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Bali Safari park",
+      "cost": 750000,
+      "cost_note": "and up per adult, 620,000 for ages 3 to 12",
+      "tip": "Rents strollers.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Sacred Monkey Forest, Ubud",
+      "cost": 130000,
+      "cost_note": "per adult, 100,000 per child",
+      "tip": "Monkeys grab bags and glasses. Keep small children close.",
+      "kids": false,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Sanur beach path",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "About 5 km, paved.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Ulun Danu Beratan temple",
+      "cost": 50000,
+      "cost_note": "per person",
+      "tip": "In the cooler hills.",
+      "kids": true,
+      "sources": [
+        "ph",
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Lempuyang, the Gates of Heaven",
+      "tip": "The \"lake\" is a mirror held under the lens.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ulun Danu Beratan",
+      "tip": "The temple seems to float.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Jatiluwih rice terraces",
+      "tip": "From a restaurant above the fields.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Tegenungan waterfall",
+      "tip": "Early morning.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "False Grab drivers at the airport",
+      "what": "300,000 to 500,000 to Kuta. The real app fare is 60,000 to 100,000.",
+      "do": "Walk to the official Grab area and book it yourself.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Money changers",
+      "what": "Stalls with the best rates count short by 10 to 30%.",
+      "do": "Use a bank or a known company, and count before you leave.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Monkeys, street dogs and rabies",
+      "what": "A bite or scratch is an emergency here.",
+      "do": "Keep away, and see a doctor the same day.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Scooter shops",
+      "what": "False claims for damage or theft.",
+      "do": "Film the scooter and never leave your passport.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Nyepi, the day of silence",
+      "what": "On 8 March 2027 the airport and the whole island close for 24 hours.",
+      "do": "Do not fly that day.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 110. Tourist police: +62 361 224 111.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/bali/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/bali-indonesia/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/bali/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "HappyFares, vegetarian and Jain food (2026)",
+      "url": "https://www.happyfares.in/vegetarian-jain-food/bali",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Klook, photo spots",
+      "url": "https://www.klook.com/blog/bali-instagram-spots/",
+      "kind": "travel site"
+    }
+  }
+}

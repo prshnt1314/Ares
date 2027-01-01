@@ -1,0 +1,300 @@
+{
+  "place": "Doha",
+  "currency": "QAR",
+  "checked_at": "2026-12-31",
+  "summary": "Modern, flat and easy with a stroller, with free museums for children and lots of Indian food. Check travel advice first: Qatar closed its airspace for a time in 2026.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Great museums, the souq and the waterfront. About 41°C in July.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Museums are free up to age 16, and under-5s ride the metro free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 5,
+      "why": "Flat, smooth and with lifts. Use a carrier at Souq Waqif on Thursday and Friday nights.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Many Indian vegetarian restaurants across the city.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Quoted airport fares and pearl sellers are the main traps.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Bold buildings: the National Museum, the Islamic Art museum and Katara Towers.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 1.58,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 22,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 50,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 134,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 1.94,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 44,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Fair metered cab, airport to West Bay",
+      "amount": 40,
+      "amount_to": 50,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One museum in the day, the souq or waterfront in the evening.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Museum of Islamic Art",
+      "cost": null,
+      "cost_note": "free up to age 16",
+      "tip": "Closed on Wednesdays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "National Museum of Qatar",
+      "cost": null,
+      "cost_note": "free up to age 16",
+      "tip": "Closed on Tuesdays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Dhow cruise",
+      "cost": null,
+      "cost_note": "from about US$13 per person",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Inland Sea desert trip",
+      "cost": null,
+      "cost_note": "from about US$58",
+      "tip": "Not for under-3s.",
+      "kids": false,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Souq Waqif",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Many shops close for 90 minutes at Friday midday prayers.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "National Museum of Qatar",
+      "tip": "In front of the desert-rose walls.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Museum of Islamic Art",
+      "tip": "With the water around it.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Mina District",
+      "tip": "Pastel buildings and murals at the old port.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Katara Towers, Lusail",
+      "tip": "From the front, for the crossed swords.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Regional tension",
+      "what": "Airspace closed on 28 February 2026, and flights came back slowly from April.",
+      "do": "Read current government travel advice before you book.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Airport cabs without the meter",
+      "what": "150 riyals quoted for a ride worth 40 to 50.",
+      "do": "Take the metro, or use Uber or Careem.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Bar bills",
+      "what": "New friends move you to another bar and the bill is 2,000 to 3,000 riyals.",
+      "do": "Stay in hotel bars you chose yourself.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Natural\" pearls at Souq Waqif",
+      "what": "Farmed pearls sold for about 2,000 riyals.",
+      "do": "Buy only with a certificate.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Help at the ATM",
+      "what": "A stranger watches your PIN.",
+      "do": "Use a bank or mall ATM and refuse help.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Police: 999. Tourism hotline: 106.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/compare/muscat-vs-doha/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/doha-qatar/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/doha/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Doha Guides, vegetarian restaurants",
+      "url": "https://dohaguides.com/vegetarian-restaurants-in-doha/",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Visit Qatar, photo spots",
+      "url": "https://visitqatar.com/intl-en/things-to-do/get-inspired/the-top-10-instagram-friendly-places-in-qatar",
+      "kind": "official"
+    }
+  }
+}

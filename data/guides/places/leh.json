@@ -1,0 +1,290 @@
+{
+  "place": "Leh",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Spectacular, but at 3,500 metres. Rest for the first two days, and ask a doctor first if you travel with a small child.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "The first days are for getting used to the height. June to September is the comfortable season.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 2,
+      "why": "Children get altitude sickness more easily, and babies cannot tell you. One guide does not recommend it for young children, another is fine with ages 4 and up.",
+      "sources": [
+        "safe",
+        "kids"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source mentions strollers. A Ladakh guide with children recommends carriers.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Several vegetarian places in the main market, one with Jain food.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "One of the safest places in India. Taxi rates are fixed on a union card.",
+      "sources": [
+        "wv",
+        "taxi"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Pangong, the Hunder dunes and views from Shanti Stupa.",
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Masala dosa",
+      "amount": 50,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Undated price.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "label": "Punjabi thali",
+      "amount": 100,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Undated price.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "label": "Taxi from the airport to Leh",
+      "amount": 606,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Union rate for up to 7 km.",
+      "sources": [
+        "taxi"
+      ]
+    },
+    {
+      "label": "Taxi to Pangong and back, one day",
+      "amount": 10470,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Union rate for an Innova.",
+      "sources": [
+        "taxi"
+      ]
+    },
+    {
+      "label": "Taxi to Nubra, two days",
+      "amount": 11807,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Union rate for an Innova.",
+      "sources": [
+        "taxi"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Nothing strenuous for 48 hours. Plan at least 7 nights with a family.",
+    "sources": [
+      "family"
+    ]
+  },
+  "things": [
+    {
+      "name": "Leh Palace",
+      "cost": 25,
+      "cost_note": "per person, undated price",
+      "tip": "Leave it for after your two rest days.",
+      "kids": true,
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "name": "Shanti Stupa",
+      "cost": 30,
+      "cost_note": "per person by road, undated price",
+      "tip": "Sunset over Leh.",
+      "kids": true,
+      "sources": [
+        "wv",
+        "family"
+      ]
+    },
+    {
+      "name": "Thiksey Monastery",
+      "cost": 50,
+      "cost_note": "per person, undated price",
+      "tip": "The two-storey Maitreya statue.",
+      "kids": true,
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "name": "Hunder dunes and camels, Nubra",
+      "cost": 0,
+      "cost_note": "to walk, camel rides are extra",
+      "tip": "Over Khardung La, so only after resting in Leh.",
+      "kids": true,
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Pangong Lake",
+      "cost": 0,
+      "cost_note": "apart from permits and transport",
+      "tip": "Cold and harsh at night. A long day with children.",
+      "kids": false,
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Pangong Lake",
+      "tip": "For its blue water.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Shanti Stupa",
+      "tip": "Leh and the valley.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Hunder dunes",
+      "tip": "Camels with snow peaks behind.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "name": "Zanskar and Indus meeting point",
+      "tip": "Two rivers of different colours.",
+      "sources": [
+        "wv"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Altitude sickness",
+      "what": "Headache, vomiting, tiredness, poor sleep.",
+      "do": "Rest for two days, drink water, and go down if it gets worse.",
+      "sources": [
+        "family",
+        "kids"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "No phone signal outside Leh",
+      "what": "Nubra, Pangong and Zanskar have none in one guide.",
+      "do": "Download maps and tell someone your plan.",
+      "sources": [
+        "safe"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Two more people needed\" trips",
+      "what": "Agents fill cars at a high price per seat.",
+      "do": "Compare with the union card for a whole taxi.",
+      "sources": [
+        "wv",
+        "taxi"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Outside taxis",
+      "what": "Cars registered outside Ladakh may not do sightseeing.",
+      "do": "Hire a Ladakh taxi.",
+      "sources": [
+        "taxi"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "False pashmina",
+      "what": "Many shops claim it wrongly.",
+      "do": "Do not pay pashmina prices without proof.",
+      "sources": [
+        "wv"
+      ]
+    }
+  ],
+  "help": "Ambulance: 108, in Leh town. Ladakh Tourism: 01982-252297.",
+  "help_sources": [
+    "safe"
+  ],
+  "sources": {
+    "family": {
+      "name": "TravelCoffee, Ladakh with family (2026)",
+      "url": "https://travelcoffee.in/blog/ladakh-family-trip-leh-ladakh-with-kids",
+      "kind": "travel site"
+    },
+    "kids": {
+      "name": "Vargis Khan, Ladakh with children",
+      "url": "https://vargiskhan.com/log/traveling-to-ladakh-with-children/",
+      "kind": "travel blog"
+    },
+    "safe": {
+      "name": "NakshIQ, Leh with kids",
+      "url": "https://www.nakshiq.com/en/with-kids/leh",
+      "kind": "travel site"
+    },
+    "taxi": {
+      "name": "Discover with Dheeraj, taxi union rates (2026)",
+      "url": "https://discoverwithdheeraj.com/leh-ladakh-taxi-rates/",
+      "kind": "travel blog"
+    },
+    "veg": {
+      "name": "eKashmirTourism, vegetarian food in Leh",
+      "url": "https://www.ekashmirtourism.com/?p=10227",
+      "kind": "travel site"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Leh",
+      "kind": "open travel guide"
+    }
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "place": "Jodhpur",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "One of India's great forts above a blue old town. Two or three days, from October to March.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Grand sights in a small area. April to June reaches 35 to 45°C.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "The fort impresses children, and there is a zip line for older ones.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No stroller source found. The fort has a lift, and the old town has narrow alleys.",
+      "sources": [
+        "guide",
+        "blog"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 4,
+      "why": "Vegetarian Rajasthani thalis and rooftop places with vegetarian menus.",
+      "sources": [
+        "guide",
+        "blog"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Shop commissions, inflated bazaar prices and children who pester visitors.",
+      "sources": [
+        "guide",
+        "blog"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Blue houses from the ramparts, the stepwell and the fort lit at night.",
+      "sources": [
+        "guide",
+        "blog"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 31,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 152,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 221,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 293,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 15,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 258,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Lunch thali",
+      "amount": 100,
+      "amount_to": 200,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Rooftop dinner",
+      "amount": 400,
+      "amount_to": 800,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Full-day taxi",
+      "amount": 2000,
+      "amount_to": 3500,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "The fort takes 3 to 4 hours, so do it early and rest after. In hot months the ramparts are hard after 10 AM.",
+    "sources": [
+      "guide",
+      "kids"
+    ]
+  },
+  "things": [
+    {
+      "name": "Mehrangarh Fort",
+      "cost": 200,
+      "cost_note": "per Indian adult, lift ₹50",
+      "tip": "Open 9 AM to 5 PM.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Jaswant Thada",
+      "cost": 30,
+      "cost_note": "per Indian adult",
+      "tip": "White marble by a small lake, near the fort.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Umaid Bhawan Palace Museum",
+      "cost": 100,
+      "cost_note": "per Indian adult",
+      "tip": "The museum part of the palace hotel.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Toorji Ka Jhalra stepwell",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Cool, but steep steps over water. Hold small hands.",
+      "kids": false,
+      "sources": [
+        "guide",
+        "blog"
+      ]
+    },
+    {
+      "name": "Mandore Gardens",
+      "cost": 30,
+      "cost_note": "per Indian adult",
+      "tip": "Gardens outside the city.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Fort ramparts, north side",
+      "tip": "Over the densest blue houses.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Stepwell",
+      "tip": "Early morning or late afternoon.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Jaswant Thada",
+      "tip": "Looks back to the fort.",
+      "sources": [
+        "blog"
+      ]
+    },
+    {
+      "name": "A rooftop after dark",
+      "tip": "The fort lit up.",
+      "sources": [
+        "blog"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Shop commissions",
+      "what": "Auto drivers take you to shops that pay them.",
+      "do": "Use an app cab or say no to shops.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Gem and export deals",
+      "what": "A promise of profit when you resell at home.",
+      "do": "Walk away.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "\"Export price\" at the Clock Tower",
+      "what": "A high price first, to make the next one look good.",
+      "do": "Compare, then bargain.",
+      "sources": [
+        "blog"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Dogs and steep steps in the old town",
+      "what": "Dogs guard the narrow alleys, and the stepwell has many stairs above water.",
+      "do": "Keep children close.",
+      "sources": [
+        "blog"
+      ]
+    }
+  ],
+  "help": "Ambulance: 108.",
+  "help_sources": [
+    "kids"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/jodhpur/",
+      "kind": "price site"
+    },
+    "guide": {
+      "name": "machupicchu.org, Jodhpur guide (2026)",
+      "url": "https://www.machupicchu.org/jodhpur-travel-guide-2026-rajasthan-blue-city-complete-guide.htm",
+      "kind": "travel site"
+    },
+    "kids": {
+      "name": "NakshIQ, Jodhpur with kids",
+      "url": "https://www.nakshiq.com/hi/with-kids/jodhpur",
+      "kind": "travel site"
+    },
+    "blog": {
+      "name": "Third Eye Traveller, Jodhpur",
+      "url": "https://thirdeyetraveller.com/jodhpur/",
+      "kind": "travel blog"
+    }
+  }
+}

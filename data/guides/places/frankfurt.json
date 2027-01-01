@@ -1,0 +1,324 @@
+{
+  "place": "Frankfurt",
+  "currency": "EUR",
+  "checked_at": "2026-12-31",
+  "summary": "A simple, flat start to a Europe trip with cheap family sights. Avoid the streets south of the main station.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 3,
+      "why": "Museums, river walks and a famous Christmas market. December days reach only 5 to 7°C.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "A zoo, the Senckenberg museum and the Palmengarten, which is free for under-18s.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 5,
+      "why": "Flat, with step-free trains and low-floor trams and buses.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 4,
+      "why": "Saravanaa Bhavan is fully vegetarian, and EatDoori has good vegetarian choices.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Pickpockets and drug dealing around the main station.",
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 3,
+      "why": "The skyline from the Eiserner Steg bridge and the old Römer square.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 0.87,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 4.1,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 15,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 40,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 3.86,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 16,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Train from the airport, S8 or S9",
+      "amount": 5.8,
+      "amount_to": null,
+      "per_person": true,
+      "note": "About 12 minutes to the main station. Free under age 6.",
+      "sources": [
+        "sc",
+        "st"
+      ]
+    },
+    {
+      "label": "Metered taxi from the airport",
+      "amount": 35,
+      "amount_to": 55,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Two sights a day. It is a compact city.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Palmengarten",
+      "cost": 10,
+      "cost_note": "per adult, free under age 18",
+      "tip": "A large garden with glasshouses.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Senckenberg museum",
+      "cost": 12,
+      "cost_note": "per adult, 6 for ages 6 to 17",
+      "tip": "Natural history.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Frankfurt Zoo",
+      "cost": 12,
+      "cost_note": "per adult, 6 for ages 6 to 17",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Main river cruise",
+      "cost": 17,
+      "cost_note": "per adult, 11 for ages 6 to 14",
+      "tip": "2027 price.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Römer and the old town",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Very busy during the Christmas market.",
+      "kids": true,
+      "sources": [
+        "st",
+        "ph"
+      ]
+    },
+    {
+      "name": "Main Tower",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Strollers stay on the ground floor.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Eiserner Steg bridge",
+      "tip": "At dusk in winter, when the office lights are on.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "The Römer",
+      "tip": "During the Book Fair, when it is lit by artists.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Städel Museum",
+      "tip": "On Thursday or Friday evening, for the glowing roof lights.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "MyZeil",
+      "tip": "Inside, near the long escalator.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Streets south of the main station",
+      "what": "An open drug scene around Niddastraße and Moselstraße.",
+      "do": "Leave the station on the north side and stay elsewhere.",
+      "sources": [
+        "st",
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Pickpockets at the main station",
+      "what": "Teams with clipboards and bracelets.",
+      "do": "Keep bags in front and do not stop.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Airport taxi touts",
+      "what": "120 to 180 euros for a ride worth 35 to 55.",
+      "do": "Take the train or a metered taxi.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake ticket inspectors",
+      "what": "They ask for 60 euros in cash.",
+      "do": "Ask for the official ID. Buy tickets only from machines or the app.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Hire car damage claims",
+      "what": "800 euros or more after you return the car.",
+      "do": "Film the car when you collect and return it.",
+      "sources": [
+        "sc"
+      ]
+    }
+  ],
+  "help": "Police: 110. Fire and medical: 112.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/frankfurt/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/frankfurt-germany/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/frankfurt/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Frankfurt-Tipp, Indian restaurants",
+      "url": "https://frankfurt-tipp.de/en/index/top-tipps/ttkat/indian-restaurants-in-frankfurt-rhein-main.html",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Time Out, photo spots",
+      "url": "https://www.timeout.com/frankfurt/things-to-do/most-instagrammable-places-in-frankfurt",
+      "kind": "travel site"
+    }
+  }
+}

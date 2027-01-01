@@ -1,0 +1,307 @@
+{
+  "place": "Amritsar",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "A short, moving trip: the Golden Temple, great food and the border ceremony. Two days are enough.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Compact, and the temple is open day and night. Winter air can be poor and peak season is crowded.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Koi fish, free meals on the floor and a village museum with stunts. The border crowd suits school age and up.",
+      "sources": [
+        "kids"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "The temple advises a carrier or holding hands, since you walk barefoot through a large complex.",
+      "sources": [
+        "temple"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 5,
+      "why": "Free vegetarian langar at all hours, kulcha and lassi. Most places near the temple are vegetarian.",
+      "sources": [
+        "wv",
+        "kids"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Unofficial guides and airport taxi prices are the main nuisance.",
+      "sources": [
+        "guide",
+        "wv"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The temple mirrored in the water, best at dawn or after dark.",
+      "sources": [
+        "kids",
+        "temple"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 29,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 204,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 203,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 599,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 36,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 179,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Amritsari kulcha meal",
+      "amount": 100,
+      "amount_to": 150,
+      "per_person": true,
+      "note": "Half of the listed price for two.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "label": "Taxi from the airport",
+      "amount": 300,
+      "amount_to": 500,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "Temple at dawn or in the evening, one museum, and the border on a separate afternoon.",
+    "sources": [
+      "kids",
+      "guide"
+    ]
+  },
+  "things": [
+    {
+      "name": "Golden Temple",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Cover your hair and leave shoes outside. Keep toddlers away from the slippery edge of the water.",
+      "kids": true,
+      "sources": [
+        "kids",
+        "temple"
+      ]
+    },
+    {
+      "name": "Border ceremony at Wagah-Attari",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "About 5 PM in winter and 6 PM in summer, 30 km away. Come early for seats.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "kids"
+      ]
+    },
+    {
+      "name": "Partition Museum",
+      "cost": 10,
+      "cost_note": "per Indian visitor",
+      "tip": "Open 10 AM to 6 PM. Heavy for small children.",
+      "kids": false,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Gobindgarh Fort",
+      "cost": 25,
+      "cost_note": "per Indian visitor",
+      "tip": "Open until 10 PM.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Jallianwala Bagh",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Next to the temple. Open 9 AM to 5 PM.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Golden Temple at night",
+      "tip": "From the outer ring of the lake. No photos inside.",
+      "sources": [
+        "wv",
+        "temple"
+      ]
+    },
+    {
+      "name": "Golden Temple at dawn",
+      "tip": "Soft light and fewer people.",
+      "sources": [
+        "kids",
+        "temple"
+      ]
+    },
+    {
+      "name": "Wagah stands",
+      "tip": "Flags and marching. Cameras are allowed.",
+      "sources": [
+        "wv"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Unofficial guides",
+      "what": "They wait near the sights.",
+      "do": "Hire only licensed guides.",
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Paying for a head scarf",
+      "what": "Hawkers sell them outside.",
+      "do": "Free ones are at the entrance.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Airport taxi quotes",
+      "what": "First prices are high.",
+      "do": "Bargain or use an app cab. A parking fee may be added.",
+      "sources": [
+        "wv"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Border crowds",
+      "what": "Packed and loud.",
+      "do": "Better from primary school age.",
+      "sources": [
+        "kids"
+      ]
+    }
+  ],
+  "help": "Emergency: 112.",
+  "help_sources": [
+    "ind"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 27 Dec 2026",
+      "url": "https://citycost.org/amritsar/",
+      "kind": "price site"
+    },
+    "kids": {
+      "name": "Little Day Out, Amritsar with kids (2019)",
+      "url": "https://www.littledayout.com/amritsar-with-kids-5-family-friendly-travel-experiences-in-the-northern-indian-city/",
+      "kind": "family guide"
+    },
+    "temple": {
+      "name": "goldentempleamritsar.org, travelling with kids",
+      "url": "https://goldentempleamritsar.org/famous-temples-in-india/amritsar/golden-temple/traveling-with-kids.php",
+      "kind": "visitor site"
+    },
+    "wv": {
+      "name": "Wikivoyage",
+      "url": "https://en.wikivoyage.org/wiki/Amritsar",
+      "kind": "open travel guide"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/amritsar",
+      "kind": "travel site"
+    },
+    "ind": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/delhi/",
+      "kind": "travel site"
+    }
+  }
+}

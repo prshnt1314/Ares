@@ -1,0 +1,301 @@
+{
+  "place": "Osaka",
+  "currency": "JPY",
+  "checked_at": "2026-12-31",
+  "summary": "A relaxed Japanese city that is very good with children. Bring a compact stroller and plan vegetarian meals ahead.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 5,
+      "why": "Easy trains and compact sights. Spring and autumn are best. July and August reach 32 to 34°C.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Aquarium, zoo, a play museum and Universal Studios. Under-6s ride the metro free.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 4,
+      "why": "Every metro station has a lift and every car has space. Evenings in Dotonbori are too packed.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 2,
+      "why": "Manageable with planning. Call ahead and carry a translated card that says what you do not eat.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Little trouble beyond bar touts in Dotonbori.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Dotonbori's running man, the castle and Shinsekai in neon.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 108,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 470,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 979,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 2720.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 212,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 2780,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport train to Tennoji",
+      "amount": 1600,
+      "amount_to": null,
+      "per_person": true,
+      "note": "JR Haruka for visitors. Children pay half.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One big place in the day and one lively street in the early evening.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Kaiyukan aquarium",
+      "cost": 2700,
+      "cost_note": "and up per adult, under-3s free",
+      "tip": "Mostly ramps. Staff can take you up by lift.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Osaka Castle",
+      "cost": 1200,
+      "cost_note": "per adult for the tower, 15 and under free",
+      "tip": "The park is free. No strollers in the tower.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Tennoji Zoo",
+      "cost": 800,
+      "cost_note": "per adult, preschoolers free",
+      "tip": "Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Kids Plaza",
+      "cost": 500,
+      "cost_note": "for ages 3 to 5, under-3s free",
+      "tip": "Bring food, because there is no restaurant.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Expo '70 Park",
+      "cost": 450,
+      "cost_note": "per adult, 15 and under free",
+      "tip": "Lends strollers free for babies.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Todai-ji, Nara",
+      "cost": 800,
+      "cost_note": "per adult, 400 for ages 6 to 12",
+      "tip": "A day trip to the big Buddha.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Dotonbori Glico sign",
+      "tip": "From Ebisubashi bridge after sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Osaka Castle",
+      "tip": "Cherry blossom over the moat.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Umeda Sky Building",
+      "tip": "From the rooftop walk.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Namba Yasaka Shrine",
+      "tip": "The giant lion head.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Bar touts in Dotonbori",
+      "what": "Hidden charges take the bill past 50,000 yen.",
+      "do": "Do not follow a tout, and ask for all charges first.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "The \"lost wallet\" traveller",
+      "what": "He borrows 3,000 yen and never pays back.",
+      "do": "Point him to the police box.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Lunch next to big sights",
+      "what": "2,500 yen for a meal worth 800.",
+      "do": "Walk five minutes away.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "No child seats in taxis",
+      "what": "The law does not require them.",
+      "do": "Ask for one when you book.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Police: 110.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/osaka/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/osaka-japan/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/osaka/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Pickyourtrail, Jain food in Japan",
+      "url": "https://pickyourtrail.com/blog/jain-food-in-japan",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Hotels.com, photo spots",
+      "url": "https://www.hotels.com/go/japan/jp-most-instagrammable-places-osaka",
+      "kind": "travel site"
+    }
+  }
+}

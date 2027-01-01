@@ -1,0 +1,300 @@
+{
+  "place": "Port Louis",
+  "currency": "MUR",
+  "checked_at": "2026-12-31",
+  "summary": "Mauritius is easy for Indian travellers: beaches, green hills and Indian food all over. The capital is a day stop, and most of the fun is outside it.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Beaches and mountains. June to September is cooler, and cyclones can come until mid-May.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "An oceanarium, gardens and beaches, though public beaches have no lifeguards.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 3,
+      "why": "Fine at Caudan Waterfront and on the metro. Pavements elsewhere are narrow or missing.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Vegetarian thalis and Indian-style food across the island, at about ₹500 to ₹900 a meal.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 4,
+      "why": "Airport taxis and beach boat sellers are the main traps.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Le Morne, waterfalls and Crystal Rock.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 30,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 119,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 248,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 878,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 40,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 916,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One area of the island a day. The airport is about 45 minutes from Port Louis by taxi.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Caudan Waterfront",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "The easiest place with a stroller.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Odysseo oceanarium",
+      "cost": null,
+      "cost_note": "under-4s free",
+      "tip": "Indoors.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Pamplemousses garden",
+      "cost": 300,
+      "cost_note": "foreign adults in 2022, under-5s free",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "L'Aventure du Sucre",
+      "cost": null,
+      "cost_note": "under-6s free",
+      "tip": "The sugar museum.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Chamarel geopark",
+      "cost": null,
+      "cost_note": "under-5s free",
+      "tip": "Rough stone paths, so take a carrier.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Fort Adelaide",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Uphill, with a view over the city.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Le Morne mountain",
+      "tip": "With kitesurfers in the lagoon.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Crystal Rock",
+      "tip": "The rocks in shallow, clear water.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Seven Waterfalls, Tamarind",
+      "tip": "From above, with the forest.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Fort Adelaide",
+      "tip": "At sunset.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport taxi add-ons",
+      "what": "1,500 rupees quoted to Grand Baie grew to about 4,000.",
+      "do": "Use the prepaid desk inside the airport.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Sea safety",
+      "what": "No lifeguards on public beaches, and stonefish in the lagoons.",
+      "do": "Wear thick water shoes and stay close to children.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Beach boat trips",
+      "what": "3,000 rupees taken in cash for a trip that never runs.",
+      "do": "Book through your hotel or a licensed office.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake police",
+      "what": "They check your wallet and keep the cash.",
+      "do": "Ask for photo ID and call 112.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Mosquitoes",
+      "what": "Chikungunya spread in 2026.",
+      "do": "Use repellent, above all at dusk.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 999. Tourist police: 210 3894.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 27 Dec 2026",
+      "url": "https://citycost.org/port-louis/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/port-louis-mauritius/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/mauritius/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "30 Sundays, Indian food in Mauritius and Maldives",
+      "url": "https://www.30sundays.club/blog/mauritius-vs-maldives-which-is-easier-if-you-need-indian-food-daily",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Pickyourtrail, photo spots",
+      "url": "https://pickyourtrail.com/blog/photogenic-spots-in-mauritius",
+      "kind": "travel site"
+    }
+  }
+}

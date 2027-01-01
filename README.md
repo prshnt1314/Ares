@@ -242,14 +242,14 @@ Configure `TRAVELPAYOUTS_TOKEN` only in the backend environment or local `.env`;
 
 ## Daily live fares from your own computer
 
-Google does not give flight results to the Render server, but fast-flights works from a home computer. `scripts/daily_fares.py` searches every destination there, for the dates and travellers saved on Discover, and saves the fares straight to the live database.
+Google does not give flight results to the Render server, but fast-flights works from a home computer. `scripts/daily_fares.py` searches there the places you marked "Interested" on Discover, or the 10 most favoured if you marked none, for the dates and travellers saved on Discover, and saves the fares straight to the live database.
 
 1. Install once: `python -m pip install -r requirements.txt`.
 2. Create `.env` in the repository folder (Git ignores it) with the two values Render has: `ARES_DATABASE_URL=...` and `TURSO_AUTH_TOKEN=...`. The token can change the live database, so keep it private.
 3. On Discover, sign in, choose dates and travellers, and press "Save dates only".
-4. Try two destinations with `python scripts/daily_fares.py --limit 2`, then run it without `--limit`. A full run takes roughly an hour.
+4. Try two destinations with `python scripts/daily_fares.py --limit 2`, then run it without `--limit`. A run of 10 places takes about 5 minutes. `--limit 49` allows more places.
 
-Each run then takes 50 samples for the **usual fare per month**: the cheapest economy round trip for one adult, once per destination and month, leaving on a random day and returning 3 to 10 days later. That is about 540 searches for the 11 months that airlines already sell, so about 11 runs cover everything. Each month then gets a new random trip every 30 days. Discover shows the average of a month's samples from the last 90 days, multiplied by the number of travellers. Use `--samples 200` to go faster or `--samples 0` to skip it.
+With `--samples 20` a run also takes 20 samples for the **usual fare per month**: the cheapest economy round trip for one adult, once per destination and month, leaving on a random day and returning 3 to 10 days later. All places and months would need about 540 searches, more than Google is likely to allow, so this is off by default. Discover shows the average of a month's samples from the last 90 days, multiplied by the number of travellers.
 
 Searches are 30 seconds apart. The script stops after two failures in a row, or at once when Google shows its "Verifying..." robot check, which can also happen on a home computer. Wait a few hours then. Fares are saved one by one, so running it again continues where it stopped. To run it every day at 9 AM:
 
@@ -257,6 +257,12 @@ Searches are 30 seconds apart. The script stops after two failures in a row, or 
 - **macOS or Linux** (add with `crontab -e`): `0 9 * * * cd /path/to/ares && python3 scripts/daily_fares.py > daily_fares.log 2>&1`
 
 The computer must be on and awake at that time. If you installed the packages in a virtual environment, use its Python in place of `python`.
+
+## Place guides
+
+`data/guides/places/` holds one file per place: ratings from 1 to 5 (adults, kids, stroller, Indian or vegetarian food, hassle, photos), everyday prices, things to do, photo spots and warnings. Every fact names its source. The ratings are an editorial judgement from those sources, and a rating without a source is shown as "Not rated". `GET /api/destinations/{id}/guide` adds the exchange rate, and Discover opens the guide in a popup from the place's name or its "Place guide" button. The guides do not affect the ranking yet.
+
+To resync the guides, run `python scripts/check_guides.py --links` to see which are oldest, which have gaps and which sources no longer open. Read those sources again, correct the place's file and set its `checked_at` to today. A guide that was checked more than 180 days ago says so in the popup. The server refuses to load a fact without a listed source.
 
 ## On-demand live flight search (fast-flights)
 

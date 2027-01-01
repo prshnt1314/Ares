@@ -1,0 +1,302 @@
+{
+  "place": "Abu Dhabi",
+  "currency": "AED",
+  "checked_at": "2026-12-31",
+  "summary": "Calm, flat and very easy with children, with big museums that are free for under-18s. Pleasant from December to early March, too hot in summer.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "The Grand Mosque, the Louvre and quiet beaches. From mid-May to late September it is 37°C or more.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 5,
+      "why": "Yas Island parks, beaches, a zoo and free museum entry for under-18s.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 5,
+      "why": "Flat and modern. The 8 km Corniche path is easy.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 5,
+      "why": "Many Indian vegetarian restaurants, about 70 to 165 dirhams.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 5,
+      "why": "The scams listed are mostly by phone and text message.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "The Grand Mosque, the Louvre dome and the desert.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 2.03,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 23,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 37,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 102,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 1.92,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 21,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Airport bus A1 to the city",
+      "amount": 4,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One big sight in the morning and a beach or indoor park later.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Sheikh Zayed Grand Mosque",
+      "cost": 10,
+      "cost_note": "per person, under-3s free",
+      "tip": "Book a pass first and wear covered clothes. Visits pause on Fridays from 11:30 AM to 2:30 PM.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Louvre Abu Dhabi",
+      "cost": 70,
+      "cost_note": "per adult, under-18s free",
+      "tip": "Strollers to borrow. Closed on Mondays.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Guggenheim Abu Dhabi",
+      "cost": 70,
+      "cost_note": "per adult, under-18s free",
+      "tip": "",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Corniche",
+      "cost": 0,
+      "cost_note": "family beach 10",
+      "tip": "8 km path by the sea.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Al Ain Zoo",
+      "cost": 31.5,
+      "cost_note": "per adult, 10.5 for children",
+      "tip": "A day trip out of the city.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Qasr Al Watan palace",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "Stroller rental costs 20.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Sheikh Zayed Grand Mosque",
+      "tip": "Early, with the reflections in the water.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Louvre Abu Dhabi",
+      "tip": "The light falling through the dome.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Empty Quarter desert",
+      "tip": "At sunset.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Mangrove walkway",
+      "tip": "Little shade, so go early or late.",
+      "sources": [
+        "ph",
+        "st"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "medium",
+      "title": "Fake police calls",
+      "what": "They ask for ID, bank details or a transfer.",
+      "do": "Hang up and call Aman on 8002626.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake road-toll messages",
+      "what": "A link asks for a small Darb toll fee.",
+      "do": "Do not open it. Check in the Darb app.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Flats cancelled before the Grand Prix",
+      "what": "Hosts cancel and relist at about five times the price.",
+      "do": "Book a hotel for race week.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "No child seats in ordinary taxis",
+      "what": "The law asks for one under age 4.",
+      "do": "Book a family taxi ahead.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 999. Police helpline Aman: 8002626.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/abu-dhabi/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/abu-dhabi-uae/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/abu-dhabi/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Curly Tales, vegetarian restaurants",
+      "url": "https://curlytales.com/best-vegetarian-restaurants-in-abu-dhabi",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Visit Abu Dhabi, photo spots",
+      "url": "https://visitabudhabi.ae/en/plan-your-trip/article-hub/10-most-instagrammable-spots",
+      "kind": "official"
+    }
+  }
+}

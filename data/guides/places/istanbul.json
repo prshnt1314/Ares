@@ -1,0 +1,319 @@
+{
+  "place": "Istanbul",
+  "currency": "TRY",
+  "checked_at": "2026-12-31",
+  "summary": "Grand mosques, ferries and food at fair prices, but steep, crowded and full of tourist tricks. Bring a baby carrier.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Rich history and cheap ferries. About 30°C in July and August, 9°C and wet in January.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 3,
+      "why": "Ferries, Miniatürk and parks are good. The old city is tiring for small legs.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "Cobbles and slopes in Sultanahmet. Fine on the Kadıköy and Bebek waterfronts.",
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "Possible with effort. Ask if there is meat or meat stock in the dish.",
+      "sources": [
+        "veg"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Taxi overcharging, bar bills and carpet talk in the tourist areas.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Balat houses, Ortaköy Mosque and ferry views.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 29,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 216,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 608,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 1430.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 46,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 320,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "City transport ride with Istanbulkart",
+      "amount": 46.2,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Full fare since July 2026.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One or two sights in the old city, then a ferry.",
+    "sources": [
+      "st"
+    ]
+  },
+  "things": [
+    {
+      "name": "Blue Mosque",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Shoes come off. No strollers on guided visits.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Hagia Sophia gallery",
+      "cost": null,
+      "cost_note": "25 euros for foreign visitors",
+      "tip": "No strollers on guided visits.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Topkapı Palace",
+      "cost": 2750,
+      "cost_note": "per adult, under-6s free with a passport",
+      "tip": "Strollers are not allowed inside the buildings.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Short Bosphorus tour",
+      "cost": 340,
+      "cost_note": "per adult, under-6s free",
+      "tip": "City ferry company, Şehir Hatları.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Miniatürk",
+      "cost": 330,
+      "cost_note": "online, free up to age 6 with family",
+      "tip": "Small models of Turkish landmarks.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    },
+    {
+      "name": "Gülhane Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "A break from the old city crowds.",
+      "kids": true,
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Balat and Fener",
+      "tip": "Mid-morning. Shoot the rainbow stairs from below.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ortaköy Mosque",
+      "tip": "At sunrise, or when the bridge lights come on.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Süleymaniye Mosque terrace",
+      "tip": "Late afternoon.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ferry deck",
+      "tip": "From the back rail near sunset.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Friendly invitation to a bar",
+      "what": "The bill comes to 8,000 to 20,000 lira.",
+      "do": "Never go to a bar that a new friend picks.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Taxi overcharging",
+      "what": "400 to 600 lira from Sultanahmet to Taksim, a ride worth 150 to 200.",
+      "do": "Use BiTaksi or Uber.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "The dropped shoe brush",
+      "what": "You hand it back, then pay 200 to 500 lira for a shine.",
+      "do": "Walk on.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Carpet shop talk",
+      "what": "A friendly guide leads you to a shop.",
+      "do": "Say no at the start.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake police",
+      "what": "They ask to see your ID and wallet.",
+      "do": "Offer to go to the station.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "low",
+      "title": "Bayram holidays",
+      "what": "9 to 11 March and 16 to 19 May 2027 are very busy.",
+      "do": "Avoid these dates.",
+      "sources": [
+        "st"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 155.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 26 Dec 2026",
+      "url": "https://citycost.org/compare/istanbul-vs-tbilisi/",
+      "kind": "price site"
+    },
+    "st": {
+      "name": "Stroller Friendly (Dec 2026)",
+      "url": "https://stroller-friendly.pages.dev/cities/istanbul-turkey/",
+      "kind": "family guide"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/istanbul/",
+      "kind": "travel site"
+    },
+    "veg": {
+      "name": "Allblogs, vegetarian food for Indians",
+      "url": "https://allblogs.in/post/istanbul-vegetarian-food-guide-for-indian-travelers-on-a-budget",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "The Better Vacation, photo spots",
+      "url": "https://thebettervacation.com/istanbul/most-instagrammable-places-in-istanbul/",
+      "kind": "travel site"
+    }
+  }
+}

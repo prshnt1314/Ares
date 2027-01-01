@@ -1,0 +1,313 @@
+{
+  "place": "Almaty",
+  "currency": "KZT",
+  "checked_at": "2026-12-31",
+  "summary": "Mountains and snow within a short ride of the city, at good prices. Plan meals ahead if you are vegetarian.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Mountain views and parks. Best in May, June, September and October. Winters bring snow and smog.",
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Cable cars, snow play, rides at Kok Tobe and a kids' club at Shymbulak.",
+      "sources": [
+        "fam",
+        "sh"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": 2,
+      "why": "Some pavements and underpasses do not work, and winter ice makes it hard. Use a carrier.",
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Indian and vegetarian food",
+      "score": 3,
+      "why": "Indian restaurants are mostly in the centre. Ask about meat stock in soups.",
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 3,
+      "why": "Airport taxi touts and fake police. App cabs solve most of it.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 4,
+      "why": "Mountains, a birch grove in autumn and the painted cathedral.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 468,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 1420,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 5490,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 10000.0,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 123,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 1960,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "App cab from the airport",
+      "amount": 2500,
+      "amount_to": 4500,
+      "per_person": false,
+      "note": "Yandex Go.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "label": "Short city cab ride",
+      "amount": 1000,
+      "amount_to": 2500,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "fam"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One mountain trip or two city stops a day. The altitude tires children.",
+    "sources": [
+      "fam"
+    ]
+  },
+  "things": [
+    {
+      "name": "Shymbulak cable cars",
+      "cost": 12000,
+      "cost_note": "from age 15, 4,000 for ages 6 to 14, under-6s free",
+      "tip": "Take bus 12 to Medeu. Plan 4 to 5 hours and bring a warm jacket.",
+      "kids": true,
+      "sources": [
+        "sh"
+      ]
+    },
+    {
+      "name": "Kok Tobe hill",
+      "cost": 3000,
+      "cost_to": 5000,
+      "cost_note": "cable car both ways, per adult",
+      "tip": "Rides and playgrounds at the top.",
+      "kids": true,
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "name": "Panfilov Park",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Works with a stroller.",
+      "kids": true,
+      "sources": [
+        "fam"
+      ]
+    },
+    {
+      "name": "Botanical Garden",
+      "cost": null,
+      "cost_note": "No source checked yet",
+      "tip": "A pond and a Japanese garden.",
+      "kids": true,
+      "sources": [
+        "ph",
+        "fam"
+      ]
+    },
+    {
+      "name": "Green Bazaar",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "Children may get bored. Watch for pickpockets.",
+      "kids": false,
+      "sources": [
+        "fam"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Shymbulak and Medeu",
+      "tip": "With the mountains behind you.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ak-Kayin birch grove",
+      "tip": "In autumn, for the golden leaves.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Ascension Cathedral",
+      "tip": "Wait for the birds to fly past.",
+      "sources": [
+        "ph"
+      ]
+    },
+    {
+      "name": "Butakovsky waterfall",
+      "tip": "In winter, when it is frozen. Wear warm clothes.",
+      "sources": [
+        "ph"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Airport taxi touts",
+      "what": "18,000 tenge or more for a ride worth 2,500 to 4,500.",
+      "do": "Book Yandex Go inside the terminal.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "Spiked drinks and bar bills",
+      "what": "Bills of 200,000 to 400,000 tenge, and robberies.",
+      "do": "Do not take a drink you did not see poured.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake police",
+      "what": "They ask for your passport and wallet and keep cash.",
+      "do": "Do not hand them over. Call 102.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Prepaid day trips",
+      "what": "25,000 tenge each in cash, then no driver.",
+      "do": "Pay at most 30% ahead to a known operator.",
+      "sources": [
+        "sc"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Road crossings",
+      "what": "Drivers may not stop.",
+      "do": "Hold children's hands.",
+      "sources": [
+        "fam"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Police: 102. Ambulance: 103.",
+  "help_sources": [
+    "sc"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 29 Dec 2026",
+      "url": "https://citycost.org/almaty/",
+      "kind": "price site"
+    },
+    "fam": {
+      "name": "Allblogs, Almaty with kids for Indian families",
+      "url": "https://allblogs.in/post/almaty-with-kids-indian-families-itinerary-food-safety",
+      "kind": "travel site"
+    },
+    "sh": {
+      "name": "Astana Times, Shymbulak guide (Nov 2026)",
+      "url": "https://astanatimes.com/2026/11/first-time-in-almatys-mountains-visitors-guide-to-shymbulak/",
+      "kind": "news site"
+    },
+    "sc": {
+      "name": "Tabiji, scams (2026)",
+      "url": "https://tabiji.ai/scams/almaty/",
+      "kind": "travel site"
+    },
+    "ph": {
+      "name": "Tengrinews, photo spots",
+      "url": "https://en.tengrinews.kz/guideviews/top-instagram-spots-in-almaty-263529",
+      "kind": "travel site"
+    }
+  }
+}

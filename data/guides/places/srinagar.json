@@ -1,0 +1,336 @@
+{
+  "place": "Srinagar",
+  "currency": "INR",
+  "checked_at": "2026-12-31",
+  "summary": "Lakes, gardens and mountains that suit all ages at one activity a day. Agree every price before you start, and check the security situation before you book.",
+  "ratings": [
+    {
+      "key": "adults",
+      "label": "Comfort for adults",
+      "score": 4,
+      "why": "Cool summers and beautiful day trips. Snow can stop flights and roads in winter.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "Comfort for kids",
+      "score": 4,
+      "why": "Shikara rides, gardens and the first gondola stage. Under-3s ride the gondola free.",
+      "sources": [
+        "family",
+        "safety"
+      ]
+    },
+    {
+      "key": "stroller",
+      "label": "Stroller",
+      "score": null,
+      "why": "No source found that says how strollers do here. Some houseboats have steep stairs and wobbly planks.",
+      "sources": [
+        "safety"
+      ]
+    },
+    {
+      "key": "food",
+      "label": "Vegetarian food",
+      "score": 3,
+      "why": "Dum aloo, nadru yakhni and rajma are easy to find. The famous wazwan is meat.",
+      "sources": [
+        "safety",
+        "guide"
+      ]
+    },
+    {
+      "key": "calm",
+      "label": "Freedom from hassle",
+      "score": 2,
+      "why": "Taxis, ponies and shikaras all need a price agreed first, and Uber and Ola are hardly available.",
+      "sources": [
+        "scams",
+        "guide"
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos and stories",
+      "score": 5,
+      "why": "Dal and Nagin lakes, Pari Mahal and the tulip garden in spring.",
+      "sources": [
+        "photos"
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "label": "Bottle of water, 1.5 litres",
+      "amount": 31,
+      "amount_to": null,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cappuccino",
+      "amount": 130,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Simple meal",
+      "amount": 256,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Dinner at a mid-range restaurant",
+      "amount": 503,
+      "amount_to": null,
+      "per_person": true,
+      "note": "Three courses. Half of the listed price for two.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Bus or train ride",
+      "amount": 21,
+      "amount_to": null,
+      "per_person": true,
+      "note": null,
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Cab ride of 5 km",
+      "amount": 194,
+      "amount_to": null,
+      "per_person": false,
+      "note": "Worked out from the listed start price and price per km.",
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "label": "Shikara ride, one hour",
+      "amount": 500,
+      "amount_to": 800,
+      "per_person": false,
+      "note": "Per boat.",
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "label": "Half-day taxi to three gardens",
+      "amount": 1700,
+      "amount_to": 1800,
+      "per_person": false,
+      "note": null,
+      "sources": [
+        "family"
+      ]
+    },
+    {
+      "label": "Day trip to Gulmarg by sedan",
+      "amount": 2975,
+      "amount_to": 3800,
+      "per_person": false,
+      "note": "Both ways.",
+      "sources": [
+        "family"
+      ]
+    }
+  ],
+  "pace": {
+    "text": "One main activity a day, and never two long day trips in a row. Plan 6 to 7 days for the valley.",
+    "sources": [
+      "family"
+    ]
+  },
+  "things": [
+    {
+      "name": "Shalimar and Nishat gardens",
+      "cost": 20,
+      "cost_note": "per Indian adult, each",
+      "tip": "Open 10 AM to 5 PM.",
+      "kids": true,
+      "sources": [
+        "guide"
+      ]
+    },
+    {
+      "name": "Pari Mahal",
+      "cost": 20,
+      "cost_note": "per Indian adult",
+      "tip": "Terraces above Dal Lake.",
+      "kids": true,
+      "sources": [
+        "guide",
+        "photos"
+      ]
+    },
+    {
+      "name": "Gulmarg Gondola, phase 1",
+      "cost": 800,
+      "cost_to": 810,
+      "cost_note": "per person",
+      "tip": "Buy only on the official site. Closed on the second and fourth Monday of the month.",
+      "kids": true,
+      "sources": [
+        "family",
+        "scams"
+      ]
+    },
+    {
+      "name": "Gulmarg Gondola, phase 2",
+      "cost": 1000,
+      "cost_to": 1010,
+      "cost_note": "per person",
+      "tip": "Goes above 3,700 metres. Skip it with small children.",
+      "kids": false,
+      "sources": [
+        "family",
+        "safety"
+      ]
+    },
+    {
+      "name": "Shankaracharya Temple",
+      "cost": 0,
+      "cost_note": "",
+      "tip": "About 250 steps. No photos inside.",
+      "kids": false,
+      "sources": [
+        "safety",
+        "guide"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "name": "Dal Lake",
+      "tip": "Lotus flowers in July and August.",
+      "sources": [
+        "photos"
+      ]
+    },
+    {
+      "name": "Nagin Lake",
+      "tip": "Quieter, framed by willows.",
+      "sources": [
+        "photos"
+      ]
+    },
+    {
+      "name": "Pari Mahal",
+      "tip": "The whole lake from above.",
+      "sources": [
+        "photos"
+      ]
+    },
+    {
+      "name": "Tulip garden",
+      "tip": "Only for a few weeks in spring.",
+      "sources": [
+        "photos"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "level": "high",
+      "title": "Security can change quickly",
+      "what": "Trouble can close roads or the internet at short notice.",
+      "do": "Check government advice before booking and again before you fly.",
+      "sources": [
+        "guide",
+        "safety"
+      ]
+    },
+    {
+      "level": "high",
+      "title": "\"Your hotel is closed\"",
+      "what": "The airport cab takes you to a place that pays the driver.",
+      "do": "Call the hotel yourself.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Pony rides that grow",
+      "what": "Extra paid stops are added on the way.",
+      "do": "Agree the end point and the total price first.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Forced change of cab near Gulmarg",
+      "what": "₹5,000 was charged against a ₹2,500 limit.",
+      "do": "Ask for the official rate and road notice.",
+      "sources": [
+        "scams"
+      ]
+    },
+    {
+      "level": "medium",
+      "title": "Fake pashmina and floating shops",
+      "what": "Shikaras may stop at shops you did not ask for.",
+      "do": "Say \"no shops\" before you board.",
+      "sources": [
+        "scams",
+        "guide"
+      ]
+    }
+  ],
+  "help": "Emergency: 112. Kashmir Tourism: 8899941010. Tourism enforcement: 0194-2502277.",
+  "help_sources": [
+    "scams"
+  ],
+  "sources": {
+    "cost": {
+      "name": "CityCost, prices of 28 Dec 2026",
+      "url": "https://citycost.org/srinagar/",
+      "kind": "price site"
+    },
+    "scams": {
+      "name": "TravelCoffee, Kashmir scams (2026)",
+      "url": "https://travelcoffee.in/blog/kashmir-tourist-scams-taxis-hotels-hidden-charges",
+      "kind": "travel site"
+    },
+    "family": {
+      "name": "TravelCoffee, Kashmir with family (2026)",
+      "url": "https://travelcoffee.in/blog/kashmir-family-trip-guide",
+      "kind": "travel site"
+    },
+    "safety": {
+      "name": "AllBlogs, Kashmir family safety (May 2026)",
+      "url": "https://allblogs.in/post/kashmir-family-travel-safety-tips-indian-tourists",
+      "kind": "travel blog"
+    },
+    "guide": {
+      "name": "India Guide (2026)",
+      "url": "https://india-guide.in/plan-a-trip/srinagar",
+      "kind": "travel site"
+    },
+    "photos": {
+      "name": "Enjoy Travel, Srinagar photo spots",
+      "url": "https://www.enjoytravel.com/en/travel-news/places-to-visit/instagram-srinagar",
+      "kind": "travel site"
+    }
+  }
+}
