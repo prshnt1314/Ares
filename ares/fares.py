@@ -9,6 +9,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from ares.identity import match_catalogue
 from ares.pricing import duration_days, evaluate_fare
 
 ROUND_TRIP_SCOPES = ("round_trip", "provider_round_trip_label", "round_trip_total")
@@ -70,6 +71,7 @@ class TripFares:
             item["airport_codes"] = _loads(item.pop("airport_codes_json"), [])
         self._load_live(conn)
         self._load_cached(conn)
+        self._share_between_duplicates(conn)
         self._load_failures(conn)
 
     # Loading -----------------------------------------------------------------
@@ -117,6 +119,19 @@ class TripFares:
                 owners.add(row["destination_id"])
             for owner in owners:
                 self._cached.setdefault(owner, []).append(row)
+
+    def _share_between_duplicates(self, conn):
+        """An old database can store one place twice. Either row then shows the fares saved under both."""
+        places: dict[int, list[str]] = {}
+        for did, rank in match_catalogue(conn).items():
+            places.setdefault(rank, []).append(did)
+        for ids in places.values():
+            for fares in (self._live, self._cached) if len(ids) > 1 else ():
+                # A cached fare can already belong to both, through their shared airport.
+                rows = list({id(row): row for did in ids for row in fares.get(did, [])}.values())
+                rows.sort(key=lambda row: row["price"])
+                rows.sort(key=lambda row: row["found_at"], reverse=True)
+                fares.update({did: rows for did in ids if rows})
 
     def _load_failures(self, conn):
         self._failures: dict[str, str] = {}
@@ -169,18 +184,23 @@ class TripFares:
         return date.fromisoformat(self.trip["outbound_date"]) < self.today
 
     def current(self, destination_id: str) -> dict:
-        """A live fare under 24 hours old, else the newest cached fare, else none."""
+        """The newest live fare of any age, else the newest cached fare, else none.
+
+        A cached fare never takes the place of a live one. Once the live fare is a day
+        old, a cached fare found after it is added next to it.
+        """
         if self.departed():
             return {"status": "none", "reason": "departure_passed"}
         live, cached = self.newest(destination_id, "live"), self.newest(destination_id, "cached")
-        if live and live["age_hours"] is not None and live["age_hours"] < LIVE_FRESH_HOURS:
-            result = {"status": "live", **live}
+        if live:
+            fresh = live["age_hours"] is not None and live["age_hours"] < LIVE_FRESH_HOURS
+            result = {"status": "live", "is_fresh": fresh, **live}
+            if not fresh and cached and (cached["age_hours"] or 0) < (live["age_hours"] or 0):
+                result["newer_cached_fare"] = cached
         elif cached:
             result = {"status": "cached", **cached}
         else:
             result = {"status": "none", "reason": "no_fare_found_yet"}
-        if live and result["status"] != "live":
-            result["earlier_live_fare"] = live
         if result["status"] == "none":
             result["other_dates_fare"] = self._other_dates(destination_id)
         failed, searched = parse_time(self._failures.get(destination_id)), parse_time(live and live["found_at"])
