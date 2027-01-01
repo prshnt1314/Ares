@@ -230,7 +230,7 @@ export default function Home() {
 
   const reload = useCallback(() => load(sort), [load, sort]);
   // Fares on screen belong to the saved dates, so they say nothing about newly typed ones.
-  const unpicked = (sameDates: boolean) => destinations.filter((item) => !picked.includes(item.id) && !(sameDates && item.overview?.fare.status === "live"));
+  const unpicked = (sameDates: boolean) => destinations.filter((item) => !picked.includes(item.id) && !(sameDates && item.overview?.fare.status === "live" && item.overview.fare.is_fresh));
   const togglePick = (id: string) => setPicked((old) => old.includes(id) ? old.filter((item) => item !== id) : old.length < MAX_RESYNC ? [...old, id] : old);
   const applyDates = (dates: Dates) => {
     setChosenDates(dates);
@@ -337,7 +337,7 @@ export default function Home() {
                 onPickMore={(sameDates) => setPicked((old) => [...old, ...unpicked(sameDates).map((item) => item.id)].slice(0, MAX_RESYNC))}
                 onRemove={togglePick} onClear={() => setPicked([])} onChanged={reload} />}
               <h3>Cached fares for browsing</h3>
-              <p className="muted">Loads recent fares that other people found, for all destinations and many dates. It does not search Google Flights.</p>
+              <p className="muted">Loads recent fares that other people found, for all destinations and many dates. It does not search Google Flights, and live fares stay as they are.</p>
               <div className="actions">
                 <button onClick={startRefresh} disabled={refreshBusy || !!refreshJob && ["queued", "running"].includes(refreshJob.status)}>
                   {refreshBusy || refreshJob && ["queued", "running"].includes(refreshJob.status) ? "Refresh in progress…" : "Refresh cached fares"}

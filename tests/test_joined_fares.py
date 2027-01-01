@@ -6,6 +6,7 @@ import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from fastapi.testclient import TestClient
@@ -19,6 +20,7 @@ from ares.journey import assess_usable_time
 from ares.providers.fast_flights import FastFlightsProviderError, LiveFlightOffer, NormalizedFlightLeg
 from ares.resync import build_resync_handlers
 from ares.scoring import build_trip_scores, cheapness, convenience, score_card
+from scripts.refresh_global_fares import refresh_global_fares
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime.now(timezone.utc)
@@ -109,19 +111,60 @@ class JoinedFareTests(unittest.TestCase):
             time.sleep(.02)
         self.fail("Resync did not finish")
 
-    def test_fresh_live_fare_wins_then_cached_then_none(self):
+    def test_live_fare_of_any_age_wins_then_cached_then_none(self):
         self.add_live("bkk", 40000, ago(hours=2))
         self.add_cached("bkk", 9000, ago(hours=1))
         self.add_live("sin", 60000, ago(hours=30))
-        self.add_cached("sin", 14000, ago(days=3))
+        self.add_cached("sin", 14000, ago(hours=3))
+        self.add_cached("goa", 5000, ago(hours=1))
         cards = self.overview()
         self.assertEqual((cards["bkk"]["fare"]["status"], cards["bkk"]["fare"]["party_price"]), ("live", 40000))
+        self.assertTrue(cards["bkk"]["fare"]["is_fresh"])
+        self.assertNotIn("newer_cached_fare", cards["bkk"]["fare"])
         sin = cards["sin"]["fare"]
-        self.assertEqual((sin["status"], sin["price"], sin["price_covers"]), ("cached", 14000, "one_adult"))
-        self.assertEqual((sin["party_price"], sin["party_price_is_estimate"]), (56000, True))
-        self.assertEqual(sin["earlier_live_fare"]["price"], 60000)
-        self.assertEqual(cards["goa"]["fare"]["status"], "none")
-        self.assertIsNone(cards["goa"]["score"]["value"])
+        self.assertEqual((sin["status"], sin["price"], sin["is_fresh"]), ("live", 60000, False))
+        self.assertEqual((sin["newer_cached_fare"]["price"], sin["newer_cached_fare"]["price_covers"]), (14000, "one_adult"))
+        self.assertEqual(cards["sin"]["cost"]["flight"]["amount"], 60000)
+        goa = cards["goa"]["fare"]
+        self.assertEqual((goa["status"], goa["price"], goa["price_covers"]), ("cached", 5000, "one_adult"))
+        self.assertEqual((goa["party_price"], goa["party_price_is_estimate"]), (20000, True))
+
+    def test_no_fare_means_no_score(self):
+        card = self.overview()["goa"]
+        self.assertEqual(card["fare"]["status"], "none")
+        self.assertIsNone(card["score"]["value"])
+
+    def test_cached_refresh_keeps_live_fares_also_for_a_place_stored_twice(self):
+        for did, name in (("bali", "Bali"), ("dps", "Denpasar (Bali)")):
+            self.sql("""INSERT INTO destination(id,canonical_name,country_name,country_code,airport_codes_json,created_at,updated_at)
+                VALUES(?,?,'Indonesia','ID','["DPS"]','now','now')""", did, name)
+        self.trip = self.choose().json()["trip_id"]
+        shown = next(did for did in self.discover()[1] if did in ("bali", "dps"))
+        for did in ("bkk", shown):
+            self.assertEqual(self.resync(did)["status"], "completed")
+        self.sql("""INSERT INTO fare_sample(destination_id,origin_airport,depart_date,return_date,price,currency,stops,provider,searched_at)
+            VALUES(?,'BLR',?,?,21000,'INR',0,'fast_flights',?)""", shown, str(OUT), str(BACK), ago(hours=1))
+        stored = lambda: [sqlite3.connect(self.db).execute(f"SELECT * FROM {table} ORDER BY 1,2").fetchall()
+                          for table in ("flight_search", "flight_itinerary", "fare_sample")]
+        before = stored()
+
+        class Cache:
+            token = "test"
+            def latest_prices(self, origin, destination, **kwargs):
+                return SimpleNamespace(rows=[{"depart_date": str(OUT), "return_date": str(BACK), "value": 4000,
+                                              "found_at": NOW.isoformat(), "number_of_changes": 0}])
+
+        summary = refresh_global_fares(str(self.db), Cache())
+        self.assertGreater(summary["observations_inserted"], 0)
+        self.assertEqual(stored(), before)
+        items = self.discover()[1]
+        now_shown = next(did for did in items if did in ("bali", "dps"))
+        self.assertNotEqual(now_shown, shown)  # The refresh makes the page pick the other row.
+        for did in ("bkk", now_shown):
+            fare = items[did]["overview"]["fare"]
+            self.assertEqual((fare["status"], fare["price"]), ("live", 40000), did)
+        estimates = self.client.get("/api/fare-estimates").json()["items"]
+        self.assertEqual(estimates[now_shown][str(OUT)[:7]]["average"], 21000)
 
     def test_trip_cards_carry_the_visa_answer_for_the_trip_date(self):
         cards = self.overview()
@@ -242,7 +285,7 @@ class JoinedFareTests(unittest.TestCase):
         self.add_live("bkk", 50000, ago(days=2), key="old")
         self.sql("INSERT INTO search_destination(id,trip_search_id,destination_id,discovery_source) VALUES('sd',?,'bkk','test')", self.trip)
         self.assertEqual(self.client.post(f"/api/trips/{self.trip}/watchlist", json={"destination_id": "bkk"}).status_code, 201)
-        self.assertIsNone(self.overview()["bkk"]["score"]["value"])
+        self.assertFalse(self.overview()["bkk"]["fare"]["is_fresh"])
         job = self.resync("bkk")
         self.assertEqual(job["status"], "completed", job)
         self.assertEqual(self.live.calls[0]["children"], 2)

@@ -123,13 +123,23 @@ def monthly_estimates(conn, today: date, now: datetime | None = None) -> dict:
     """Average, lowest and highest sample per destination and month, for one adult."""
     months = months_from(today)
     since = ((now or datetime.now(timezone.utc)) - timedelta(days=USE_DAYS)).isoformat()
-    items: dict[str, dict[str, dict]] = {}
-    for row in conn.execute("""SELECT destination_id,substr(depart_date,1,7) AS month,AVG(price) AS average,
-            MIN(price) AS lowest,MAX(price) AS highest,COUNT(*) AS samples,MIN(searched_at) AS oldest_search
+    # An old database can store one place twice. Both rows then get the samples saved under either.
+    ranks = match_catalogue(conn)
+    places: dict = {}
+    for did, rank in ranks.items():
+        places.setdefault(rank, []).append(did)
+    samples: dict[tuple, list[dict]] = {}
+    for row in conn.execute("""SELECT destination_id,substr(depart_date,1,7) AS month,price,searched_at
             FROM fare_sample WHERE origin_airport=? AND currency=? AND price IS NOT NULL AND substr(depart_date,1,7)>=? AND searched_at>=?
-            GROUP BY destination_id,substr(depart_date,1,7)""", (ORIGIN, CURRENCY, months[0], since)).fetchall():
-        row = dict(row)
-        items.setdefault(row.pop("destination_id"), {})[row.pop("month")] = {**row, "average": round(row["average"])}
+            """, (ORIGIN, CURRENCY, months[0], since)).fetchall():
+        samples.setdefault((ranks.get(row["destination_id"], row["destination_id"]), row["month"]), []).append(dict(row))
+    items: dict[str, dict[str, dict]] = {}
+    for (place, month), rows in samples.items():
+        prices = [row["price"] for row in rows]
+        estimate = {"average": round(sum(prices) / len(prices)), "lowest": min(prices), "highest": max(prices),
+                    "samples": len(prices), "oldest_search": min(row["searched_at"] for row in rows)}
+        for did in places.get(place, [place]):
+            items.setdefault(did, {})[month] = estimate
     return {"origin_airport": ORIGIN, "currency": CURRENCY, "trip_days": list(TRIP_DAYS), "price_covers": "one_adult",
             "months": months, "items": items,
             "method": "Average of the cheapest economy round trip for one adult on a few random days in the month, "

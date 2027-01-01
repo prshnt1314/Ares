@@ -18,7 +18,8 @@ export type Fare = {
   depart_date?: string;
   return_date?: string;
   stops?: number | null;
-  earlier_live_fare?: Fare;
+  is_fresh?: boolean;
+  newer_cached_fare?: Fare;
   other_dates_fare?: Fare | null;
   live_search_failed_at?: string;
 };
@@ -88,11 +89,11 @@ export function FareSummary({ fare }: { fare: Fare }) {
       {fare.other_dates_fare?.price != null && <p className="muted">On other dates: {money(fare.other_dates_fare.price, fare.other_dates_fare.currency)} for one adult, {day(fare.other_dates_fare.depart_date)} – {day(fare.other_dates_fare.return_date)} · cached, {age(fare.other_dates_fare.age_hours)}</p>}
     </> : <>
       <strong className="fare">{money(fare.price, fare.currency)}</strong>
-      <p><span className={live ? "tag live" : "tag"}>{live ? "Live" : "Cached"}</span> {live ? `whole party of ${fare.travellers}` : "one adult"}, round trip · {age(fare.age_hours)}</p>
+      <p><span className={live && fare.is_fresh ? "tag live" : "tag"}>{!live ? "Cached" : fare.is_fresh ? "Live" : "Last live fare"}</span> {live ? `whole party of ${fare.travellers}` : "one adult"}, round trip · {age(fare.age_hours)}</p>
       {fare.party_price_is_estimate && fare.party_price != null && <p className="muted">About {money(fare.party_price, fare.currency)} for {fare.travellers} travellers, if children pay the adult fare</p>}
       <p className="muted">{day(fare.depart_date)} – {day(fare.return_date)} · {stops(fare.stops)} · {live ? "Google Flights" : fare.provider || "source unknown"}</p>
     </>}
-    {fare.earlier_live_fare?.price != null && <p className="muted">Last live fare: {money(fare.earlier_live_fare.price, fare.earlier_live_fare.currency)} for the whole party, {age(fare.earlier_live_fare.age_hours)}</p>}
+    {fare.newer_cached_fare?.price != null && <p className="muted">Newer cached fare: {money(fare.newer_cached_fare.price, fare.newer_cached_fare.currency)} for one adult, {age(fare.newer_cached_fare.age_hours)}</p>}
     {fare.live_search_failed_at && <p className="muted">The last live search failed, so earlier fares are kept.</p>}
   </>;
 }
