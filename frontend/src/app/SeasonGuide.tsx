@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import Loading from "./Loading";
 import { monthName, type MonthFare } from "./usualFares";
 import { money } from "./legacy/DestinationCard";
 
@@ -20,7 +21,7 @@ export default function SeasonGuide({ destinationId, fares }: { destinationId: s
   }, [destinationId]);
 
   if (error) return <p className="message error">{error}</p>;
-  if (!guide) return <p className="muted">Loading usual weather…</p>;
+  if (!guide) return <Loading text="Loading usual weather…" />;
   const usual = Object.entries(fares || {}).sort(([a], [b]) => a.localeCompare(b));
   const fareTable = usual.length > 0 && <>
     <div className="tablebox"><table><thead><tr><th>Month</th><th>Usual fare</th><th>Range</th></tr></thead>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Loading from "./Loading";
+import { request } from "./api";
 
 type FareDay = {
   date: string;
@@ -37,7 +39,6 @@ type CalendarResponse = {
   coverage_semantics: { unobserved: string; freshness: string };
 };
 
-const API = (process.env.NEXT_PUBLIC_ARES_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 function dateKey(value: Date) {
   return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, "0"), String(value.getDate()).padStart(2, "0")].join("-");
@@ -65,7 +66,7 @@ export default function FareCalendar({ destinationId, destinationName }: { desti
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    fetch(API + "/api/destinations/" + encodeURIComponent(destinationId) + "/fare-calendar?from_date=" + start + "&to_date=" + end + "&trip_duration=" + duration + "&trip_class=" + tripClass + "&currency=INR", { cache: "no-store", signal: controller.signal })
+    request("/api/destinations/" + encodeURIComponent(destinationId) + "/fare-calendar?from_date=" + start + "&to_date=" + end + "&trip_duration=" + duration + "&trip_class=" + tripClass + "&currency=INR", { signal: controller.signal })
       .then(async response => {
         const body = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(body.detail || "Could not load this fare calendar.");
@@ -95,7 +96,7 @@ export default function FareCalendar({ destinationId, destinationName }: { desti
         <label>Trip duration<select value={duration} onChange={event => setDuration(Number(event.target.value))}>{[3, 5, 7, 10, 14, 21, 30].map(days => <option key={days} value={days}>{days} days</option>)}</select></label>
         <label>Cabin<select value={tripClass} onChange={event => setTripClass(Number(event.target.value))}><option value={0}>Economy</option><option value={1}>Business</option><option value={2}>First</option></select></label>
       </div>
-      {loading && <p className="muted">Loading stored fare observations…</p>}
+      {loading && <Loading text="Loading stored fare observations…" />}
       {error && <p className="message error">{error}</p>}
       {!loading && !error && data && <>
         <div className="calendar-summary"><b>{data.summary.days_with_observations} of {data.summary.calendar_days} days</b> have stored fares · {data.summary.observation_count} matching observations</div>

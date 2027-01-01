@@ -69,12 +69,15 @@ export default function LiveSearch({ search, dates, picked, canPickMore, onPickM
   const running = isRunning(job);
   useEffect(() => {
     if (!job || !running) return;
+    let asking = false;
     const timer = window.setInterval(async () => {
+      if (asking) return;
+      asking = true;
       try {
         const next = await api<Job>("/api/sync-jobs/" + job.id);
         setJob(next);
         if (!isRunning(next)) await onChanged();
-      } catch { /* The next poll retries. */ }
+      } catch { /* The next poll retries. */ } finally { asking = false; }
     }, 2000);
     return () => window.clearInterval(timer);
   }, [job?.id, running, onChanged]); // eslint-disable-line react-hooks/exhaustive-deps
